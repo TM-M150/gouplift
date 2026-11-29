@@ -22,25 +22,144 @@ export const SHARE_CARD_PHOTO = {
 
 const RULE = 10;
 
+/** An organization's logo, drawn on a white tile: the tile and the picture in it. */
+export const SHARE_CARD_LOGO = { tile: 300, image: 240 } as const;
+
+/** The small logo tile laid over the corner of a photo: the tile and the picture in it. */
+export const SHARE_CARD_BADGE = { tile: 136, image: 104 } as const;
+
 /**
- * What a link to a fundraiser looks like in a preview: its photo on the left
- * and, on the dark green beside it, the title, how much it has raised and a
- * progress bar. A preview shows this about 330 pixels wide, so the words are
- * set large and there are few of them.
+ * What fills the card's left side. Every picture is a data address, already
+ * cut to the size it is drawn at (SHARE_CARD_PHOTO, SHARE_CARD_LOGO.image,
+ * SHARE_CARD_BADGE.image).
  *
- * `photo` is a data address for the picture already cut to
- * SHARE_CARD_PHOTO, or null for the logo on pale green.
+ * - `photo`: a photo, with an organization's logo laid over its corner;
+ * - `logo`: an organization's logo, on pale green;
+ * - `initials`: an organization with no logo, its first letters;
+ * - `brand`: the GoUplift logo, for a fundraiser with no photo.
+ */
+export type ShareCardVisual =
+  | { type: "photo"; src: string; badge?: string | null }
+  | { type: "logo"; src: string }
+  | { type: "initials"; text: string }
+  | { type: "brand" };
+
+function Visual({ visual }: { visual: ShareCardVisual }) {
+  const { height } = SHARE_CARD_SIZE;
+
+  if (visual.type === "photo") {
+    return (
+      <div style={{ width: SHARE_CARD_PHOTO.width, height, display: "flex" }}>
+        <img
+          src={visual.src}
+          width={SHARE_CARD_PHOTO.width}
+          height={SHARE_CARD_PHOTO.height}
+          alt=""
+          style={{ objectFit: "cover" }}
+        />
+        {visual.badge && (
+          <div
+            style={{
+              position: "absolute",
+              left: 28,
+              bottom: 28,
+              width: SHARE_CARD_BADGE.tile,
+              height: SHARE_CARD_BADGE.tile,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 30,
+              background: "#ffffff",
+            }}
+          >
+            <img
+              src={visual.badge}
+              width={SHARE_CARD_BADGE.image}
+              height={SHARE_CARD_BADGE.image}
+              alt=""
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        width: SHARE_CARD_PHOTO.width,
+        height,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: MINT,
+      }}
+    >
+      {visual.type === "logo" ? (
+        <div
+          style={{
+            width: SHARE_CARD_LOGO.tile,
+            height: SHARE_CARD_LOGO.tile,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 64,
+            background: "#ffffff",
+          }}
+        >
+          <img
+            src={visual.src}
+            width={SHARE_CARD_LOGO.image}
+            height={SHARE_CARD_LOGO.image}
+            alt=""
+          />
+        </div>
+      ) : visual.type === "initials" ? (
+        <div
+          style={{
+            width: SHARE_CARD_LOGO.tile,
+            height: SHARE_CARD_LOGO.tile,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 64,
+            background: FOREST,
+            color: SIGNAL,
+            fontSize: 124,
+            fontWeight: 700,
+            letterSpacing: -2,
+          }}
+        >
+          {visual.text}
+        </div>
+      ) : (
+        <Logo size={240} rx={54} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * What a link to a fundraiser or an organization looks like in a preview: a
+ * picture on the left and, on the dark green beside it, the title, how much has
+ * been raised and a progress bar. A preview shows this about 330 pixels wide,
+ * so the words are set large and there are few of them.
+ *
+ * `figures` is null for an organization with nothing to raise money for yet;
+ * `blurb` (its own words, kept short) then fills the place of the money.
  */
 export function ShareCard({
   title,
   kind,
   figures,
-  photo,
+  blurb,
+  visual,
 }: {
   title: string;
   kind: string;
-  figures: ShareCardFigures;
-  photo: string | null;
+  figures: ShareCardFigures | null;
+  blurb?: string | null;
+  visual: ShareCardVisual;
 }) {
   const { width, height } = SHARE_CARD_SIZE;
 
@@ -55,28 +174,7 @@ export function ShareCard({
         fontFamily: "Inter",
       }}
     >
-      <div
-        style={{
-          width: SHARE_CARD_PHOTO.width,
-          height,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: MINT,
-        }}
-      >
-        {photo ? (
-          <img
-            src={photo}
-            width={SHARE_CARD_PHOTO.width}
-            height={SHARE_CARD_PHOTO.height}
-            alt=""
-            style={{ objectFit: "cover" }}
-          />
-        ) : (
-          <Logo size={240} rx={54} />
-        )}
-      </div>
+      <Visual visual={visual} />
 
       <div style={{ width: RULE, height, background: SIGNAL }} />
 
@@ -121,55 +219,70 @@ export function ShareCard({
           <div style={{ fontSize: 28, color: SOFT }}>{kind}</div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              fontSize: 72,
-              fontWeight: 700,
-              lineHeight: 1.05,
-              letterSpacing: -1.5,
-              color: SIGNAL,
-            }}
-          >
-            {figures.headline}
-          </div>
-          <div style={{ fontSize: 30, color: SOFT, marginTop: 4 }}>
-            {figures.caption}
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              height: 28,
-              marginTop: 20,
-              borderRadius: 14,
-              background: "rgba(255, 255, 255, 0.18)",
-            }}
-          >
+        {figures ? (
+          <div style={{ display: "flex", flexDirection: "column" }}>
             <div
               style={{
-                width: `${figures.barPercent}%`,
-                height: 28,
-                borderRadius: 14,
-                background: SIGNAL,
+                fontSize: 72,
+                fontWeight: 700,
+                lineHeight: 1.05,
+                letterSpacing: -1.5,
+                color: SIGNAL,
               }}
-            />
-          </div>
+            >
+              {figures.headline}
+            </div>
+            <div style={{ fontSize: 30, color: SOFT, marginTop: 4 }}>
+              {figures.caption}
+            </div>
 
+            <div
+              style={{
+                display: "flex",
+                height: 28,
+                marginTop: 20,
+                borderRadius: 14,
+                background: "rgba(255, 255, 255, 0.18)",
+              }}
+            >
+              <div
+                style={{
+                  width: `${figures.barPercent}%`,
+                  height: 28,
+                  borderRadius: 14,
+                  background: SIGNAL,
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginTop: 16,
+                fontSize: 32,
+              }}
+            >
+              <div style={{ fontWeight: 600 }}>{figures.status}</div>
+              {figures.donations && (
+                <div style={{ color: SOFT }}>{figures.donations}</div>
+              )}
+            </div>
+          </div>
+        ) : (
           <div
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginTop: 16,
-              fontSize: 32,
+              display: "block",
+              fontSize: 34,
+              lineHeight: 1.35,
+              color: SOFT,
+              lineClamp: 3,
+              wordBreak: "break-word",
             }}
           >
-            <div style={{ fontWeight: 600 }}>{figures.status}</div>
-            {figures.donations && (
-              <div style={{ color: SOFT }}>{figures.donations}</div>
-            )}
+            {blurb}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
