@@ -65,6 +65,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * The same colours as the homepage and the profile: a deep green band for who
  * the organization is, then a light green page with white cards.
+ *
+ * The root layout supplies the page's <main>, so this is a plain div.
  */
 export default async function OrganizationPage({ params }: Props) {
   const { slug } = await params;
@@ -77,7 +79,7 @@ export default async function OrganizationPage({ params }: Props) {
   const { organization, fundraisers } = found;
 
   return (
-    <main className="min-h-screen w-full bg-mint">
+    <div className="min-h-screen w-full bg-mint">
       <OrganizationHeader
         organization={organization}
         totals={organizationTotals(fundraisers)}
@@ -97,6 +99,6 @@ export default async function OrganizationPage({ params }: Props) {
           />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -90,6 +90,19 @@ export async function toPublicOrganization(
   };
 }
 
+// The organization a fundraiser is run for, as the public sees it, or null:
+// the fundraiser has none, or it is one that isn't shown (a rejected one). Only
+// the summary is returned, so nothing private about it can ride along.
+export async function loadPublicOrganizationById(
+  ctx: QueryCtx,
+  organizationId: Id<"organizations"> | undefined,
+) {
+  if (!organizationId) return null;
+  const org = await ctx.db.get(organizationId);
+  if (!org || !isPubliclyVisible(org)) return null;
+  return await toPublicOrganizationSummary(ctx, org);
+}
+
 export async function loadPublicOrganizationBySlug(
   ctx: QueryCtx,
   slug: string,

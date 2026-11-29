@@ -14,9 +14,12 @@ import Image from "next/image";
 export function HeroMedia({
   videoUrl,
   imageUrl,
+  imageUnoptimized = false,
 }: {
   videoUrl?: string | null;
   imageUrl?: string | null;
+  /** The photo is from a host the image optimizer can't fetch from. */
+  imageUnoptimized?: boolean;
 }) {
   const video = React.useRef<HTMLVideoElement>(null);
 
@@ -53,6 +56,7 @@ export function HeroMedia({
       src={imageUrl}
       alt=""
       fill
+      unoptimized={imageUnoptimized}
       // It is the first big thing on the page.
       loading="eager"
       fetchPriority="high"
