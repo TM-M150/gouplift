@@ -1,25 +1,43 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
 
-interface HeroMediaProps {
-  videoUrl?: string;
-  imageUrl?: string;
-}
+/**
+ * The organization's own banner, a video or a photo, filling the frame the
+ * page gives it. It is only shown when the organization uploaded one: there is
+ * no stock picture to stand in for it.
+ *
+ * Both are decoration (the name is written right beside them), so neither is
+ * announced.
+ */
+export function HeroMedia({
+  videoUrl,
+  imageUrl,
+}: {
+  videoUrl?: string | null;
+  imageUrl?: string | null;
+}) {
+  const video = React.useRef<HTMLVideoElement>(null);
 
-const DEFAULT_UNSPLASH_IMAGE =
-  "https://images.unsplash.com/photo-1642573528457-112851dc12e0?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+  // A person who asked their device for less motion gets the first frame, not
+  // a video that keeps moving.
+  React.useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.current?.pause();
+    }
+  }, [videoUrl]);
 
-export function HeroMedia({ videoUrl, imageUrl }: HeroMediaProps) {
   if (videoUrl) {
     return (
       <video
+        ref={video}
         aria-hidden
         autoPlay
         muted
         loop
         playsInline
-        className="size-full object-cover brightness-50"
+        className="size-full object-cover"
         src={videoUrl}
         onLoadedMetadata={(event) => {
           event.currentTarget.playbackRate = 0.5;
@@ -28,17 +46,18 @@ export function HeroMedia({ videoUrl, imageUrl }: HeroMediaProps) {
     );
   }
 
-  const bgImage = imageUrl || DEFAULT_UNSPLASH_IMAGE;
+  if (!imageUrl) return null;
 
   return (
-    <div className="relative size-full">
-      <Image
-        src={bgImage}
-        alt="Hero Background"
-        fill
-        priority
-        className="object-cover brightness-50"
-      />
-    </div>
+    <Image
+      src={imageUrl}
+      alt=""
+      fill
+      // It is the first big thing on the page.
+      loading="eager"
+      fetchPriority="high"
+      sizes="(min-width: 1152px) 1152px, 100vw"
+      className="object-cover"
+    />
   );
 }

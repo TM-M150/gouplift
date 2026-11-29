@@ -3,34 +3,48 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
+import { organizationTotals } from "@/lib/organization-stats";
+import { organizationShareCardPath } from "@/lib/organization-share";
+import { absoluteUrl } from "@/lib/seo";
 import { shareDescription, shareMetadata } from "@/lib/share";
 
-import { HeroSection } from "@/components/web/organization/view/hero-section";
-import { Info } from "@/components/web/organization/view/info";
+import { AboutCard } from "@/components/web/organization/view/about-card";
 import { OrganizationFundraisers } from "@/components/web/organization/view/organization-fundraisers";
-import { Testimonials } from "@/components/web/organization/view/testimonials";
+import { OrganizationHeader } from "@/components/web/organization/view/organization-header";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-// generateMetadata and the page both need the organization; cache() makes
-// them share one query per request.
-const getOrganization = cache((slug: string) =>
-  fetchQuery(api.organizations.getPublicOrganization, { slug }),
-);
+// generateMetadata and the page both need the organization and its
+// fundraisers; cache() makes them share one set of queries per request.
+const getOrganization = cache(async (slug: string) => {
+  const organization = await fetchQuery(
+    api.organizations.getPublicOrganization,
+    {
+      slug,
+    },
+  );
+  if (!organization) return null;
+  const fundraisers = await fetchQuery(
+    api.organizations.listOrganizationFundraisers,
+    { organizationId: organization._id },
+  );
+  return { organization, fundraisers };
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
-  const organization = await getOrganization(slug);
+  const found = await getOrganization(slug);
 
-  if (!organization) {
+  if (!found) {
     return {
       title: "Organization Not Found | GoUplift",
       description: "The requested organization could not be found.",
     };
   }
+  const { organization, fundraisers } = found;
 
   return shareMetadata({
     path: `/organizations/${encodeURIComponent(organization.slug)}`,
@@ -41,27 +55,48 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       [organization.description],
       `Support and learn more about ${organization.name} on GoUplift.`,
     ),
-    // The banner is the better shape for a preview; the logo is the next best.
-    images: [organization.heroImageUrl, organization.logoUrl],
-    imageAlt: organization.name,
+    // The same wide card as a fundraiser's: its logo, its name and what its
+    // fundraisers have raised.
+    card: organizationShareCardPath(organization, fundraisers),
+    imageAlt: `${organization.name} on GoUplift`,
   });
 }
 
+/**
+ * The same colours as the homepage and the profile: a deep green band for who
+ * the organization is, then a light green page with white cards.
+ */
 export default async function OrganizationPage({ params }: Props) {
   const { slug } = await params;
 
-  const organization = await getOrganization(slug);
+  const found = await getOrganization(slug);
 
-  if (!organization) {
+  if (!found) {
     notFound();
   }
+  const { organization, fundraisers } = found;
 
   return (
-    <div className="pt-12">
-      <HeroSection organization={organization} />
-      <Info organization={organization} />
-      <OrganizationFundraisers organizationId={organization._id} />
-      <Testimonials />
-    </div>
+    <main className="min-h-screen w-full bg-mint">
+      <OrganizationHeader
+        organization={organization}
+        totals={organizationTotals(fundraisers)}
+        url={absoluteUrl(
+          `/organizations/${encodeURIComponent(organization.slug)}`,
+        )}
+      />
+
+      <div className="px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-6xl space-y-10">
+          {organization.description && (
+            <AboutCard description={organization.description} />
+          )}
+          <OrganizationFundraisers
+            name={organization.name}
+            fundraisers={fundraisers}
+          />
+        </div>
+      </div>
+    </main>
   );
 }

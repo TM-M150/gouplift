@@ -26,10 +26,11 @@ export function OrganizationSearch({
     <div>
       <Input
         type="search"
+        aria-label="Search organizations"
         placeholder="Search organizations…"
         value={searchTerm}
         onChange={(event) => setSearchTerm(event.target.value)}
-        className="mb-8 max-w-md"
+        className="mb-8 h-11 max-w-md rounded-full border-primary/15 bg-background px-5"
       />
 
       {trimmed ? (
@@ -40,7 +41,7 @@ export function OrganizationSearch({
             ))}
           </div>
         ) : results.length === 0 ? (
-          <p className="py-16 text-center text-muted-foreground">
+          <p className="py-16 text-center text-primary/70">
             No organizations match &quot;{trimmed}&quot;.
           </p>
         ) : (
