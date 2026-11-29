@@ -13,6 +13,7 @@ import { DonateButton } from "@/components/web/donate/donate-button";
 import { DonationPopup } from "@/components/web/fundraiser/donation-popup";
 import { EditFundraiserButton } from "@/components/web/fundraiser/edit-fundraiser-button";
 import { FundraiserComments } from "@/components/web/fundraiser/fundraiser-comments";
+import { FundraiserOrganization } from "@/components/web/fundraiser/fundraiser-organization";
 import { FundraiserUpdates } from "@/components/web/fundraiser/fundraiser-updates";
 import { LiveFundraiserStats } from "@/components/web/fundraiser/live-fundraiser-stats";
 import { PayoutVerificationNotice } from "@/components/web/fundraiser/payout-verification-notice";
@@ -98,6 +99,18 @@ const loadActivity = cache(async (id: string) => {
   }
 });
 
+// The organization the fundraiser is run for, for the card that links to its
+// page. A failure is not an error here: the page is just shown without the card.
+const loadOrganization = cache(async (id: string) => {
+  try {
+    return await fetchQuery(api.fundraiser.getFundraiserOrganization, {
+      fundraiserId: id as Id<"fundraisers">,
+    });
+  } catch {
+    return null;
+  }
+});
+
 // Whether the fundraiser is one that has been suspended, which the page says
 // instead of acting as if it doesn't exist. Like loadFundraiser, a failure
 // reads as "no".
@@ -169,12 +182,26 @@ export default async function FundraiserPage({
     notFound();
   }
 
-  const activity = (await loadActivity(id)) ?? {
+  const [loadedActivity, organization] = await Promise.all([
+    loadActivity(id),
+    loadOrganization(id),
+  ]);
+  const activity = loadedActivity ?? {
     amountRaised: fundraiser.amountRaised,
     goalAmount: fundraiser.goalAmount,
     donorCount: fundraiser.donorCount,
     recent: [],
   };
+  // With the organization's card on the page, the card says who the money is
+  // for, so the line of text doesn't say it again.
+  const metaLine = [
+    organization && fundraiser.beneficiaryType === "ORGANIZATION"
+      ? null
+      : beneficiaryLine(fundraiser),
+    fundraiser.location,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   // The same address the link preview names as the page's own, with no query
   // string, so the preview WhatsApp shows is the one for this fundraiser.
@@ -271,10 +298,20 @@ export default async function FundraiserPage({
               </p>
             )}
 
-            <p className="text-sm text-muted-foreground">
-              {beneficiaryLine(fundraiser)}
-              {fundraiser.location ? ` · ${fundraiser.location}` : ""}
-            </p>
+            {metaLine && (
+              <p className="text-sm text-muted-foreground">{metaLine}</p>
+            )}
+
+            {organization && (
+              <FundraiserOrganization
+                organization={organization}
+                label={
+                  fundraiser.beneficiaryType === "ORGANIZATION"
+                    ? "Raising funds for"
+                    : "Organized by"
+                }
+              />
+            )}
 
             {/* On a phone the donate card is below the whole story, so the
                 share row is here too. The desktop one is in the card. */}

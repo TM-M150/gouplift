@@ -20,10 +20,12 @@ export const metadata: Metadata = {
 /**
  * The same colours as the homepage and the profile: a deep green band for the
  * title, then a light green page with white cards.
+ *
+ * The root layout supplies the page's <main>, so this is a plain div.
  */
 export default function OrganizationsPage() {
   return (
-    <main className="min-h-screen w-full bg-mint">
+    <div className="min-h-screen w-full bg-mint">
       <div className="bg-primary px-4 pb-10 pt-28 text-primary-foreground sm:px-6 sm:pb-12 sm:pt-32">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6">
           <div>
@@ -52,7 +54,7 @@ export default function OrganizationsPage() {
           </OrganizationSearch>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 

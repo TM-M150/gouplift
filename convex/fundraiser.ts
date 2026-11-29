@@ -9,6 +9,7 @@ import {
 } from "../lib/validations/fundraiser";
 import { endDateProblem, hasEnded } from "../lib/fundraiser-dates";
 import { canViewFundraiser } from "./lib/fundraiserAccess";
+import { loadPublicOrganizationById } from "./lib/publicOrganizations";
 import { isActiveAdmin } from "./lib/staff";
 
 async function requireOwner(
@@ -213,6 +214,23 @@ export const getFundraiserById = query({
         ? await ctx.storage.getUrl(fundraiser.coverImageStorageId)
         : (fundraiser.coverImage ?? null),
     };
+  },
+});
+
+// The organization a fundraiser is run for, for the card on its page that links
+// to the organization's own page. A separate query, not a field of
+// getFundraiserById: that one is the fundraiser as the edit form reads it.
+// It answers only to someone who may see the fundraiser, so a restricted one
+// doesn't give away its organization either; null when there is no organization
+// or it isn't shown.
+export const getFundraiserOrganization = query({
+  args: { fundraiserId: v.id("fundraisers") },
+  handler: async (ctx, args) => {
+    const fundraiser = await ctx.db.get(args.fundraiserId);
+    if (!fundraiser || !(await canViewFundraiser(ctx, fundraiser))) {
+      return null;
+    }
+    return await loadPublicOrganizationById(ctx, fundraiser.organizationId);
   },
 });
 

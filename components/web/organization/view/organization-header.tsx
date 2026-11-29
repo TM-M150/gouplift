@@ -1,8 +1,9 @@
-import Image from "next/image";
 import { BadgeCheck, Globe } from "lucide-react";
 import { ShareFundraiser } from "@/components/web/fundraiser/share-fundraiser";
 import type { OrganizationTotals } from "@/lib/organization-stats";
-import { cn, getInitials } from "@/lib/utils";
+import { canOptimizeImage } from "@/lib/share";
+import { cn } from "@/lib/utils";
+import { OrganizationLogo } from "@/components/web/organization/organization-logo";
 import { HeroMedia } from "./hero-media";
 import { OrganizationStats } from "./organization-stats";
 
@@ -50,29 +51,28 @@ export function OrganizationHeader({
       <div className="mx-auto max-w-6xl">
         {hasMedia && (
           <div className="relative mb-8 aspect-video overflow-hidden rounded-3xl bg-white/10 ring-1 ring-white/15 sm:aspect-[3/1] lg:aspect-[7/2]">
-            <HeroMedia videoUrl={heroVideoUrl} imageUrl={heroImageUrl} />
+            <HeroMedia
+              videoUrl={heroVideoUrl}
+              imageUrl={heroImageUrl}
+              // From a host the image optimizer isn't set up for: shown as it
+              // is, not an error.
+              imageUnoptimized={
+                heroImageUrl ? !canOptimizeImage(heroImageUrl) : false
+              }
+            />
           </div>
         )}
 
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-white/20 sm:size-28 sm:rounded-3xl">
-              {logoUrl ? (
-                <Image
-                  src={logoUrl}
-                  alt={`${name} logo`}
-                  fill
-                  sizes="112px"
-                  className="object-contain p-2"
-                />
-              ) : (
-                <span
-                  aria-hidden
-                  className="flex size-full items-center justify-center bg-secondary text-3xl font-bold text-primary sm:text-4xl"
-                >
-                  {getInitials(name)}
-                </span>
-              )}
+              <OrganizationLogo
+                name={name}
+                logoUrl={logoUrl}
+                sizes="112px"
+                className="p-2"
+                fallbackClassName="bg-secondary text-3xl text-primary sm:text-4xl"
+              />
             </div>
 
             <div className="min-w-0 space-y-3">

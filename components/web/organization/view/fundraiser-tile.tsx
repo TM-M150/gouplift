@@ -5,6 +5,7 @@ import Logo from "@/components/icons/logo";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney, progressPercent } from "@/lib/organization-stats";
+import { canOptimizeImage } from "@/lib/share";
 import { shareCardKind } from "@/lib/share-card";
 
 export type FundraiserTileData = {
@@ -50,6 +51,7 @@ export function FundraiserTile({
             alt=""
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            unoptimized={!canOptimizeImage(fundraiser.coverImageUrl)}
             className="object-cover"
           />
         ) : (
