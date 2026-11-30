@@ -101,6 +101,8 @@ function describeHistory(
       return `${actor} rejected the organization`;
     case "ORGANIZATION_ESCALATED":
       return `${actor} passed it to the MLRO`;
+    case "ORGANIZATION_PROFILE_UPDATED":
+      return `${actor} changed the public page${entry.note ? `: ${entry.note}` : ""}`;
     case "BENEFICIAL_OWNER_ADDED":
       return `${actor} added ${ownerNote(entry.note)} to the owners`;
     case "BENEFICIAL_OWNER_REMOVED":

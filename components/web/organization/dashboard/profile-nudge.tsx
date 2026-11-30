@@ -1,0 +1,49 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "convex/react";
+import { ImagePlus } from "lucide-react";
+import { api } from "@/convex/_generated/api";
+import { buttonVariants } from "@/components/ui/button";
+
+// Shown at the top of the dashboard, to the people who can edit the page, until
+// the page has a logo and a description. Without them it shows a name in a
+// green square and nothing else, which gives donors little to go on.
+export function ProfileNudge({ slug }: { slug: string }) {
+  const profile = useQuery(
+    api.organizationProfile.getOrganizationProfileForEdit,
+    {
+      slug,
+    },
+  );
+  if (!profile?.canEdit) return null;
+
+  const missing = [
+    !profile.logoUrl && "a logo",
+    !profile.description && "a description",
+  ].filter((item): item is string => Boolean(item));
+  if (missing.length === 0) return null;
+
+  return (
+    <div className="mx-4 flex flex-col gap-3 rounded-xl border bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between lg:mx-6">
+      <div className="flex items-start gap-3">
+        <ImagePlus
+          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+          aria-hidden
+        />
+        <div className="space-y-1">
+          <p className="text-sm font-medium">Finish your public page</p>
+          <p className="text-sm text-muted-foreground">
+            Add {missing.join(" and ")} so donors recognise you.
+          </p>
+        </div>
+      </div>
+      <Link
+        href={`/organizations/${encodeURIComponent(profile.slug)}/settings`}
+        className={buttonVariants({ size: "lg" })}
+      >
+        Edit profile
+      </Link>
+    </div>
+  );
+}
