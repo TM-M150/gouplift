@@ -415,6 +415,10 @@ export default defineSchema({
   })
     .index("by_verificationStatus", ["verificationStatus"])
     .index("by_slug", ["slug"])
+    // To tell whether an uploaded file is already someone's logo or banner
+    // (lib/documentFiles.ts isStorageAttached), so it is never swept away.
+    .index("by_logoStorageId", ["logoStorageId"])
+    .index("by_heroImageStorageId", ["heroImageStorageId"])
     .searchIndex("search_name", { searchField: "name" }),
 
   // Who owns or controls an organization (policy 5.4, 6): every natural person
@@ -809,10 +813,14 @@ export default defineSchema({
     .index("by_status", ["status"]),
 
   // Who did what in the admin area. Written by every staff decision so a
-  // verification (which later unlocks payouts) can always be traced.
+  // verification (which later unlocks payouts) can always be traced. Also
+  // written when an organization's own owner or admin changes its public page
+  // (ORGANIZATION_PROFILE_UPDATED), so a reviewer can see what changed after it
+  // was verified.
   adminAuditLog: defineTable({
     actorId: v.id("users"),
     action: v.union(
+      v.literal("ORGANIZATION_PROFILE_UPDATED"),
       v.literal("DOCUMENT_REVIEWED"),
       v.literal("ORGANIZATION_VERIFIED"),
       v.literal("ORGANIZATION_REJECTED"),

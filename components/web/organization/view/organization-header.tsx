@@ -4,6 +4,7 @@ import type { OrganizationTotals } from "@/lib/organization-stats";
 import { canOptimizeImage } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { OrganizationLogo } from "@/components/web/organization/organization-logo";
+import { EditProfileLink } from "./edit-profile-link";
 import { HeroMedia } from "./hero-media";
 import { OrganizationStats } from "./organization-stats";
 
@@ -31,6 +32,8 @@ export function OrganizationHeader({
   url,
 }: {
   organization: {
+    _id: string;
+    slug: string;
     name: string;
     isVerified: boolean;
     logoUrl: string | null;
@@ -110,6 +113,10 @@ export function OrganizationHeader({
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 )}
+                <EditProfileLink
+                  organizationId={organization._id}
+                  slug={organization.slug}
+                />
               </div>
             </div>
           </div>

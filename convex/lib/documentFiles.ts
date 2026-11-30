@@ -66,16 +66,22 @@ export function describeFileProblem(
 
 /**
  * Whether a stored file already belongs to something: an organization's
- * documents, an individual fundraiser's KYC documents or a payout account's
- * proof. Anything that decides a file is "unclaimed" (registering it,
- * sweeping it) has to ask this, so a file attached to one kind of submission
- * is never mistaken for a stray.
+ * documents or its logo or banner, an individual fundraiser's KYC documents or
+ * a payout account's proof. Anything that decides a file is "unclaimed"
+ * (registering it, sweeping it) has to ask this, so a file attached to one
+ * kind of submission is never mistaken for a stray.
  */
 export async function isStorageAttached(
   ctx: QueryCtx | MutationCtx,
   storageId: Id<"_storage">,
 ): Promise<boolean> {
-  const [organizationDocument, kycDocument, payoutProof] = await Promise.all([
+  const [
+    organizationDocument,
+    kycDocument,
+    payoutProof,
+    organizationLogo,
+    organizationBanner,
+  ] = await Promise.all([
     ctx.db
       .query("organizationDocuments")
       .withIndex("by_storageId", (q) => q.eq("storageId", storageId))
@@ -88,9 +94,23 @@ export async function isStorageAttached(
       .query("payoutAccounts")
       .withIndex("by_proofStorageId", (q) => q.eq("proofStorageId", storageId))
       .first(),
+    ctx.db
+      .query("organizations")
+      .withIndex("by_logoStorageId", (q) => q.eq("logoStorageId", storageId))
+      .first(),
+    ctx.db
+      .query("organizations")
+      .withIndex("by_heroImageStorageId", (q) =>
+        q.eq("heroImageStorageId", storageId),
+      )
+      .first(),
   ]);
   return (
-    organizationDocument !== null || kycDocument !== null || payoutProof !== null
+    organizationDocument !== null ||
+    kycDocument !== null ||
+    payoutProof !== null ||
+    organizationLogo !== null ||
+    organizationBanner !== null
   );
 }
 

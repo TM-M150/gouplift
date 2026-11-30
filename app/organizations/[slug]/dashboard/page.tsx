@@ -3,6 +3,8 @@ import { AppSidebar } from "@/components/web/organization/dashboard/app-sidebar"
 import { ChartAreaInteractive } from "@/components/web/organization/dashboard/chart-area-interactive";
 import { DataTable } from "@/components/web/organization/dashboard/data-table";
 import { SectionCards } from "@/components/web/organization/dashboard/section-cards";
+import { QuietBoundary } from "@/components/web/quiet-boundary";
+import { ProfileNudge } from "@/components/web/organization/dashboard/profile-nudge";
 import { SiteHeader } from "@/components/web/organization/dashboard/site-header";
 import { VerificationBanner } from "@/components/web/organization/dashboard/verification-banner";
 import { api } from "@/convex/_generated/api";
@@ -50,6 +52,9 @@ export default async function Page({ params }: PageProps) {
                 status={organization.verificationStatus}
                 rejectionReason={organization.rejectionReason}
               />
+              <QuietBoundary>
+                <ProfileNudge slug={organization.slug} />
+              </QuietBoundary>
               <SectionCards organizationId={organization._id} />
               <div className="px-4 lg:px-6">
                 <ChartAreaInteractive organizationId={organization._id} />

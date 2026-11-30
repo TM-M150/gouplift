@@ -7,6 +7,7 @@ import {
   IconCode,
   IconDashboard,
   IconExternalLink,
+  IconId,
   IconListDetails,
   IconSettings,
   IconUsers,
@@ -59,6 +60,11 @@ export function AppSidebar({
       title: "Members",
       url: `#`,
       icon: IconUsers,
+    },
+    {
+      title: "Public profile",
+      url: `/organizations/${slug}/settings`,
+      icon: IconId,
     },
     {
       title: "Developers",
