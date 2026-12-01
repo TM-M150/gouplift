@@ -25,6 +25,10 @@ interface DecisionDialogProps {
   noteLabel?: string;
   notePlaceholder?: string;
   minNoteLength?: number;
+  /** Anything the decision needs besides a note, shown above the note. */
+  children?: React.ReactNode;
+  /** Holds the confirm button back until what `children` asks for is filled in. */
+  confirmDisabled?: boolean;
   onConfirm: (note: string) => Promise<void>;
 }
 
@@ -38,6 +42,8 @@ export function DecisionDialog({
   noteLabel,
   notePlaceholder,
   minNoteLength = 1,
+  children,
+  confirmDisabled,
   onConfirm,
 }: DecisionDialogProps) {
   const noteId = React.useId();
@@ -87,6 +93,8 @@ export function DecisionDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
+        {children}
+
         {needsNote && (
           <div className="space-y-2">
             <Label htmlFor={noteId}>{noteLabel}</Label>
@@ -119,7 +127,7 @@ export function DecisionDialog({
           <Button
             type="button"
             variant={destructive ? "destructive" : "default"}
-            disabled={submitting}
+            disabled={submitting || confirmDisabled}
             onClick={handleConfirm}
           >
             {submitting ? "Working…" : confirmLabel}

@@ -58,6 +58,7 @@ import type * as lib_payoutHold from "../lib/payoutHold.js";
 import type * as lib_payouts from "../lib/payouts.js";
 import type * as lib_paypalRefunds from "../lib/paypalRefunds.js";
 import type * as lib_phoneBackfill from "../lib/phoneBackfill.js";
+import type * as lib_profileFieldValidators from "../lib/profileFieldValidators.js";
 import type * as lib_profileImages from "../lib/profileImages.js";
 import type * as lib_publicOrganizations from "../lib/publicOrganizations.js";
 import type * as lib_randomToken from "../lib/randomToken.js";
@@ -162,6 +163,7 @@ declare const fullApi: ApiFromModules<{
   "lib/payouts": typeof lib_payouts;
   "lib/paypalRefunds": typeof lib_paypalRefunds;
   "lib/phoneBackfill": typeof lib_phoneBackfill;
+  "lib/profileFieldValidators": typeof lib_profileFieldValidators;
   "lib/profileImages": typeof lib_profileImages;
   "lib/publicOrganizations": typeof lib_publicOrganizations;
   "lib/randomToken": typeof lib_randomToken;

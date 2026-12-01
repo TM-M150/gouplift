@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
 import { DocumentReviewCard } from "@/components/web/admin/document-review-card";
+import { PublicPageCard } from "@/components/web/admin/public-page-card";
 import {
   OrganizationFindingsFields,
   OrganizationRiskProfileCard,
@@ -101,8 +102,13 @@ function describeHistory(
       return `${actor} rejected the organization`;
     case "ORGANIZATION_ESCALATED":
       return `${actor} passed it to the MLRO`;
+    // What changed is the note, shown under the line.
     case "ORGANIZATION_PROFILE_UPDATED":
-      return `${actor} changed the public page${entry.note ? `: ${entry.note}` : ""}`;
+      return `${actor} changed the public page`;
+    case "ORGANIZATION_PROFILE_CLEARED":
+      return `${actor} cleared part of the public page`;
+    case "ORGANIZATION_PROFILE_CHECKED":
+      return `${actor} checked the changes to the public page`;
     case "BENEFICIAL_OWNER_ADDED":
       return `${actor} added ${ownerNote(entry.note)} to the owners`;
     case "BENEFICIAL_OWNER_REMOVED":
@@ -326,6 +332,18 @@ export function OrganizationReview({
           </CardContent>
         </Card>
       </div>
+
+      {(data.verificationStatus === "VERIFIED" ||
+        data.publicPage.needsLookAt !== null ||
+        data.publicPage.notice !== null) && (
+        <PublicPageCard
+          organizationId={data._id}
+          organizationName={data.name}
+          description={data.description}
+          website={data.website}
+          page={data.publicPage}
+        />
+      )}
 
       <Card>
         <CardHeader>
@@ -626,7 +644,9 @@ export function OrganizationReview({
               <li key={entry._id} className="text-sm">
                 <p>{describeHistory(entry, documentLabels)}</p>
                 {entry.note && (
-                  <p className="text-muted-foreground">{entry.note}</p>
+                  <p className="text-muted-foreground [overflow-wrap:anywhere]">
+                    {entry.note}
+                  </p>
                 )}
                 <p className="text-xs text-muted-foreground">
                   {formatDateTime(entry.createdAt)}

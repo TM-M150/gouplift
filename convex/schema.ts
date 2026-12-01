@@ -18,6 +18,7 @@ import {
   literalUnion,
   organizationTypeValidator,
 } from "./lib/organizationValidators";
+import { profileFieldValidator } from "./lib/profileFieldValidators";
 import {
   payoutAccountReviewCheckValidator,
   payoutAccountStatusValidator,
@@ -409,12 +410,29 @@ export default defineSchema({
     escalatedAt: v.optional(v.number()),
     // What the reviewer confirmed before verifying.
     confirmedChecks: v.optional(v.array(organizationReviewCheckValidator)),
+    // Set when a VERIFIED organization changes its website, logo or banner, to
+    // the time of the first such change nobody on staff has looked at yet. Staff
+    // clear it by checking the page (or by clearing something from it). It is
+    // what the admin overview counts, so a verified page can't change quietly.
+    profileNeedsLookAt: v.optional(v.number()),
+    // Set when staff clear something from the public page: what was cleared and
+    // why, for the owner to read on the profile page. Gone once they dismiss it
+    // or save a change.
+    profileNotice: v.optional(
+      v.object({
+        at: v.number(),
+        fields: v.array(profileFieldValidator),
+        reason: v.string(),
+      }),
+    ),
     createdBy: v.id("users"),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index("by_verificationStatus", ["verificationStatus"])
     .index("by_slug", ["slug"])
+    // The pages that changed and haven't been looked at (admin overview).
+    .index("by_profileNeedsLookAt", ["profileNeedsLookAt"])
     // To tell whether an uploaded file is already someone's logo or banner
     // (lib/documentFiles.ts isStorageAttached), so it is never swept away.
     .index("by_logoStorageId", ["logoStorageId"])
@@ -816,11 +834,15 @@ export default defineSchema({
   // verification (which later unlocks payouts) can always be traced. Also
   // written when an organization's own owner or admin changes its public page
   // (ORGANIZATION_PROFILE_UPDATED), so a reviewer can see what changed after it
-  // was verified.
+  // was verified; and when staff clear something from that page
+  // (ORGANIZATION_PROFILE_CLEARED) or mark its changes as looked at
+  // (ORGANIZATION_PROFILE_CHECKED).
   adminAuditLog: defineTable({
     actorId: v.id("users"),
     action: v.union(
       v.literal("ORGANIZATION_PROFILE_UPDATED"),
+      v.literal("ORGANIZATION_PROFILE_CLEARED"),
+      v.literal("ORGANIZATION_PROFILE_CHECKED"),
       v.literal("DOCUMENT_REVIEWED"),
       v.literal("ORGANIZATION_VERIFIED"),
       v.literal("ORGANIZATION_REJECTED"),

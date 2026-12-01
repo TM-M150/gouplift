@@ -27,6 +27,7 @@ import {
   KEEP,
   type ImageDraft,
 } from "@/components/web/organization/profile/image-field";
+import { ProfileNotice } from "@/components/web/organization/profile/profile-notice";
 import {
   MAX_DESCRIPTION_LENGTH,
   organizationProfileSchema,
@@ -220,6 +221,13 @@ function ProfileEditor({ profile }: { profile: Profile }) {
       noValidate
       className="mx-auto w-full max-w-3xl space-y-4"
     >
+      {profile.notice && (
+        <ProfileNotice
+          organizationId={profile._id}
+          notice={profile.notice}
+        />
+      )}
+
       <p className="text-sm text-muted-foreground">
         This is what donors see on {profile.name}&apos;s page and next to its
         fundraisers. The name and registration details were checked when you

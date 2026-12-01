@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -114,30 +115,113 @@ function OrganizationQueue({
   );
 }
 
-export default function AdminOrganizationsPage() {
+// Verified organizations whose website, logo or banner changed and that no one
+// on staff has looked at yet. Looking at one (or clearing something from it)
+// takes it off this list.
+function ChangedPagesQueue() {
+  const organizations = useQuery(api.admin.listOrganizationsWithChangedPages);
+
+  if (organizations === undefined) {
+    return (
+      <div className="space-y-2">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+    );
+  }
+
+  if (organizations.length === 0) {
+    return (
+      <p className="py-8 text-sm text-muted-foreground">
+        No public pages have changed since they were last checked.
+      </p>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border bg-background">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Organization</TableHead>
+            <TableHead>Registered by</TableHead>
+            <TableHead>Changed</TableHead>
+            <TableHead>What changed</TableHead>
+            <TableHead>
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {organizations.map((org) => (
+            <TableRow key={org._id}>
+              <TableCell className="font-medium">{org.name}</TableCell>
+              <TableCell>{org.ownerName ?? "—"}</TableCell>
+              <TableCell>{formatDate(org.changedAt)}</TableCell>
+              <TableCell className="max-w-sm whitespace-normal [overflow-wrap:anywhere]">
+                {org.changes.length === 0 ? (
+                  "—"
+                ) : (
+                  <ul className="space-y-1">
+                    {org.changes.map((change, index) => (
+                      <li key={index}>{change}</li>
+                    ))}
+                  </ul>
+                )}
+              </TableCell>
+              <TableCell className="text-right">
+                <Link
+                  href={`/admin/organizations/${org._id}`}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Review
+                </Link>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+export default function AdminOrganizationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  // The overview links straight to the list of changed pages.
+  const { tab } = React.use(searchParams);
+  const firstTab = tab === "changed" ? "CHANGED" : "PENDING_REVIEW";
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Organization verification</h1>
         <p className="text-sm text-muted-foreground">
           Review the documents each organization uploaded, then verify or
-          reject it.
+          reject it. Verified organizations whose page changed show under
+          Changed pages.
         </p>
       </div>
 
-      <Tabs defaultValue="PENDING_REVIEW">
+      <Tabs defaultValue={firstTab}>
         <TabsList>
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
             </TabsTrigger>
           ))}
+          <TabsTrigger value="CHANGED">Changed pages</TabsTrigger>
         </TabsList>
         {TABS.map((tab) => (
           <TabsContent key={tab.value} value={tab.value}>
             <OrganizationQueue status={tab.value} empty={tab.empty} />
           </TabsContent>
         ))}
+        <TabsContent value="CHANGED">
+          <ChangedPagesQueue />
+        </TabsContent>
       </Tabs>
     </div>
   );

@@ -45,6 +45,9 @@ export const updateOrganizationProfile = mutation({
 
     const patch: OrganizationPatch = {};
     const changes: string[] = [];
+    // Something staff may want to look at: a website, logo or banner that is
+    // now different. Taking one away, or editing the description, is not.
+    let needsLook = false;
 
     // Only what was sent is checked, so a website saved long ago that wouldn't
     // pass today never blocks an unrelated change.
@@ -79,6 +82,7 @@ export const updateOrganizationProfile = mutation({
         changes.push(
           parsed.data ? `website set to ${parsed.data}` : "website removed",
         );
+        if (parsed.data) needsLook = true;
       }
     }
 
@@ -97,6 +101,7 @@ export const updateOrganizationProfile = mutation({
           // A link set by hand before this page existed gives way to the upload.
           patch.logoUrl = undefined;
           changes.push(had ? "logo replaced" : "logo added");
+          needsLook = true;
         }
       } else if (had) {
         await deleteStoredImage(ctx, organization.logoStorageId);
@@ -122,6 +127,7 @@ export const updateOrganizationProfile = mutation({
           patch.heroImageStorageId = args.banner.storageId;
           patch.heroImageUrl = undefined;
           changes.push(had ? "banner replaced" : "banner added");
+          needsLook = true;
         }
       } else if (had) {
         await deleteStoredImage(ctx, organization.heroImageStorageId);
@@ -133,7 +139,16 @@ export const updateOrganizationProfile = mutation({
 
     if (changes.length === 0) return null;
 
-    await ctx.db.patch(organization._id, { ...patch, updatedAt: Date.now() });
+    const now = Date.now();
+    // A verified page that changed is counted for staff until they look. The
+    // earliest unchecked change is kept, so more edits don't push it back.
+    if (needsLook && organization.verificationStatus === "VERIFIED") {
+      patch.profileNeedsLookAt = organization.profileNeedsLookAt ?? now;
+    }
+    // Saving is an answer to what staff said was cleared.
+    if (organization.profileNotice) patch.profileNotice = undefined;
+
+    await ctx.db.patch(organization._id, { ...patch, updatedAt: now });
     await logAction(ctx, {
       actorId: user._id,
       action: "ORGANIZATION_PROFILE_UPDATED",
@@ -183,6 +198,26 @@ export const getOrganizationProfileForEdit = query({
       heroImageUrl: shown.heroImageUrl,
       role: membership.role,
       canEdit: isOrganizationManager(membership.role),
+      // What staff took off the page and why, for the people who can put it
+      // right. A plain member doesn't see it.
+      notice: isOrganizationManager(membership.role)
+        ? (organization.profileNotice ?? null)
+        : null,
     };
+  },
+});
+
+// "Got it" on the notice, without changing anything.
+export const dismissProfileNotice = mutation({
+  args: { organizationId: v.id("organizations") },
+  handler: async (ctx, args): Promise<null> => {
+    const { organization } = await requireManagerAccess(
+      ctx,
+      args.organizationId,
+    );
+    if (organization.profileNotice) {
+      await ctx.db.patch(organization._id, { profileNotice: undefined });
+    }
+    return null;
   },
 });
