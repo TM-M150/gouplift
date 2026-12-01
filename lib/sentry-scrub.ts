@@ -150,3 +150,31 @@ export function scrubEvent<T extends ErrorEvent>(event: T): T {
   }
   return event;
 }
+
+// Not every visitor is a browser. Scrapers and AI crawlers run pages in
+// headless engines with only part of the browser built in, and a page that
+// leans on something missing (a <link> tag with no rel, say) throws an error
+// that no person can ever see. Their stack frames come from files that a real
+// browser never has: "<obscura:bootstrap>", or the "ext:core/..." modules of
+// the Deno runtime that engines like it are built on.
+const NOT_A_BROWSER_FILE = /^(?:<obscura\b|ext:)/i;
+
+export function isFromHeadlessRuntime(event: ErrorEvent): boolean {
+  for (const exception of event.exception?.values ?? []) {
+    for (const frame of exception.stacktrace?.frames ?? []) {
+      if (
+        NOT_A_BROWSER_FILE.test(frame.filename ?? "") ||
+        NOT_A_BROWSER_FILE.test(frame.abs_path ?? "")
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+// What Sentry runs before sending an event: nothing for a headless visitor's
+// error, and the scrubbed event for everyone else's.
+export function prepareEvent<T extends ErrorEvent>(event: T): T | null {
+  return isFromHeadlessRuntime(event) ? null : scrubEvent(event);
+}
