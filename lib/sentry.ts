@@ -8,7 +8,7 @@
 // pins these choices, so changing one is a decision, not an accident.
 
 import type { init } from "@sentry/nextjs";
-import { scrubBreadcrumb, scrubEvent } from "./sentry-scrub";
+import { prepareEvent, scrubBreadcrumb } from "./sentry-scrub";
 
 // A DSN only lets people send errors in, not read them, so it is safe in the
 // code. Set NEXT_PUBLIC_SENTRY_DSN to report to a different project.
@@ -61,7 +61,9 @@ export const sentryOptions: SentryOptions = {
   // visitor's browser type. Those two are switched off.
   integrations: (defaults) =>
     defaults.filter(({ name }) => !VISIT_REPORTING.has(name)),
-  beforeSend: scrubEvent,
+  // Scrubs every event, and drops the errors of scrapers that run the site in
+  // a headless engine, which only look like bugs (see lib/sentry-scrub.ts).
+  beforeSend: prepareEvent,
   beforeBreadcrumb: scrubBreadcrumb,
 
   // Harmless browser noise that says nothing about our code.

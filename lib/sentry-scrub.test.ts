@@ -1,6 +1,8 @@
 import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
 import { describe, expect, it } from "vitest";
 import {
+  isFromHeadlessRuntime,
+  prepareEvent,
   scrubBreadcrumb,
   scrubEvent,
   scrubText,
@@ -280,5 +282,94 @@ describe("a page's private token quoted in an error", () => {
       message: "no fundraiser jh7abc123def",
     });
     expect(result.message).toBe("no fundraiser jh7abc123def");
+  });
+});
+
+describe("errors from a headless runtime", () => {
+  // The shape of GOUPLIFT-2: a crash inside the page's own script, with the
+  // scraper's engine further down the stack.
+  const fromScraper = (
+    filename: string,
+    key: "filename" | "abs_path" = "filename",
+  ) =>
+    event({
+      message: "Could not text 0712345678",
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            value:
+              "Cannot read properties of undefined (reading 'toLowerCase')",
+            stacktrace: {
+              frames: [
+                { [key]: filename, function: "bootstrap" },
+                { filename: "<script>", function: "cH" },
+              ],
+            },
+          },
+        ],
+      },
+    });
+
+  it.each(["<obscura:bootstrap>", "ext:core/01_core.js", "EXT:core/ops.js"])(
+    "is recognised from the frame %j",
+    (filename) => {
+      expect(isFromHeadlessRuntime(fromScraper(filename))).toBe(true);
+      expect(isFromHeadlessRuntime(fromScraper(filename, "abs_path"))).toBe(
+        true,
+      );
+    },
+  );
+
+  it("is dropped, so it never reaches Sentry", () => {
+    expect(prepareEvent(fromScraper("<obscura:bootstrap>"))).toBeNull();
+  });
+
+  it("is not mistaken for an ordinary browser error", () => {
+    const ordinary = event({
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            stacktrace: {
+              frames: [
+                {
+                  filename:
+                    "https://www.gouplift.africa/_next/static/chunks/a.js",
+                },
+                { filename: "https://www.gouplift.africa/context:a.js" },
+                { filename: "<anonymous>" },
+                { filename: "app:///_next/static/chunks/b.js" },
+                { filename: "chrome-extension://abc/content.js" },
+                { filename: "webpack-internal:///(app-pages-browser)/./x.tsx" },
+                { filename: "node_modules/next/src/shared/lib/x.ts" },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    expect(isFromHeadlessRuntime(ordinary)).toBe(false);
+  });
+
+  it("still sends everyone else's error, scrubbed", () => {
+    const ordinary = event({
+      message: "Could not text 0712345678",
+      user: { id: "u1" },
+    });
+    const sent = prepareEvent(ordinary);
+    expect(sent).toBe(ordinary);
+    expect(sent?.message).toBe("Could not text [number]");
+    expect(sent?.user).toBeUndefined();
+  });
+
+  it("copes with an event that has no stack at all", () => {
+    expect(isFromHeadlessRuntime(event({}))).toBe(false);
+    expect(
+      isFromHeadlessRuntime(
+        event({ exception: { values: [{ type: "Error" }] } }),
+      ),
+    ).toBe(false);
+    expect(prepareEvent(event({}))).toEqual({ type: undefined });
   });
 });

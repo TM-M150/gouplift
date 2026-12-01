@@ -73,8 +73,8 @@ describe("what Sentry is allowed to collect", () => {
   it("cleans every event and breadcrumb before it is sent", async () => {
     const { sentryOptions } = await load();
     // The copy of the scrubber that lib/sentry.ts loaded, not another one.
-    const { scrubBreadcrumb, scrubEvent } = await import("./sentry-scrub");
-    expect(sentryOptions.beforeSend).toBe(scrubEvent);
+    const { prepareEvent, scrubBreadcrumb } = await import("./sentry-scrub");
+    expect(sentryOptions.beforeSend).toBe(prepareEvent);
     expect(sentryOptions.beforeBreadcrumb).toBe(scrubBreadcrumb);
   });
 });
