@@ -619,7 +619,8 @@ describe("what staff see", () => {
   });
 
   it("lists the pages that changed, oldest first, with what changed", async () => {
-    const { asOwner, asMod, t, organizationId } = await setup();
+    const { asOwner, asMod, t, organizationId, modsOwnOrganizationId } =
+      await setup();
     const list = () => asMod.query(api.admin.listOrganizationsWithChangedPages, {});
     expect(await list()).toEqual([]);
 
@@ -643,6 +644,15 @@ describe("what staff see", () => {
         "description updated, website set to https://two.example.org/",
       ],
     });
+
+    // A page that changed earlier comes first, whichever was saved last.
+    const earlier = START.getTime() - 3 * 24 * 60 * MINUTE;
+    await t.run((ctx) =>
+      ctx.db.patch(modsOwnOrganizationId, { profileNeedsLookAt: earlier }),
+    );
+    const both = await list();
+    expect(both.map((row) => row.name)).toEqual(["Mod's Own", "Wema Centre"]);
+    expect(both[0]).toMatchObject({ changedAt: earlier, changes: [] });
   });
 
   it("keeps the list to staff", async () => {
