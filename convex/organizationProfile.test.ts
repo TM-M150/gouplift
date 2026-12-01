@@ -623,6 +623,7 @@ describe("what the edit page starts from", () => {
       "isVerified",
       "logoUrl",
       "name",
+      "notice",
       "role",
       "slug",
       "website",

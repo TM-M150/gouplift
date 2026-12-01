@@ -50,6 +50,15 @@ import {
   readOrganizationDeclarations,
 } from "./lib/organizationRisk";
 import { eddRecordValidator, pepOutcomeValidator, riskLevelValidator } from "./lib/riskValidators";
+import { profileFieldValidator } from "./lib/profileFieldValidators";
+import { deleteStoredImage } from "./lib/profileImages";
+import { toPublicOrganization } from "./lib/publicOrganizations";
+import {
+  listProfileFields,
+  MIN_CLEAR_REASON_LENGTH,
+  PROFILE_FIELDS,
+  type ProfileField,
+} from "../lib/organization-profile-fields";
 
 const LIST_LIMIT = 100;
 const DOCUMENTS_LIMIT = 50;
@@ -75,6 +84,24 @@ async function listDocuments(
       q.eq("organizationId", organizationId),
     )
     .take(DOCUMENTS_LIMIT);
+}
+
+// Whether this staff member is part of the organization (its creator or one of
+// its members, whatever their role there). They don't act on its page: the same
+// reason they can't verify an organization they created.
+async function belongsToOrganization(
+  ctx: QueryCtx | MutationCtx,
+  staff: Doc<"users">,
+  org: Doc<"organizations">,
+): Promise<boolean> {
+  if (org.createdBy === staff._id) return true;
+  const membership = await ctx.db
+    .query("organizationMembers")
+    .withIndex("by_organizationId_and_userId", (q) =>
+      q.eq("organizationId", org._id).eq("userId", staff._id),
+    )
+    .unique();
+  return membership !== null;
 }
 
 const roleValidator = v.union(
@@ -182,6 +209,55 @@ export const listOrganizationsForReview = query({
   },
 });
 
+// Verified organizations whose website, logo or banner changed and that no one
+// on staff has looked at yet, oldest first. Each carries what changed since, so
+// a reviewer can tell at a glance which ones need a closer look.
+export const listOrganizationsWithChangedPages = query({
+  args: {},
+  handler: async (ctx) => {
+    const staff = await getStaffUser(ctx);
+    if (!staff) return [];
+
+    const organizations = await ctx.db
+      .query("organizations")
+      .withIndex("by_profileNeedsLookAt", (q) => q.gt("profileNeedsLookAt", 0))
+      .take(LIST_LIMIT);
+
+    return await Promise.all(
+      organizations.map(async (org) => {
+        const changedAt = org.profileNeedsLookAt ?? org.updatedAt;
+        const [owner, recent] = await Promise.all([
+          ctx.db.get(org.createdBy),
+          ctx.db
+            .query("adminAuditLog")
+            .withIndex("by_organizationId", (q) =>
+              q.eq("organizationId", org._id),
+            )
+            .order("desc")
+            .take(10),
+        ]);
+
+        return {
+          _id: org._id,
+          name: org.name,
+          slug: org.slug,
+          ownerName: owner?.displayName ?? null,
+          changedAt,
+          // Oldest first, the order they happened in.
+          changes: recent
+            .filter(
+              (entry) =>
+                entry.action === "ORGANIZATION_PROFILE_UPDATED" &&
+                entry.createdAt >= changedAt,
+            )
+            .reverse()
+            .map((entry) => entry.note ?? "page updated"),
+        };
+      }),
+    );
+  },
+});
+
 export const getOrganizationForReview = query({
   // A string, not v.id(): the value comes straight from the URL, and an
   // invalid one should read as "not found" rather than throw.
@@ -271,12 +347,48 @@ export const getOrganizationForReview = query({
         : null;
     const viewerIsMlro = isMlro(staff);
 
+    // What the public page shows now, and what has changed on it since staff
+    // last looked. The pictures are resolved here, behind the staff check, the
+    // same way the public page resolves them.
+    const shown = await toPublicOrganization(ctx, org);
+    const needsLookAt = org.profileNeedsLookAt ?? null;
+    const publicPage = {
+      logoUrl: shown.logoUrl,
+      bannerUrl: shown.heroImageUrl,
+      // As it would be linked: null when what is stored isn't a web address.
+      websiteLink: shown.website,
+      needsLookAt,
+      // Sent back when marking it checked, so a change made since is caught.
+      updatedAt: org.updatedAt,
+      // Newest first, like the rest of the history.
+      changes:
+        needsLookAt === null
+          ? []
+          : reviewHistory
+              .filter(
+                (entry) =>
+                  entry.action === "ORGANIZATION_PROFILE_UPDATED" &&
+                  entry.createdAt >= needsLookAt,
+              )
+              .map((entry) => ({
+                _id: entry._id,
+                createdAt: entry.createdAt,
+                actorName: entry.actorName,
+                note: entry.note,
+              })),
+      // What staff last cleared that the owner hasn't answered yet.
+      notice: org.profileNotice ?? null,
+      // Not on the page of an organization they belong to.
+      canModerate: !(await belongsToOrganization(ctx, staff, org)),
+    };
+
     return {
       _id: org._id,
       name: org.name,
       slug: org.slug,
       description: org.description ?? null,
       website: org.website ?? null,
+      publicPage,
       contactEmail: org.contactEmail ?? null,
       contactPhone: org.contactPhone ?? null,
       registrationNumber: org.registrationNumber ?? null,
@@ -653,6 +765,122 @@ export const releasePayoutHold = mutation({
   },
 });
 
+// What an organization shows on its public page can change after it was
+// verified (organizationProfile.ts). Any staff member can take something off it,
+// with a reason the owner reads; this is the one staff tool for a verified
+// organization's page, so it works on any organization whatever its status.
+export const clearOrganizationProfile = mutation({
+  args: {
+    organizationId: v.id("organizations"),
+    fields: v.array(profileFieldValidator),
+    reason: v.string(),
+  },
+  handler: async (ctx, args): Promise<null> => {
+    const staff = await requireStaff(ctx);
+
+    const org = await ctx.db.get(args.organizationId);
+    if (!org) throw new ConvexError("Organization not found.");
+    if (await belongsToOrganization(ctx, staff, org)) {
+      throw new ConvexError(
+        "You can't change the page of an organization you belong to.",
+      );
+    }
+
+    // In the order the page shows them, each once.
+    const asked = PROFILE_FIELDS.filter((field) => args.fields.includes(field));
+    if (asked.length === 0) throw new ConvexError("Choose what to clear.");
+
+    const reason = cleanNote(args.reason);
+    if (!reason || reason.length < MIN_CLEAR_REASON_LENGTH) {
+      throw new ConvexError(
+        `Tell the organization why (at least ${MIN_CLEAR_REASON_LENGTH} characters).`,
+      );
+    }
+
+    const patch: Partial<Doc<"organizations">> = {};
+    const cleared: ProfileField[] = [];
+    for (const field of asked) {
+      if (field === "logo" && (org.logoStorageId || org.logoUrl)) {
+        await deleteStoredImage(ctx, org.logoStorageId);
+        patch.logoStorageId = undefined;
+        patch.logoUrl = undefined;
+        cleared.push(field);
+      } else if (
+        field === "banner" &&
+        (org.heroImageStorageId || org.heroImageUrl)
+      ) {
+        await deleteStoredImage(ctx, org.heroImageStorageId);
+        patch.heroImageStorageId = undefined;
+        patch.heroImageUrl = undefined;
+        cleared.push(field);
+      } else if (field === "description" && org.description) {
+        patch.description = undefined;
+        cleared.push(field);
+      } else if (field === "website" && org.website) {
+        patch.website = undefined;
+        cleared.push(field);
+      }
+    }
+    if (cleared.length === 0) {
+      throw new ConvexError("There is nothing to clear there.");
+    }
+
+    const now = Date.now();
+    await ctx.db.patch(org._id, {
+      ...patch,
+      // Having looked at the page and acted on it is checking it.
+      profileNeedsLookAt: undefined,
+      profileNotice: { at: now, fields: cleared, reason },
+      updatedAt: now,
+    });
+    await logAction(ctx, {
+      actorId: staff._id,
+      action: "ORGANIZATION_PROFILE_CLEARED",
+      organizationId: org._id,
+      note: `Cleared the ${listProfileFields(cleared)}. Reason: ${reason}`,
+    });
+    return null;
+  },
+});
+
+// "I've looked at what changed and it's fine": takes the page out of the
+// overview's count. `seenUpdatedAt` is the organization's updatedAt on the
+// reviewer's screen (every change to the page moves it), so a change made while
+// the page was open is never marked as seen by accident.
+export const markOrganizationProfileChecked = mutation({
+  args: {
+    organizationId: v.id("organizations"),
+    seenUpdatedAt: v.number(),
+  },
+  handler: async (ctx, args): Promise<null> => {
+    const staff = await requireStaff(ctx);
+
+    const org = await ctx.db.get(args.organizationId);
+    if (!org) throw new ConvexError("Organization not found.");
+    if (await belongsToOrganization(ctx, staff, org)) {
+      throw new ConvexError(
+        "You can't check the page of an organization you belong to.",
+      );
+    }
+
+    // Someone else got there first: nothing left to do.
+    if (org.profileNeedsLookAt === undefined) return null;
+    if (org.updatedAt !== args.seenUpdatedAt) {
+      throw new ConvexError(
+        "This page changed after you opened it. Look at what's new, then mark it as checked.",
+      );
+    }
+
+    await ctx.db.patch(org._id, { profileNeedsLookAt: undefined });
+    await logAction(ctx, {
+      actorId: staff._id,
+      action: "ORGANIZATION_PROFILE_CHECKED",
+      organizationId: org._id,
+    });
+    return null;
+  },
+});
+
 // Why a role can't be GIVEN to an account, in words for the person at the
 // command line.
 function grantRefusal(block: StaffAccessBlock, rule: StaffEmailRule): string {
@@ -825,11 +1053,18 @@ export const getAttentionCounts = query({
   handler: async (ctx) => {
     await requireStaff(ctx);
 
-    const [orgs, fundraisers, reports, alerts] = await Promise.all([
+    const [orgs, changedPages, fundraisers, reports, alerts] = await Promise.all([
       ctx.db
         .query("organizations")
         .withIndex("by_verificationStatus", (q) =>
           q.eq("verificationStatus", "PENDING_REVIEW"),
+        )
+        .take(QUEUE_CAP + 1),
+      // Verified pages whose website, logo or banner changed and wasn't looked at.
+      ctx.db
+        .query("organizations")
+        .withIndex("by_profileNeedsLookAt", (q) =>
+          q.gt("profileNeedsLookAt", 0),
         )
         .take(QUEUE_CAP + 1),
       ctx.db
@@ -850,6 +1085,7 @@ export const getAttentionCounts = query({
 
     return {
       orgsAwaitingVerification: tally(orgs, QUEUE_CAP),
+      organizationPagesChanged: tally(changedPages, QUEUE_CAP),
       fundraisersAwaitingReview: tally(fundraisers, QUEUE_CAP),
       fundraisersReported: {
         count: Math.min(

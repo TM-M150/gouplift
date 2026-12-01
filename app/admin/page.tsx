@@ -7,6 +7,7 @@ import {
   Building2,
   ClipboardCheck,
   Flag,
+  Globe,
   Heart,
   Percent,
   Users,
@@ -23,6 +24,7 @@ export default function AdminOverviewPage() {
   const totals = useQuery(api.admin.getPlatformTotals);
 
   const orgs = attention?.orgsAwaitingVerification;
+  const changedPages = attention?.organizationPagesChanged;
   const reviews = attention?.fundraisersAwaitingReview;
   const reported = attention?.fundraisersReported;
   const alerts = attention?.systemAlerts;
@@ -70,6 +72,16 @@ export default function AdminOverviewPage() {
             hint="Documents waiting for review"
             highlight={!!orgs && orgs.count > 0}
             href="/admin/organizations"
+          />
+          <StatCard
+            title="Changed organization pages"
+            icon={Globe}
+            value={
+              changedPages && formatCount(changedPages.count, changedPages.capped)
+            }
+            hint="Verified organizations that changed their website, logo or banner"
+            highlight={!!changedPages && changedPages.count > 0}
+            href="/admin/organizations?tab=changed"
           />
           <StatCard
             title="Reported fundraisers"

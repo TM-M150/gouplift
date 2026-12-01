@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { ImagePlus } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { buttonVariants } from "@/components/ui/button";
+import { ProfileNotice } from "@/components/web/organization/profile/profile-notice";
 
 // Shown at the top of the dashboard, to the people who can edit the page, until
 // the page has a logo and a description. Without them it shows a name in a
@@ -17,6 +18,23 @@ export function ProfileNudge({ slug }: { slug: string }) {
     },
   );
   if (!profile?.canEdit) return null;
+
+  const settingsHref = `/organizations/${encodeURIComponent(profile.slug)}/settings`;
+
+  // What staff took off comes first: it says why the page is missing a picture.
+  if (profile.notice) {
+    return (
+      <ProfileNotice
+        organizationId={profile._id}
+        notice={profile.notice}
+        className="mx-4 lg:mx-6"
+      >
+        <Link href={settingsHref} className={buttonVariants({ size: "lg" })}>
+          Edit profile
+        </Link>
+      </ProfileNotice>
+    );
+  }
 
   const missing = [
     !profile.logoUrl && "a logo",
@@ -38,10 +56,7 @@ export function ProfileNudge({ slug }: { slug: string }) {
           </p>
         </div>
       </div>
-      <Link
-        href={`/organizations/${encodeURIComponent(profile.slug)}/settings`}
-        className={buttonVariants({ size: "lg" })}
-      >
+      <Link href={settingsHref} className={buttonVariants({ size: "lg" })}>
         Edit profile
       </Link>
     </div>
