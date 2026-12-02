@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
 import { DocumentReviewCard } from "@/components/web/admin/document-review-card";
+import { OrganizationReportsSection } from "@/components/web/admin/organization-reports";
 import { PublicPageCard } from "@/components/web/admin/public-page-card";
 import {
   OrganizationFindingsFields,
@@ -109,6 +110,11 @@ function describeHistory(
       return `${actor} cleared part of the public page`;
     case "ORGANIZATION_PROFILE_CHECKED":
       return `${actor} checked the changes to the public page`;
+    // The reports themselves, and what staff said, are in the reports section.
+    case "ORGANIZATION_REPORTS_DISMISSED":
+      return `${actor} dismissed the reports about it`;
+    case "ORGANIZATION_REPORTS_HANDLED":
+      return `${actor} marked the reports about it as handled`;
     case "BENEFICIAL_OWNER_ADDED":
       return `${actor} added ${ownerNote(entry.note)} to the owners`;
     case "BENEFICIAL_OWNER_REMOVED":
@@ -332,6 +338,8 @@ export function OrganizationReview({
           </CardContent>
         </Card>
       </div>
+
+      <OrganizationReportsSection organizationId={data._id} />
 
       {(data.verificationStatus === "VERIFIED" ||
         data.publicPage.needsLookAt !== null ||

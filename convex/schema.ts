@@ -711,6 +711,45 @@ export default defineSchema({
     .index("by_fundraiserId_and_status", ["fundraiserId", "status"])
     .index("by_status_and_createdAt", ["status", "createdAt"]),
 
+  // A signed-in person telling staff an organization's page shouldn't be there
+  // (not who it says it is, a misleading logo or website, asking for money away
+  // from GoUplift...). Staff only: it holds who reported, which the organization
+  // is never told. A report changes nothing by itself; staff decide (see
+  // organizationReports.ts).
+  organizationReports: defineTable({
+    organizationId: v.id("organizations"),
+    reporterUserId: v.id("users"),
+    reason: v.union(
+      v.literal("NOT_REAL"),
+      v.literal("MISLEADING_PAGE"),
+      v.literal("OFF_PLATFORM_PAYMENT"),
+      v.literal("IMPERSONATION"),
+      v.literal("PROHIBITED"),
+      v.literal("OTHER"),
+    ),
+    details: v.optional(v.string()),
+    status: v.union(
+      v.literal("OPEN"),
+      // Staff did something about it (cleared part of the page, held payouts...).
+      v.literal("ACTIONED"),
+      // Staff looked and the organization can stay as it is.
+      v.literal("DISMISSED"),
+    ),
+    resolvedBy: v.optional(v.id("users")),
+    resolvedAt: v.optional(v.number()),
+    // What staff did, for the record. Never shown to the organization.
+    resolutionNote: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    // One open report per person per organization.
+    .index("by_organizationId_and_reporterUserId_and_status", [
+      "organizationId",
+      "reporterUserId",
+      "status",
+    ])
+    .index("by_organizationId_and_status", ["organizationId", "status"])
+    .index("by_status_and_createdAt", ["status", "createdAt"]),
+
   // A fundraiser taken off the public site while staff look into it. The
   // flag that does the hiding is fundraisers.isFlagged; this is why, who and
   // when. It is kept apart because public queries return the whole
@@ -836,13 +875,16 @@ export default defineSchema({
   // (ORGANIZATION_PROFILE_UPDATED), so a reviewer can see what changed after it
   // was verified; and when staff clear something from that page
   // (ORGANIZATION_PROFILE_CLEARED) or mark its changes as looked at
-  // (ORGANIZATION_PROFILE_CHECKED).
+  // (ORGANIZATION_PROFILE_CHECKED); and when staff close the reports made about
+  // an organization (ORGANIZATION_REPORTS_DISMISSED, ORGANIZATION_REPORTS_HANDLED).
   adminAuditLog: defineTable({
     actorId: v.id("users"),
     action: v.union(
       v.literal("ORGANIZATION_PROFILE_UPDATED"),
       v.literal("ORGANIZATION_PROFILE_CLEARED"),
       v.literal("ORGANIZATION_PROFILE_CHECKED"),
+      v.literal("ORGANIZATION_REPORTS_DISMISSED"),
+      v.literal("ORGANIZATION_REPORTS_HANDLED"),
       v.literal("DOCUMENT_REVIEWED"),
       v.literal("ORGANIZATION_VERIFIED"),
       v.literal("ORGANIZATION_REJECTED"),

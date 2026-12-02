@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ReportedOrganizationsQueue } from "@/components/web/admin/organization-reports";
 import { formatDate } from "@/components/web/admin/utils";
 import { ORGANIZATION_REQUIREMENTS } from "@/lib/organization-verification";
 
@@ -190,9 +191,14 @@ export default function AdminOrganizationsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  // The overview links straight to the list of changed pages.
+  // The overview links straight to the lists of changed pages and reports.
   const { tab } = React.use(searchParams);
-  const firstTab = tab === "changed" ? "CHANGED" : "PENDING_REVIEW";
+  const firstTab =
+    tab === "changed"
+      ? "CHANGED"
+      : tab === "reported"
+        ? "REPORTED"
+        : "PENDING_REVIEW";
 
   return (
     <div className="space-y-6">
@@ -201,7 +207,7 @@ export default function AdminOrganizationsPage({
         <p className="text-sm text-muted-foreground">
           Review the documents each organization uploaded, then verify or
           reject it. Verified organizations whose page changed show under
-          Changed pages.
+          Changed pages, and ones people have reported under Reported.
         </p>
       </div>
 
@@ -213,6 +219,7 @@ export default function AdminOrganizationsPage({
             </TabsTrigger>
           ))}
           <TabsTrigger value="CHANGED">Changed pages</TabsTrigger>
+          <TabsTrigger value="REPORTED">Reported</TabsTrigger>
         </TabsList>
         {TABS.map((tab) => (
           <TabsContent key={tab.value} value={tab.value}>
@@ -221,6 +228,9 @@ export default function AdminOrganizationsPage({
         ))}
         <TabsContent value="CHANGED">
           <ChangedPagesQueue />
+        </TabsContent>
+        <TabsContent value="REPORTED">
+          <ReportedOrganizationsQueue />
         </TabsContent>
       </Tabs>
     </div>

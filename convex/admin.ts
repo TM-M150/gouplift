@@ -50,6 +50,7 @@ import {
   readOrganizationDeclarations,
 } from "./lib/organizationRisk";
 import { eddRecordValidator, pepOutcomeValidator, riskLevelValidator } from "./lib/riskValidators";
+import { isPartOfOrganization } from "./lib/orgAccess";
 import { profileFieldValidator } from "./lib/profileFieldValidators";
 import { deleteStoredImage } from "./lib/profileImages";
 import { toPublicOrganization } from "./lib/publicOrganizations";
@@ -94,14 +95,7 @@ async function belongsToOrganization(
   staff: Doc<"users">,
   org: Doc<"organizations">,
 ): Promise<boolean> {
-  if (org.createdBy === staff._id) return true;
-  const membership = await ctx.db
-    .query("organizationMembers")
-    .withIndex("by_organizationId_and_userId", (q) =>
-      q.eq("organizationId", org._id).eq("userId", staff._id),
-    )
-    .unique();
-  return membership !== null;
+  return await isPartOfOrganization(ctx, staff._id, org);
 }
 
 const roleValidator = v.union(
@@ -1053,40 +1047,53 @@ export const getAttentionCounts = query({
   handler: async (ctx) => {
     await requireStaff(ctx);
 
-    const [orgs, changedPages, fundraisers, reports, alerts] = await Promise.all([
-      ctx.db
-        .query("organizations")
-        .withIndex("by_verificationStatus", (q) =>
-          q.eq("verificationStatus", "PENDING_REVIEW"),
-        )
-        .take(QUEUE_CAP + 1),
-      // Verified pages whose website, logo or banner changed and wasn't looked at.
-      ctx.db
-        .query("organizations")
-        .withIndex("by_profileNeedsLookAt", (q) =>
-          q.gt("profileNeedsLookAt", 0),
-        )
-        .take(QUEUE_CAP + 1),
-      ctx.db
-        .query("fundraisers")
-        .withIndex("by_status", (q) => q.eq("status", "PENDING_REVIEW"))
-        .take(QUEUE_CAP + 1),
-      // Open reports on fundraisers; several on one fundraiser count once.
-      ctx.db
-        .query("fundraiserReports")
-        .withIndex("by_status_and_createdAt", (q) => q.eq("status", "OPEN"))
-        .take(QUEUE_CAP + 1),
-      // Open problems with payments (see systemAlerts.ts).
-      ctx.db
-        .query("systemAlerts")
-        .withIndex("by_status_and_lastSeenAt", (q) => q.eq("status", "OPEN"))
-        .take(QUEUE_CAP + 1),
-    ]);
+    const [orgs, changedPages, fundraisers, reports, orgReports, alerts] =
+      await Promise.all([
+        ctx.db
+          .query("organizations")
+          .withIndex("by_verificationStatus", (q) =>
+            q.eq("verificationStatus", "PENDING_REVIEW"),
+          )
+          .take(QUEUE_CAP + 1),
+        // Verified pages whose website, logo or banner changed and wasn't looked at.
+        ctx.db
+          .query("organizations")
+          .withIndex("by_profileNeedsLookAt", (q) =>
+            q.gt("profileNeedsLookAt", 0),
+          )
+          .take(QUEUE_CAP + 1),
+        ctx.db
+          .query("fundraisers")
+          .withIndex("by_status", (q) => q.eq("status", "PENDING_REVIEW"))
+          .take(QUEUE_CAP + 1),
+        // Open reports on fundraisers; several on one fundraiser count once.
+        ctx.db
+          .query("fundraiserReports")
+          .withIndex("by_status_and_createdAt", (q) => q.eq("status", "OPEN"))
+          .take(QUEUE_CAP + 1),
+        // Open reports on organizations; several on one organization count once.
+        ctx.db
+          .query("organizationReports")
+          .withIndex("by_status_and_createdAt", (q) => q.eq("status", "OPEN"))
+          .take(QUEUE_CAP + 1),
+        // Open problems with payments (see systemAlerts.ts).
+        ctx.db
+          .query("systemAlerts")
+          .withIndex("by_status_and_lastSeenAt", (q) => q.eq("status", "OPEN"))
+          .take(QUEUE_CAP + 1),
+      ]);
 
     return {
       orgsAwaitingVerification: tally(orgs, QUEUE_CAP),
       organizationPagesChanged: tally(changedPages, QUEUE_CAP),
       fundraisersAwaitingReview: tally(fundraisers, QUEUE_CAP),
+      organizationsReported: {
+        count: Math.min(
+          new Set(orgReports.map((report) => report.organizationId)).size,
+          QUEUE_CAP,
+        ),
+        capped: orgReports.length > QUEUE_CAP,
+      },
       fundraisersReported: {
         count: Math.min(
           new Set(reports.map((report) => report.fundraiserId)).size,

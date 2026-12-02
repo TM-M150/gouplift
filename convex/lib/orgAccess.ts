@@ -103,3 +103,21 @@ export async function requireOwnerAccess(
   if (!access) throw new ConvexError(NOT_ORGANIZATION_OWNER);
   return access;
 }
+
+// Whether a person is part of an organization: the one who created it, or a
+// member of it whatever their role there. For what they may not do to it, such
+// as reporting it or, if they are staff, deciding on it.
+export async function isPartOfOrganization(
+  ctx: QueryCtx | MutationCtx,
+  userId: Id<"users">,
+  organization: Doc<"organizations">,
+): Promise<boolean> {
+  if (organization.createdBy === userId) return true;
+  const membership = await ctx.db
+    .query("organizationMembers")
+    .withIndex("by_organizationId_and_userId", (q) =>
+      q.eq("organizationId", organization._id).eq("userId", userId),
+    )
+    .unique();
+  return membership !== null;
+}

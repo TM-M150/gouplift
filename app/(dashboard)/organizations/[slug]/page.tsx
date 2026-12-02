@@ -11,6 +11,7 @@ import { shareDescription, shareMetadata } from "@/lib/share";
 import { AboutCard } from "@/components/web/organization/view/about-card";
 import { OrganizationFundraisers } from "@/components/web/organization/view/organization-fundraisers";
 import { OrganizationHeader } from "@/components/web/organization/view/organization-header";
+import { ReportOrganization } from "@/components/web/organization/view/report-organization";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -97,6 +98,9 @@ export default async function OrganizationPage({ params }: Props) {
             name={organization.name}
             fundraisers={fundraisers}
           />
+          <div className="border-t border-primary/15 pt-6">
+            <ReportOrganization organizationId={organization._id} />
+          </div>
         </div>
       </div>
     </div>
