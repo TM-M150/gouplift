@@ -40,10 +40,11 @@ export const FUNDRAISER_REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The details tidied (or none, when it was left blank), or the first thing
- * wrong with them.
+ * wrong with them. Used for every kind of report, so it takes any reason: only
+ * "OTHER" needs words.
  */
 export function checkReportDetails(
-  reason: FundraiserReportReason,
+  reason: string,
   raw: string | undefined,
 ): { ok: true; details: string | undefined } | { ok: false; problem: string } {
   const details = normalizePlainText(raw ?? "");

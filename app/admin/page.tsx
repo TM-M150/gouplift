@@ -25,6 +25,7 @@ export default function AdminOverviewPage() {
 
   const orgs = attention?.orgsAwaitingVerification;
   const changedPages = attention?.organizationPagesChanged;
+  const orgsReported = attention?.organizationsReported;
   const reviews = attention?.fundraisersAwaitingReview;
   const reported = attention?.fundraisersReported;
   const alerts = attention?.systemAlerts;
@@ -82,6 +83,16 @@ export default function AdminOverviewPage() {
             hint="Verified organizations that changed their website, logo or banner"
             highlight={!!changedPages && changedPages.count > 0}
             href="/admin/organizations?tab=changed"
+          />
+          <StatCard
+            title="Reported organizations"
+            icon={Flag}
+            value={
+              orgsReported && formatCount(orgsReported.count, orgsReported.capped)
+            }
+            hint="People have asked staff to look at an organization's page"
+            highlight={!!orgsReported && orgsReported.count > 0}
+            href="/admin/organizations?tab=reported"
           />
           <StatCard
             title="Reported fundraisers"
