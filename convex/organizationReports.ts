@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { checkReportDetails } from "../lib/fundraiser-reports";
 import {
   MAX_ORGANIZATION_REPORTS_PER_DAY,
@@ -10,6 +10,7 @@ import {
 } from "../lib/organization-reports";
 import { cleanNote, logAction } from "./lib/adminAudit";
 import { isPartOfOrganization } from "./lib/orgAccess";
+import { resolveOpenOrganizationReports } from "./lib/organizationReportResolution";
 import { literalUnion } from "./lib/organizationValidators";
 import { isPubliclyVisible } from "./lib/publicOrganizations";
 import { consumeRateLimit } from "./lib/rateLimit";
@@ -32,8 +33,6 @@ const reasonValidator = literalUnion(ORGANIZATION_REPORT_REASONS);
 // Open reports read for the staff queue, and organizations shown from them.
 const REPORT_SCAN_LIMIT = 200;
 const QUEUE_LIMIT = 50;
-// Open reports on one organization closed at once.
-const RESOLVE_LIMIT = 200;
 // What the review page shows of one organization.
 const REVIEW_REPORT_LIMIT = 50;
 
@@ -44,32 +43,6 @@ async function requireUser(ctx: Parameters<typeof getCurrentUserDoc>[0]) {
   const user = await getCurrentUserDoc(ctx);
   if (!user) throw new ConvexError("You must be signed in.");
   return user;
-}
-
-/** Closes the open reports on an organization. Says how many it closed. */
-async function resolveOpenReports(
-  ctx: MutationCtx,
-  organizationId: Id<"organizations">,
-  status: "ACTIONED" | "DISMISSED",
-  staffId: Id<"users">,
-  note: string | undefined,
-): Promise<number> {
-  const open = await ctx.db
-    .query("organizationReports")
-    .withIndex("by_organizationId_and_status", (q) =>
-      q.eq("organizationId", organizationId).eq("status", "OPEN"),
-    )
-    .take(RESOLVE_LIMIT);
-  const now = Date.now();
-  for (const report of open) {
-    await ctx.db.patch(report._id, {
-      status,
-      resolvedBy: staffId,
-      resolvedAt: now,
-      resolutionNote: note,
-    });
-  }
-  return open.length;
 }
 
 // ---- Reporting --------------------------------------------------------
@@ -332,7 +305,7 @@ export const dismissReports = mutation({
     }
 
     const note = cleanNote(args.note);
-    const closed = await resolveOpenReports(
+    const closed = await resolveOpenOrganizationReports(
       ctx,
       organization._id,
       "DISMISSED",
@@ -376,7 +349,7 @@ export const markHandled = mutation({
       );
     }
 
-    const closed = await resolveOpenReports(
+    const closed = await resolveOpenOrganizationReports(
       ctx,
       organization._id,
       "ACTIONED",

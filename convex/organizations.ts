@@ -817,9 +817,10 @@ export const listMyOrganizations = query({
     const organizations = await Promise.all(
       memberships.map(async (membership) => {
         const org = await ctx.db.get(membership.organizationId);
-        // Rejected orgs 404 on their public page, so a fundraiser linked to
-        // one would be orphaned. Keep them out of the picker.
-        if (!org || org.verificationStatus === "REJECTED") return null;
+        // Rejected and suspended orgs 404 on their public page, so a
+        // fundraiser linked to one would be orphaned. Keep them out of the
+        // picker.
+        if (!org || !isPubliclyVisible(org)) return null;
         return {
           _id: org._id,
           name: org.name,

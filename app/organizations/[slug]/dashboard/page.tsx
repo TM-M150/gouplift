@@ -6,6 +6,7 @@ import { SectionCards } from "@/components/web/organization/dashboard/section-ca
 import { QuietBoundary } from "@/components/web/quiet-boundary";
 import { ProfileNudge } from "@/components/web/organization/dashboard/profile-nudge";
 import { SiteHeader } from "@/components/web/organization/dashboard/site-header";
+import { SuspensionBanner } from "@/components/web/organization/dashboard/suspension-banner";
 import { VerificationBanner } from "@/components/web/organization/dashboard/verification-banner";
 import { api } from "@/convex/_generated/api";
 import { fetchAuthQuery } from "@/lib/auth-server";
@@ -48,6 +49,9 @@ export default async function Page({ params }: PageProps) {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+              <QuietBoundary>
+                <SuspensionBanner organizationId={organization._id} />
+              </QuietBoundary>
               <VerificationBanner
                 status={organization.verificationStatus}
                 rejectionReason={organization.rejectionReason}
