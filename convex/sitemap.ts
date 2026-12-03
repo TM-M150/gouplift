@@ -1,5 +1,8 @@
 import { v } from "convex/values";
-import { paginationOptsValidator, paginationResultValidator } from "convex/server";
+import {
+  paginationOptsValidator,
+  paginationResultValidator,
+} from "convex/server";
 import { query } from "./_generated/server";
 
 // What the sitemap (app/sitemap.ts) lists. Public on purpose: it returns only
@@ -62,6 +65,8 @@ export const organizationPage = query({
       .withIndex("by_verificationStatus", (q) =>
         q.eq("verificationStatus", "VERIFIED"),
       )
+      // A suspended organization has no public page to send anyone to.
+      .filter((q) => q.neq(q.field("isSuspended"), true))
       .order("desc")
       .paginate(args.paginationOpts);
 

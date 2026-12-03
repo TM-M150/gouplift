@@ -16,7 +16,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { QuietBoundary } from "@/components/web/quiet-boundary";
 import { ReportedOrganizationsQueue } from "@/components/web/admin/organization-reports";
+import { SuspendedOrganizationsQueue } from "@/components/web/admin/organization-suspension";
 import { formatDate } from "@/components/web/admin/utils";
 import { ORGANIZATION_REQUIREMENTS } from "@/lib/organization-verification";
 
@@ -198,7 +200,9 @@ export default function AdminOrganizationsPage({
       ? "CHANGED"
       : tab === "reported"
         ? "REPORTED"
-        : "PENDING_REVIEW";
+        : tab === "suspended"
+          ? "SUSPENDED"
+          : "PENDING_REVIEW";
 
   return (
     <div className="space-y-6">
@@ -207,20 +211,24 @@ export default function AdminOrganizationsPage({
         <p className="text-sm text-muted-foreground">
           Review the documents each organization uploaded, then verify or
           reject it. Verified organizations whose page changed show under
-          Changed pages, and ones people have reported under Reported.
+          Changed pages, ones people have reported under Reported, and ones
+          taken down under Suspended.
         </p>
       </div>
 
       <Tabs defaultValue={firstTab}>
-        <TabsList>
-          {TABS.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
-          <TabsTrigger value="CHANGED">Changed pages</TabsTrigger>
-          <TabsTrigger value="REPORTED">Reported</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto">
+          <TabsList>
+            {TABS.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+            <TabsTrigger value="CHANGED">Changed pages</TabsTrigger>
+            <TabsTrigger value="REPORTED">Reported</TabsTrigger>
+            <TabsTrigger value="SUSPENDED">Suspended</TabsTrigger>
+          </TabsList>
+        </div>
         {TABS.map((tab) => (
           <TabsContent key={tab.value} value={tab.value}>
             <OrganizationQueue status={tab.value} empty={tab.empty} />
@@ -230,7 +238,14 @@ export default function AdminOrganizationsPage({
           <ChangedPagesQueue />
         </TabsContent>
         <TabsContent value="REPORTED">
-          <ReportedOrganizationsQueue />
+          <QuietBoundary>
+            <ReportedOrganizationsQueue />
+          </QuietBoundary>
+        </TabsContent>
+        <TabsContent value="SUSPENDED">
+          <QuietBoundary>
+            <SuspendedOrganizationsQueue />
+          </QuietBoundary>
         </TabsContent>
       </Tabs>
     </div>

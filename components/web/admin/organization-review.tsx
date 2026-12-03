@@ -21,7 +21,13 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
 import { DocumentReviewCard } from "@/components/web/admin/document-review-card";
+import { QuietBoundary } from "@/components/web/quiet-boundary";
 import { OrganizationReportsSection } from "@/components/web/admin/organization-reports";
+import {
+  OrganizationSuspensionAlert,
+  OrganizationSuspensionCard,
+  SuspendedBadge,
+} from "@/components/web/admin/organization-suspension";
 import { PublicPageCard } from "@/components/web/admin/public-page-card";
 import {
   OrganizationFindingsFields,
@@ -115,6 +121,12 @@ function describeHistory(
       return `${actor} dismissed the reports about it`;
     case "ORGANIZATION_REPORTS_HANDLED":
       return `${actor} marked the reports about it as handled`;
+    // The reason, and what happened to its fundraisers, are in the suspension
+    // section.
+    case "ORGANIZATION_SUSPENDED":
+      return `${actor} suspended the organization`;
+    case "ORGANIZATION_REINSTATED":
+      return `${actor} put the organization back`;
     case "BENEFICIAL_OWNER_ADDED":
       return `${actor} added ${ownerNote(entry.note)} to the owners`;
     case "BENEFICIAL_OWNER_REMOVED":
@@ -264,6 +276,9 @@ export function OrganizationReview({
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold">{data.name}</h1>
           <VerificationBadge status={data.verificationStatus} />
+          <QuietBoundary>
+            <SuspendedBadge organizationId={data._id} />
+          </QuietBoundary>
           {isPending && data.escalatedAt && (
             <Badge variant="outline">With the MLRO</Badge>
           )}
@@ -274,6 +289,10 @@ export function OrganizationReview({
           {` · Submitted ${formatDate(data.submittedAt)}`}
         </p>
       </div>
+
+      <QuietBoundary>
+        <OrganizationSuspensionAlert organizationId={data._id} />
+      </QuietBoundary>
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
@@ -339,7 +358,18 @@ export function OrganizationReview({
         </Card>
       </div>
 
-      <OrganizationReportsSection organizationId={data._id} />
+      {/* These read functions that only exist once the backend is deployed:
+          if the page ships first, they show nothing instead of an error. */}
+      <QuietBoundary>
+        <OrganizationReportsSection organizationId={data._id} />
+      </QuietBoundary>
+
+      <QuietBoundary>
+        <OrganizationSuspensionCard
+          organizationId={data._id}
+          organizationName={data.name}
+        />
+      </QuietBoundary>
 
       {(data.verificationStatus === "VERIFIED" ||
         data.publicPage.needsLookAt !== null ||

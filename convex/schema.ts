@@ -425,6 +425,11 @@ export default defineSchema({
         reason: v.string(),
       }),
     ),
+    // Taken off the public site while staff look into it (see
+    // organizationSuspensions.ts). This flag does the hiding; the reason, who
+    // and when are in organizationSuspensions. Separate from verificationStatus,
+    // so lifting a suspension puts back exactly what was there.
+    isSuspended: v.optional(v.boolean()),
     createdBy: v.id("users"),
     createdAt: v.number(),
     updatedAt: v.number(),
@@ -765,8 +770,35 @@ export default defineSchema({
     liftedBy: v.optional(v.id("users")),
     liftedAt: v.optional(v.number()),
     liftNote: v.optional(v.string()),
+    // Set when it was placed by suspending the fundraiser's organization, so
+    // lifting that puts back these fundraisers and no others.
+    organizationSuspensionId: v.optional(v.id("organizationSuspensions")),
   })
     .index("by_fundraiserId_and_status", ["fundraiserId", "status"])
+    .index("by_status_and_placedAt", ["status", "placedAt"])
+    .index("by_organizationSuspensionId_and_status", [
+      "organizationSuspensionId",
+      "status",
+    ]),
+
+  // An organization taken off the public site while staff look into it. The
+  // flag that does the hiding is organizations.isSuspended; this is why, who
+  // and when. A lifted suspension stays as history.
+  organizationSuspensions: defineTable({
+    organizationId: v.id("organizations"),
+    status: v.union(v.literal("ACTIVE"), v.literal("LIFTED")),
+    // Shown to the organization's team, so written for them.
+    reason: v.string(),
+    // Whether it also suspended the organization's fundraisers and held their
+    // payouts. Those suspensions point back here (organizationSuspensionId).
+    includedFundraisers: v.boolean(),
+    placedBy: v.id("users"),
+    placedAt: v.number(),
+    liftedBy: v.optional(v.id("users")),
+    liftedAt: v.optional(v.number()),
+    liftNote: v.optional(v.string()),
+  })
+    .index("by_organizationId_and_status", ["organizationId", "status"])
     .index("by_status_and_placedAt", ["status", "placedAt"]),
 
   // One row per donor emailed about an update, the way donationReceipts is one
@@ -885,6 +917,8 @@ export default defineSchema({
       v.literal("ORGANIZATION_PROFILE_CHECKED"),
       v.literal("ORGANIZATION_REPORTS_DISMISSED"),
       v.literal("ORGANIZATION_REPORTS_HANDLED"),
+      v.literal("ORGANIZATION_SUSPENDED"),
+      v.literal("ORGANIZATION_REINSTATED"),
       v.literal("DOCUMENT_REVIEWED"),
       v.literal("ORGANIZATION_VERIFIED"),
       v.literal("ORGANIZATION_REJECTED"),

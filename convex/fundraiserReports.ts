@@ -17,10 +17,13 @@ import {
   isPubliclyVisible,
   isSuspended,
 } from "./lib/fundraiserAccess";
+import {
+  reinstateFundraiser,
+  suspendFundraiser,
+} from "./lib/fundraiserSuspension";
 import { getKycTier } from "./lib/kycTier";
 import { getBalance } from "./lib/payoutBalance";
 import { getActivePayoutHold } from "./lib/payoutEligibility";
-import { placePayoutHoldFor } from "./lib/payoutHold";
 import { consumeRateLimit } from "./lib/rateLimit";
 import {
   getCurrentUserDoc,
@@ -579,37 +582,14 @@ export const suspend = mutation({
       );
     }
 
-    const now = Date.now();
-    await ctx.db.patch(fundraiser._id, { isFlagged: true, updatedAt: now });
-    await ctx.db.insert("fundraiserSuspensions", {
-      fundraiserId: fundraiser._id,
-      status: "ACTIVE",
+    const result = await suspendFundraiser(ctx, {
+      fundraiser,
+      staffId: staff._id,
       reason,
-      placedBy: staff._id,
-      placedAt: now,
+      holdPayouts: args.holdPayouts,
     });
     await resolveOpenReports(ctx, fundraiser._id, "ACTIONED", staff._id);
-
-    let payoutsOnHold =
-      (await getActivePayoutHold(ctx, fundraiser._id)) !== null;
-    if (args.holdPayouts && !payoutsOnHold) {
-      await placePayoutHoldFor(ctx, {
-        fundraiserId: fundraiser._id,
-        staffId: staff._id,
-        reason: `Fundraiser suspended: ${reason}`,
-      });
-      payoutsOnHold = true;
-    }
-
-    await logAction(ctx, {
-      actorId: staff._id,
-      action: "FUNDRAISER_SUSPENDED",
-      fundraiserId: fundraiser._id,
-      statusBefore: "NOT_SUSPENDED",
-      statusAfter: "SUSPENDED",
-      note: reason,
-    });
-    return { payoutsOnHold };
+    return result;
   },
 });
 
@@ -638,34 +618,11 @@ export const reinstate = mutation({
       );
     }
 
-    const now = Date.now();
-    await ctx.db.patch(fundraiser._id, { isFlagged: false, updatedAt: now });
-    const active = await ctx.db
-      .query("fundraiserSuspensions")
-      .withIndex("by_fundraiserId_and_status", (q) =>
-        q.eq("fundraiserId", fundraiser._id).eq("status", "ACTIVE"),
-      )
-      .take(RESOLVE_LIMIT);
-    for (const suspension of active) {
-      await ctx.db.patch(suspension._id, {
-        status: "LIFTED",
-        liftedBy: staff._id,
-        liftedAt: now,
-        liftNote: note,
-      });
-    }
-
-    await logAction(ctx, {
-      actorId: staff._id,
-      action: "FUNDRAISER_REINSTATED",
-      fundraiserId: fundraiser._id,
-      statusBefore: "SUSPENDED",
-      statusAfter: "NOT_SUSPENDED",
+    return await reinstateFundraiser(ctx, {
+      fundraiser,
+      staffId: staff._id,
       note,
     });
-    return {
-      payoutsOnHold: (await getActivePayoutHold(ctx, fundraiser._id)) !== null,
-    };
   },
 });
 

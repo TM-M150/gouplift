@@ -15,11 +15,12 @@ import type { Doc, Id } from "../_generated/dataModel";
 export const PUBLIC_FUNDRAISER_LIMIT = 24;
 const STORY_SNIPPET_LENGTH = 280;
 
-// Rejected organizations are hidden everywhere. Unverified and pending ones
-// stay visible (carrying isVerified: false) so the page works while an admin
-// is still reviewing the documents.
+// Rejected organizations are hidden everywhere, and so are suspended ones
+// (taken down while staff look into them). Unverified and pending ones stay
+// visible (carrying isVerified: false) so the page works while an admin is
+// still reviewing the documents.
 export function isPubliclyVisible(org: Doc<"organizations">): boolean {
-  return org.verificationStatus !== "REJECTED";
+  return org.verificationStatus !== "REJECTED" && org.isSuspended !== true;
 }
 
 // Only http(s) links are ever handed out, so a stored "javascript:" URL can't

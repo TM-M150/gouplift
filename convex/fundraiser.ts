@@ -93,6 +93,11 @@ export const createFundraiser = mutation({
       if (organization.verificationStatus === "REJECTED") {
         throw new ConvexError("This organization can't run fundraisers.");
       }
+      if (organization.isSuspended === true) {
+        throw new ConvexError(
+          "This organization is suspended, so it can't start new fundraisers.",
+        );
+      }
 
       // Denormalized cache for display without a join — the real linked
       // org's actual name wins over whatever free-text name was passed.
