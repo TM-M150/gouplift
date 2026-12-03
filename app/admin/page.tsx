@@ -15,11 +15,25 @@ import {
 } from "lucide-react";
 
 import { api } from "@/convex/_generated/api";
+import {
+  AttentionList,
+  type AttentionItem,
+} from "@/components/web/admin/attention-list";
+import { OverviewHero } from "@/components/web/admin/overview-hero";
 import { StatCard } from "@/components/web/admin/stat-card";
 import { formatCount, formatKes } from "@/components/web/admin/format";
 import { PlatformDonationsChart } from "@/components/web/admin/platform-donations-chart";
 
+function SectionHeading({ id, children }: { id: string; children: string }) {
+  return (
+    <h2 id={id} className="text-lg font-semibold tracking-tight text-primary">
+      {children}
+    </h2>
+  );
+}
+
 export default function AdminOverviewPage() {
+  const me = useQuery(api.users.getCurrentUser);
   const attention = useQuery(api.admin.getAttentionCounts);
   const totals = useQuery(api.admin.getPlatformTotals);
 
@@ -29,6 +43,66 @@ export default function AdminOverviewPage() {
   const reviews = attention?.fundraisersAwaitingReview;
   const reported = attention?.fundraisersReported;
   const alerts = attention?.systemAlerts;
+
+  const queues: AttentionItem[] = [
+    {
+      title: "System alerts",
+      icon: Activity,
+      count: alerts,
+      urgent: !!alerts && alerts.errors > 0,
+      hint:
+        alerts &&
+        (alerts.errors > 0
+          ? `${formatCount(alerts.errors)} need action`
+          : alerts.count > 0
+            ? "Worth a look, nothing urgent"
+            : "Nothing has gone wrong that we know of"),
+      href: "/admin/alerts",
+    },
+    {
+      title: "Organizations awaiting verification",
+      icon: Building2,
+      count: orgs,
+      hint: "Documents waiting for review",
+      href: "/admin/organizations",
+    },
+    {
+      title: "Changed organization pages",
+      icon: Globe,
+      count: changedPages,
+      hint: "Verified organizations that changed their website, logo or banner",
+      href: "/admin/organizations?tab=changed",
+    },
+    {
+      title: "Reported organizations",
+      icon: Flag,
+      count: orgsReported,
+      hint: "People have asked staff to look at an organization's page",
+      href: "/admin/organizations?tab=reported",
+    },
+    {
+      title: "Reported fundraisers",
+      icon: Flag,
+      count: reported,
+      hint: "Donors have asked staff to take a look",
+      href: "/admin/fundraisers",
+    },
+    // No href: the Fundraisers page covers reports and suspensions, not
+    // approving new fundraisers.
+    {
+      title: "Fundraisers awaiting review",
+      icon: ClipboardCheck,
+      count: reviews,
+      hint: "Waiting for approval",
+    },
+  ];
+
+  const waiting = attention && {
+    count: queues.reduce((sum, q) => sum + (q.count?.count ?? 0), 0),
+    capped: queues.some((q) => q.count?.capped),
+    queues: queues.filter((q) => (q.count?.count ?? 0) > 0).length,
+    of: queues.length,
+  };
 
   const anyCapped =
     !!totals &&
@@ -40,102 +114,16 @@ export default function AdminOverviewPage() {
     ].some((t) => t.capped);
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-        <p className="text-sm text-muted-foreground">
-          Platform activity at a glance.
-        </p>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-10">
+      <OverviewHero name={me?.name} waiting={waiting} />
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">Needs attention</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <StatCard
-            title="System alerts"
-            icon={Activity}
-            value={alerts && formatCount(alerts.count, alerts.capped)}
-            hint={
-              alerts &&
-              (alerts.errors > 0
-                ? `${formatCount(alerts.errors)} need action`
-                : alerts.count > 0
-                  ? "Worth a look, nothing urgent"
-                  : "Nothing has gone wrong that we know of")
-            }
-            highlight={!!alerts && alerts.count > 0}
-            href="/admin/alerts"
-          />
-          <StatCard
-            title="Organizations awaiting verification"
-            icon={Building2}
-            value={orgs && formatCount(orgs.count, orgs.capped)}
-            hint="Documents waiting for review"
-            highlight={!!orgs && orgs.count > 0}
-            href="/admin/organizations"
-          />
-          <StatCard
-            title="Changed organization pages"
-            icon={Globe}
-            value={
-              changedPages && formatCount(changedPages.count, changedPages.capped)
-            }
-            hint="Verified organizations that changed their website, logo or banner"
-            highlight={!!changedPages && changedPages.count > 0}
-            href="/admin/organizations?tab=changed"
-          />
-          <StatCard
-            title="Reported organizations"
-            icon={Flag}
-            value={
-              orgsReported && formatCount(orgsReported.count, orgsReported.capped)
-            }
-            hint="People have asked staff to look at an organization's page"
-            highlight={!!orgsReported && orgsReported.count > 0}
-            href="/admin/organizations?tab=reported"
-          />
-          <StatCard
-            title="Reported fundraisers"
-            icon={Flag}
-            value={reported && formatCount(reported.count, reported.capped)}
-            hint="Donors have asked staff to take a look"
-            highlight={!!reported && reported.count > 0}
-            href="/admin/fundraisers"
-          />
-          {/* No href: the Fundraisers page covers reports and suspensions, not
-              approving new fundraisers. */}
-          <StatCard
-            title="Fundraisers awaiting review"
-            icon={ClipboardCheck}
-            value={reviews && formatCount(reviews.count, reviews.capped)}
-            hint="Waiting for approval"
-            highlight={!!reviews && reviews.count > 0}
-          />
-        </div>
+      <section aria-labelledby="attention-heading" className="space-y-3">
+        <SectionHeading id="attention-heading">Needs attention</SectionHeading>
+        <AttentionList items={queues} />
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">Platform</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <StatCard
-            title="Users"
-            icon={Users}
-            value={
-              totals && formatCount(totals.users.count, totals.users.capped)
-            }
-          />
-          <StatCard
-            title="Active fundraisers"
-            icon={Heart}
-            value={
-              totals &&
-              formatCount(
-                totals.activeFundraisers.count,
-                totals.activeFundraisers.capped,
-              )
-            }
-          />
-        </div>
+      <section aria-labelledby="platform-heading" className="space-y-3">
+        <SectionHeading id="platform-heading">Platform</SectionHeading>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
             title="Gross volume"
@@ -186,6 +174,26 @@ export default function AdminOverviewPage() {
             }
           />
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <StatCard
+            title="Users"
+            icon={Users}
+            value={
+              totals && formatCount(totals.users.count, totals.users.capped)
+            }
+          />
+          <StatCard
+            title="Active fundraisers"
+            icon={Heart}
+            value={
+              totals &&
+              formatCount(
+                totals.activeFundraisers.count,
+                totals.activeFundraisers.capped,
+              )
+            }
+          />
+        </div>
         {anyCapped && totals && (
           <p className="text-xs text-muted-foreground">
             A &quot;+&quot; means the count hit its {totals.cap}-record limit,
@@ -194,8 +202,7 @@ export default function AdminOverviewPage() {
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">Donations</h2>
+      <section aria-label="Donations over time">
         <PlatformDonationsChart />
       </section>
     </div>
