@@ -42,7 +42,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-mint/50">
       <AdminShell>{children}</AdminShell>
     </div>
   );

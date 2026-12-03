@@ -94,9 +94,11 @@ export function PlatformDonationsChart() {
   const hasData = totals.count > 0;
 
   return (
-    <Card className="@container/card">
+    <Card className="@container/card ring-primary/10">
       <CardHeader>
-        <CardTitle>Donations</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          Donations
+        </CardTitle>
         <CardDescription>
           {hasData && (
             <span className="hidden @[540px]/card:inline">
