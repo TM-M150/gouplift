@@ -27,7 +27,7 @@ export function ProfileNudge({ slug }: { slug: string }) {
       <ProfileNotice
         organizationId={profile._id}
         notice={profile.notice}
-        className="mx-4 lg:mx-6"
+        className="rounded-2xl border-0 bg-card shadow-sm ring-1 ring-primary/15"
       >
         <Link href={settingsHref} className={buttonVariants({ size: "lg" })}>
           Edit profile
@@ -43,14 +43,15 @@ export function ProfileNudge({ slug }: { slug: string }) {
   if (missing.length === 0) return null;
 
   return (
-    <div className="mx-4 flex flex-col gap-3 rounded-xl border bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between lg:mx-6">
+    <div className="flex flex-col gap-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-primary/15 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
-        <ImagePlus
-          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-          aria-hidden
-        />
-        <div className="space-y-1">
-          <p className="text-sm font-medium">Finish your public page</p>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-mint text-primary">
+          <ImagePlus className="size-4" aria-hidden />
+        </span>
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-medium text-primary">
+            Finish your public page
+          </p>
           <p className="text-sm text-muted-foreground">
             Add {missing.join(" and ")} so donors recognise you.
           </p>

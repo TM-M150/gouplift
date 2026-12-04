@@ -15,11 +15,15 @@ export function VerificationBanner({
     return (
       <div
         role="status"
-        className="mx-4 flex items-start gap-3 rounded-xl border bg-muted/50 p-4 lg:mx-6"
+        className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-primary/15"
       >
-        <Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-        <div className="space-y-1">
-          <p className="text-sm font-medium">Your documents are under review</p>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-mint text-primary">
+          <Clock className="size-4" aria-hidden />
+        </span>
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-medium text-primary">
+            Your documents are under review
+          </p>
           <p className="text-sm text-muted-foreground">
             Our team is checking your registration documents. Your organization
             shows as unverified until that&apos;s done.
@@ -33,15 +37,19 @@ export function VerificationBanner({
     return (
       <div
         role="alert"
-        className="mx-4 flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 lg:mx-6"
+        className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-red-300"
       >
-        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
-        <div className="space-y-1">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-900">
+          <TriangleAlert className="size-4" aria-hidden />
+        </span>
+        <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium">
             We couldn&apos;t verify your organization
           </p>
           {rejectionReason && (
-            <p className="text-sm text-muted-foreground">{rejectionReason}</p>
+            <p className="text-sm text-foreground/70 [overflow-wrap:anywhere]">
+              {rejectionReason}
+            </p>
           )}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/web/organization/dashboard/app-sidebar";
 import { ChartAreaInteractive } from "@/components/web/organization/dashboard/chart-area-interactive";
+import { DashboardHero } from "@/components/web/organization/dashboard/dashboard-hero";
 import { DataTable } from "@/components/web/organization/dashboard/data-table";
 import { SectionCards } from "@/components/web/organization/dashboard/section-cards";
 import { QuietBoundary } from "@/components/web/quiet-boundary";
@@ -44,27 +45,28 @@ export default async function Page({ params }: PageProps) {
         organizationId={organization._id}
         organizationName={organization.name}
       />
-      <SidebarInset>
+      <SidebarInset className="overflow-hidden">
         <SiteHeader title="Dashboard" />
-        <div className="flex flex-1 flex-col">
-          <div className="@container/main flex flex-1 flex-col gap-2">
-            <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              <QuietBoundary>
-                <SuspensionBanner organizationId={organization._id} />
-              </QuietBoundary>
-              <VerificationBanner
-                status={organization.verificationStatus}
-                rejectionReason={organization.rejectionReason}
-              />
-              <QuietBoundary>
-                <ProfileNudge slug={organization.slug} />
-              </QuietBoundary>
-              <SectionCards organizationId={organization._id} />
-              <div className="px-4 lg:px-6">
-                <ChartAreaInteractive organizationId={organization._id} />
-              </div>
-              <DataTable organizationId={organization._id} />
-            </div>
+        <div className="flex flex-1 flex-col bg-mint/50">
+          <div className="@container/main mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
+            <QuietBoundary>
+              <SuspensionBanner organizationId={organization._id} />
+            </QuietBoundary>
+            <DashboardHero
+              organizationId={organization._id}
+              organizationName={organization.name}
+              isVerified={organization.verificationStatus === "VERIFIED"}
+            />
+            <VerificationBanner
+              status={organization.verificationStatus}
+              rejectionReason={organization.rejectionReason}
+            />
+            <QuietBoundary>
+              <ProfileNudge slug={organization.slug} />
+            </QuietBoundary>
+            <SectionCards organizationId={organization._id} />
+            <ChartAreaInteractive organizationId={organization._id} />
+            <DataTable organizationId={organization._id} />
           </div>
         </div>
       </SidebarInset>
