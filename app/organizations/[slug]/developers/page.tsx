@@ -50,10 +50,12 @@ export default async function Page({ params }: PageProps) {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              <VerificationBanner
-                status={organization.verificationStatus}
-                rejectionReason={organization.rejectionReason}
-              />
+              <div className="px-4 empty:hidden lg:px-6">
+                <VerificationBanner
+                  status={organization.verificationStatus}
+                  rejectionReason={organization.rejectionReason}
+                />
+              </div>
               <div className="flex flex-col gap-4 px-4 md:gap-6 lg:px-6">
                 <EmbedCard slug={organization.slug} isVerified={isVerified} />
                 <WebhooksSection

@@ -28,13 +28,12 @@ export function SuspensionBannerView({
   return (
     <div
       role="alert"
-      className="mx-4 space-y-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 lg:mx-6"
+      className="space-y-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-red-300"
     >
       <div className="flex items-start gap-3">
-        <ShieldAlert
-          className="mt-0.5 size-4 shrink-0 text-destructive"
-          aria-hidden
-        />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-900">
+          <ShieldAlert className="size-4" aria-hidden />
+        </span>
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium">Your organization is suspended</p>
           <p className="text-sm text-foreground/70">
@@ -47,7 +46,7 @@ export function SuspensionBannerView({
       </div>
 
       {reason && (
-        <div className="space-y-1 rounded-lg bg-background/60 p-3 text-sm">
+        <div className="space-y-1 rounded-xl bg-red-50 p-3 text-sm">
           <p className="font-medium">What we told you</p>
           <p className="[overflow-wrap:anywhere] whitespace-pre-line text-foreground/70">
             {reason}

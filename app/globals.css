@@ -89,14 +89,16 @@
      the bright green of the logo. Bright green is too light for text on white
      (2.1:1), so use it as a fill with --primary text on top (7.2:1). */
   --mint: oklch(0.97 0.025 152);
-  --sidebar: oklch(0.985 0.001 106.423);
-  --sidebar-foreground: oklch(0.147 0.004 49.25);
-  --sidebar-primary: oklch(0.2579 0.0531 157.32);
-  --sidebar-primary-foreground: oklch(0.987 0.022 95.277);
-  --sidebar-accent: oklch(0.97 0.001 106.424);
-  --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
-  --sidebar-border: oklch(0.923 0.003 48.717);
-  --sidebar-ring: oklch(0.709 0.01 56.259);
+  /* The organization dashboard's sidebar is always the logo's deep green with
+     the bright green marking where you are, in light and dark alike. */
+  --sidebar: oklch(0.2579 0.0531 157.32);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(0.7393 0.2018 150.07);
+  --sidebar-primary-foreground: oklch(0.2579 0.0531 157.32);
+  --sidebar-accent: oklch(1 0 0 / 10%);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.7393 0.2018 150.07);
 }
 
 .dark {
@@ -124,14 +126,16 @@
   --chart-4: oklch(0.555 0.163 48.998);
   --chart-5: oklch(0.473 0.137 46.201);
   --mint: oklch(0.27 0.04 155);
-  --sidebar: oklch(0.216 0.006 56.043);
-  --sidebar-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-primary: oklch(0.769 0.188 70.08);
-  --sidebar-primary-foreground: oklch(0.279 0.077 45.635);
-  --sidebar-accent: oklch(0.268 0.007 34.298);
-  --sidebar-accent-foreground: oklch(0.985 0.001 106.423);
+  /* The organization dashboard's sidebar is always the logo's deep green with
+     the bright green marking where you are, in light and dark alike. */
+  --sidebar: oklch(0.2579 0.0531 157.32);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(0.7393 0.2018 150.07);
+  --sidebar-primary-foreground: oklch(0.2579 0.0531 157.32);
+  --sidebar-accent: oklch(1 0 0 / 10%);
+  --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.553 0.013 58.071);
+  --sidebar-ring: oklch(0.7393 0.2018 150.07);
 }
 
 @layer base {

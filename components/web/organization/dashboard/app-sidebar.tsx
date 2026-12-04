@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  IconBuilding,
   IconCode,
   IconDashboard,
   IconExternalLink,
@@ -53,12 +52,10 @@ export function AppSidebar({
     },
     {
       title: "Fundraisers",
-      url: `#`,
       icon: IconListDetails,
     },
     {
       title: "Members",
-      url: `#`,
       icon: IconUsers,
     },
     {
@@ -76,7 +73,6 @@ export function AppSidebar({
   const navSecondary = [
     {
       title: "Settings",
-      url: `#`,
       icon: IconSettings,
     },
     {
@@ -85,6 +81,9 @@ export function AppSidebar({
       icon: IconExternalLink,
     },
   ];
+
+  const initial =
+    (organizationName ?? "").trim().charAt(0).toUpperCase() || "O";
 
   const { name = "", email = "", image = "" } = currentUser ?? {};
   const avatarUrl = profile?.image || image || "";
@@ -97,16 +96,27 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="p-3 pb-1">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
+              size="lg"
               render={<Link href={`/organizations/${slug}/dashboard`} />}
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
+              className="h-14 gap-3 rounded-xl px-2 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-secondary"
             >
-              <IconBuilding className="size-5!" />
-              <span className="text-base font-semibold">
-                {organizationName ?? "Organization"}
+              <span
+                aria-hidden
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-lg font-extrabold text-primary"
+              >
+                {initial}
+              </span>
+              <span className="grid min-w-0 flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-semibold">
+                  {organizationName ?? "Organization"}
+                </span>
+                <span className="truncate text-xs text-sidebar-foreground/70">
+                  Organization dashboard
+                </span>
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -116,13 +126,15 @@ export function AppSidebar({
         <NavMain
           items={navMain}
           quickCreate={{
-            title: "New Fundraiser",
+            title: "New fundraiser",
             url: `/fundraiser-form?organizationId=${organizationId}`,
           }}
         />
         <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
-      <SidebarFooter>{!isPending && <NavUser user={user} />}</SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border p-3">
+        {!isPending && <NavUser user={user} />}
+      </SidebarFooter>
     </Sidebar>
   );
 }
