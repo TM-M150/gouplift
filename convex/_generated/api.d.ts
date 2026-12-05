@@ -85,6 +85,7 @@ import type * as lib_webhookSignature from "../lib/webhookSignature.js";
 import type * as lib_webhookValidators from "../lib/webhookValidators.js";
 import type * as newsletter from "../newsletter.js";
 import type * as organizationProfile from "../organizationProfile.js";
+import type * as organizationRegistration from "../organizationRegistration.js";
 import type * as organizationReports from "../organizationReports.js";
 import type * as organizationRisk from "../organizationRisk.js";
 import type * as organizationSuspensions from "../organizationSuspensions.js";
@@ -194,6 +195,7 @@ declare const fullApi: ApiFromModules<{
   "lib/webhookValidators": typeof lib_webhookValidators;
   newsletter: typeof newsletter;
   organizationProfile: typeof organizationProfile;
+  organizationRegistration: typeof organizationRegistration;
   organizationReports: typeof organizationReports;
   organizationRisk: typeof organizationRisk;
   organizationSuspensions: typeof organizationSuspensions;

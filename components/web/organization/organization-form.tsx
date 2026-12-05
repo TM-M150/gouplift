@@ -329,6 +329,11 @@ export function OrganizationForm() {
                   placeholder="As shown on your certificate"
                   required
                 />
+                <p className="text-xs text-muted-foreground">
+                  {organizationType === "OTHER"
+                    ? "Used to check your organization. It is not shown on your public page."
+                    : "Once you are verified, this number and the country you are registered in appear on your public page, so donors can look you up."}
+                </p>
               </div>
             </div>
 

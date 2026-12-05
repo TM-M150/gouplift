@@ -29,6 +29,7 @@ import {
   SuspendedBadge,
 } from "@/components/web/admin/organization-suspension";
 import { PublicPageCard } from "@/components/web/admin/public-page-card";
+import { RegistrationCard } from "@/components/web/admin/registration-card";
 import {
   OrganizationFindingsFields,
   OrganizationRiskProfileCard,
@@ -127,6 +128,9 @@ function describeHistory(
       return `${actor} suspended the organization`;
     case "ORGANIZATION_REINSTATED":
       return `${actor} put the organization back`;
+    // The number and country are in the note, shown under the line.
+    case "ORGANIZATION_REGISTRATION_CONFIRMED":
+      return `${actor} confirmed the registration details against the certificate`;
     case "BENEFICIAL_OWNER_ADDED":
       return `${actor} added ${ownerNote(entry.note)} to the owners`;
     case "BENEFICIAL_OWNER_REMOVED":
@@ -382,6 +386,12 @@ export function OrganizationReview({
           page={data.publicPage}
         />
       )}
+
+      <RegistrationCard
+        organizationId={data._id}
+        registration={data.registration}
+        canModerate={data.publicPage.canModerate}
+      />
 
       <Card>
         <CardHeader>

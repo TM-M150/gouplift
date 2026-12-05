@@ -325,6 +325,7 @@ export const ORGANIZATION_REVIEW_CHECKS = [
   "BENEFICIAL_OWNERS_VERIFIED",
   "OWNERS_PEP_SCREENED",
   "PURPOSE_LAWFUL",
+  "REGISTRATION_DETAILS_MATCH",
 ] as const;
 export type OrganizationReviewCheck =
   (typeof ORGANIZATION_REVIEW_CHECKS)[number];
@@ -339,4 +340,6 @@ export const ORGANIZATION_REVIEW_CHECK_LABELS: Record<
     "The officials, signatories and beneficial owners were screened against PEP lists and adverse media, including family members and close associates",
   PURPOSE_LAWFUL:
     "Its stated purpose and activities are not a prohibited activity (violence, terrorism, hate, trafficking, illegal weapons or drugs, illegal gambling, pyramid or Ponzi schemes, or any other unlawful purpose)",
+  REGISTRATION_DETAILS_MATCH:
+    "The registration number and the country of registration match the registration certificate, character for character. For a registered organization both go on its public page once it is verified, so a typo would send donors to the wrong record",
 };

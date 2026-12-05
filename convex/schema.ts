@@ -908,7 +908,9 @@ export default defineSchema({
   // was verified; and when staff clear something from that page
   // (ORGANIZATION_PROFILE_CLEARED) or mark its changes as looked at
   // (ORGANIZATION_PROFILE_CHECKED); and when staff close the reports made about
-  // an organization (ORGANIZATION_REPORTS_DISMISSED, ORGANIZATION_REPORTS_HANDLED).
+  // an organization (ORGANIZATION_REPORTS_DISMISSED, ORGANIZATION_REPORTS_HANDLED);
+  // and when staff confirm a verified organization's registration number and
+  // country against its certificate (ORGANIZATION_REGISTRATION_CONFIRMED).
   adminAuditLog: defineTable({
     actorId: v.id("users"),
     action: v.union(
@@ -919,6 +921,7 @@ export default defineSchema({
       v.literal("ORGANIZATION_REPORTS_HANDLED"),
       v.literal("ORGANIZATION_SUSPENDED"),
       v.literal("ORGANIZATION_REINSTATED"),
+      v.literal("ORGANIZATION_REGISTRATION_CONFIRMED"),
       v.literal("DOCUMENT_REVIEWED"),
       v.literal("ORGANIZATION_VERIFIED"),
       v.literal("ORGANIZATION_REJECTED"),

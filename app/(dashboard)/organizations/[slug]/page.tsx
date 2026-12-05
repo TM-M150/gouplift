@@ -12,6 +12,7 @@ import { AboutCard } from "@/components/web/organization/view/about-card";
 import { OrganizationFundraisers } from "@/components/web/organization/view/organization-fundraisers";
 import { OrganizationHeader } from "@/components/web/organization/view/organization-header";
 import { ReportOrganization } from "@/components/web/organization/view/report-organization";
+import { VerificationCard } from "@/components/web/organization/view/verification-card";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -93,6 +94,10 @@ export default async function OrganizationPage({ params }: Props) {
         <div className="mx-auto max-w-6xl space-y-10">
           {organization.description && (
             <AboutCard description={organization.description} />
+          )}
+          {/* Left out if the server hasn't been updated to send it yet. */}
+          {organization.registration && (
+            <VerificationCard registration={organization.registration} />
           )}
           <OrganizationFundraisers
             name={organization.name}
