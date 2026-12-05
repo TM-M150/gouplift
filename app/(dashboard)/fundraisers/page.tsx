@@ -3,6 +3,8 @@ import { fetchQuery } from "convex/nextjs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/web/json-ld";
+import { breadcrumbsGraph } from "@/lib/structured-data";
 import { FundraiserSearch } from "@/components/web/fundraiser/fundraiser-search";
 import { FundraiserCard } from "@/components/web/fundraiser/fundraiser-card";
 import {
@@ -21,6 +23,9 @@ export const metadata: Metadata = {
 export default function FundraisersPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-24 py-12">
+      <JsonLd
+        data={breadcrumbsGraph({ name: "Fundraisers", path: "/fundraisers" })}
+      />
       <div className="pb-8">
         <h1 className="text-4xl font-bold tracking-tight">
           Browse Fundraisers

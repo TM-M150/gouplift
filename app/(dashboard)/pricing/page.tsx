@@ -43,6 +43,7 @@ export default function PricingPage() {
   return (
     <InfoPage
       title="Pricing and fees"
+      path="/pricing"
       lead="It costs nothing to start a fundraiser. GoUplift is paid by a platform fee on each donation, and nothing else."
     >
       <InfoSection title="The platform fee">

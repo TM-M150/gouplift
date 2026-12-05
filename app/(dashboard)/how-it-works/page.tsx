@@ -29,6 +29,7 @@ export default function HowItWorksPage() {
   return (
     <InfoPage
       title="How GoUplift works"
+      path="/how-it-works"
       lead="Raise money for yourself, for someone else or for an organization. Supporters give in Kenyan shillings or US dollars, and you follow the total as it grows."
     >
       <InfoSection title="From idea to donations">

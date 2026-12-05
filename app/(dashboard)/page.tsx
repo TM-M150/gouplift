@@ -11,6 +11,7 @@ import { OrganizationsSection } from "@/components/web/home/organizations-sectio
 import { Testimonials } from "@/components/web/home/testimonials";
 import { TrustSection } from "@/components/web/home/trust-section";
 import { WaysToGive } from "@/components/web/home/ways-to-give";
+import { JsonLd } from "@/components/web/json-ld";
 import { api } from "@/convex/_generated/api";
 import { PLATFORM_FEE_RATE } from "@/convex/lib/constants";
 import {
@@ -20,6 +21,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/site";
+import { homeGraph } from "@/lib/structured-data";
 
 // Statically rendered and refreshed in the background, like /fundraisers.
 export const dynamic = "force-static";
@@ -75,6 +77,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={homeGraph()} />
       <HomeHero fundraiser={featured[0]} stats={stats} />
       <HowItWorks feePercent={platformFeePercent} />
       <Causes />

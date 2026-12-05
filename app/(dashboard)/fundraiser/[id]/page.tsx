@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/web/json-ld";
 import { DonationStatusBanner } from "@/components/web/donate/donation-status-banner";
 import { DonateButton } from "@/components/web/donate/donate-button";
 import { DonationPopup } from "@/components/web/fundraiser/donation-popup";
@@ -31,6 +32,7 @@ import { shareDescription, shareMetadata } from "@/lib/share";
 import { shareCardFigures, shareCardPath } from "@/lib/share-card";
 import { canShareFundraiser } from "@/lib/share-links";
 import { absoluteUrl } from "@/lib/seo";
+import { fundraiserGraph } from "@/lib/structured-data";
 import { UPDATE_POSTING_STATUSES } from "@/lib/updates";
 
 interface PageProps {
@@ -231,6 +233,30 @@ export default async function FundraiserPage({
 
   return (
     <main className="min-h-screen max-w-5xl mx-auto w-full pt-24 px-4 pb-16">
+      {/* For a fundraiser anyone can open: what the page says, nothing about
+          the people involved. A private or suspended one gets none. */}
+      {canShare && (
+        <JsonLd
+          data={fundraiserGraph({
+            id: fundraiser._id,
+            title: fundraiser.title,
+            tagline: fundraiser.tagline,
+            story: fundraiser.story,
+            imageUrl: fundraiser.coverImageUrl,
+            location: fundraiser.location,
+            createdAt: fundraiser.createdAt,
+            updatedAt: fundraiser.updatedAt,
+            acceptingDonations:
+              status === "ACTIVE" &&
+              (fundraiser.startDate === undefined ||
+                fundraiser.startDate <= now),
+            recipient:
+              organization && fundraiser.beneficiaryType === "ORGANIZATION"
+                ? { slug: organization.slug, name: organization.name }
+                : null,
+          })}
+        />
+      )}
       {donationId && (
         <DonationStatusBanner
           donationId={donationId}
