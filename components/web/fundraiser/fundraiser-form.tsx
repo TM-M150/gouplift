@@ -13,6 +13,7 @@ import {
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
+  QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@/components/ui/questionnaire";
@@ -40,6 +41,21 @@ import { ConvexError } from "convex/values";
 import { Id } from "@/convex/_generated/dataModel";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { authClient } from "@/lib/auth-client";
+import {
+  FORM_PATH,
+  answersFromForm,
+  clearDraft,
+  draftStorage,
+  parseDraft,
+  readRawDraft,
+  resumeItem,
+  saveDraft,
+  splitAnswer,
+  type DraftAnswers,
+} from "@/lib/fundraiser-draft";
+import { signInHref, signUpHref } from "@/lib/safe-redirect";
 
 const OTHER_ORGANIZATION = "OTHER";
 const MAX_COVER_BYTES = 5 * 1024 * 1024; // 5MB, same cap as profile photos
@@ -50,13 +66,99 @@ const ROLE_LABELS: Record<string, string> = {
   MEMBER: "Member",
 };
 
+const subscribeToNothing = () => () => {};
+
+/**
+ * The form is for everyone. A visitor who isn't signed in answers the questions
+ * first and creates an account at the end; the answers are kept on their device
+ * while they do, then put back (see lib/fundraiser-draft.ts). It is built in
+ * the browser because it depends on who is looking and on what that browser
+ * has kept.
+ */
 export default function FundraiserForm() {
+  const inBrowser = React.useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  return inBrowser ? <FundraiserFormLoader /> : <FormSkeleton />;
+}
+
+function FormSkeleton() {
+  return (
+    <Card className="overflow-hidden p-0">
+      <CardContent className="grid p-0 md:grid-cols-2">
+        <div className="space-y-6 p-6 md:p-8">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-6 w-3/4" />
+          <div className="space-y-3">
+            <Skeleton className="h-11 w-full rounded-2xl" />
+            <Skeleton className="h-11 w-full rounded-2xl" />
+            <Skeleton className="h-11 w-full rounded-2xl" />
+          </div>
+        </div>
+        <Skeleton className="hidden rounded-none md:block" />
+      </CardContent>
+    </Card>
+  );
+}
+
+function FundraiserFormLoader() {
+  const { data: session, isPending } = authClient.useSession();
+  // Read once, when the form opens, so what is kept can't change under the
+  // person while they type. Anything old or unreadable is cleared.
+  const [kept] = React.useState(() => {
+    const raw = readRawDraft(draftStorage());
+    const draft = parseDraft(raw, Date.now());
+    return { draft, unusable: raw !== null && draft === null };
+  });
+  const [draft, setDraft] = React.useState<DraftAnswers | null>(kept.draft);
+  const [restarts, setRestarts] = React.useState(0);
+
+  React.useEffect(() => {
+    if (kept.unusable) clearDraft(draftStorage());
+  }, [kept.unusable]);
+
+  if (isPending) return <FormSkeleton />;
+
+  return (
+    <FundraiserFormBody
+      // Starting over opens a fresh form, not the old one emptied.
+      key={restarts}
+      signedIn={Boolean(session)}
+      draft={draft}
+      onStartOver={() => {
+        clearDraft(draftStorage());
+        setDraft(null);
+        setRestarts((count) => count + 1);
+      }}
+    />
+  );
+}
+
+function FundraiserFormBody({
+  signedIn,
+  draft,
+  onStartOver,
+}: {
+  signedIn: boolean;
+  /** What a signed-out visitor answered earlier, to put back. */
+  draft: DraftAnswers | null;
+  onStartOver: () => void;
+}) {
   const router = useRouter();
   const createFundraiser = useMutation(api.fundraiser.createFundraiser);
   const generateUploadUrl = useMutation(api.users.generateUploadUrl);
-  const myOrganizations = useQuery(api.organizations.listMyOrganizations);
+  // Signed out, there are no organizations of the person's own to list.
+  const myOrganizations = useQuery(
+    api.organizations.listMyOrganizations,
+    signedIn ? {} : "skip",
+  );
+  const formRef = React.useRef<HTMLFormElement>(null);
 
-  const [beneficiaryType, setBeneficiaryType] = React.useState("");
+  const [beneficiaryType, setBeneficiaryType] = React.useState(
+    draft?.beneficiary ?? "",
+  );
   const [organizationChoice, setOrganizationChoice] = React.useState("");
   const [coverFile, setCoverFile] = React.useState<File | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = React.useState<string | null>(
@@ -67,6 +169,19 @@ export default function FundraiserForm() {
   // Read once, so the suggested date and the allowed range don't shift while
   // the form is open.
   const [openedAt] = React.useState(() => Date.now());
+  const resumed = draft !== null;
+  // What goes back into the questions. A ready-made choice is ticked; anything
+  // else was typed, and goes back in the box beside them. An end date that has
+  // gone out of range since is replaced by the suggestion.
+  const locationAnswer = splitAnswer(draft?.location ?? "", LOCATION_CHOICES);
+  const goalAnswer = splitAnswer(draft?.goal ?? "", GOAL_CHOICES);
+  const keptEndDate = draft?.endDate ?? "";
+  const endDateAnswer =
+    /^\d{4}-\d{2}-\d{2}$/.test(keptEndDate) &&
+    keptEndDate >= minEndDateString(openedAt) &&
+    keptEndDate <= maxEndDateString(openedAt)
+      ? keptEndDate
+      : defaultEndDateString(openedAt);
 
   React.useEffect(() => {
     return () => {
@@ -94,6 +209,17 @@ export default function FundraiserForm() {
         placeholder: "e.g. Kajiado Youth Trust",
       }
     : { title: "Who are they?", placeholder: "Their full name" };
+
+  // "Sign in" is a link away from the form, so what has been answered so far is
+  // kept first.
+  function keepAnswers() {
+    if (!formRef.current) return false;
+    return saveDraft(
+      draftStorage(),
+      answersFromForm(new FormData(formRef.current)),
+      Date.now(),
+    );
+  }
 
   function handleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
     const input = event.target;
@@ -166,6 +292,20 @@ export default function FundraiserForm() {
       return;
     }
 
+    if (!signedIn) {
+      // No account yet, and nothing is created without one. Keep the answers
+      // on this device and go and make one; the form is here again after.
+      setSubmitting(true);
+      if (!keepAnswers()) {
+        toast.warning("Your browser wouldn't keep your answers.", {
+          description:
+            "You'll need to fill the form in again after you sign up.",
+        });
+      }
+      router.push(signUpHref(FORM_PATH));
+      return;
+    }
+
     setSubmitting(true);
     try {
       let coverImageStorageId: Id<"_storage"> | undefined;
@@ -205,6 +345,8 @@ export default function FundraiserForm() {
         coverImageStorageId,
       });
 
+      // Published: the answers kept for it aren't needed any more.
+      clearDraft(draftStorage());
       // TODO: adjust if your Fundraisers tab needs a query param, e.g.
       // router.push("/profile?tab=fundraisers")
       toast.success("Fundraiser created!", {
@@ -231,10 +373,47 @@ export default function FundraiserForm() {
     <Card className="overflow-hidden p-0">
       <CardContent className="grid p-0 md:grid-cols-2">
         <Questionnaire
+          ref={formRef}
           onSubmit={handleSubmit}
+          defaultItem={draft ? resumeItem(draft, signedIn) : undefined}
           className="flex flex-col p-6 md:p-8"
         >
           <QuestionnaireProgress />
+
+          {(!signedIn || resumed) && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {signedIn
+                ? "Your earlier answers are back. "
+                : resumed
+                  ? "We kept your earlier answers. "
+                  : "You'll create a free account at the end, to publish. "}
+              {resumed && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onStartOver}
+                    className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    Start over
+                  </button>
+                  .{" "}
+                </>
+              )}
+              {!signedIn && (
+                <>
+                  Already have an account?{" "}
+                  <Link
+                    href={signInHref(FORM_PATH)}
+                    onClick={keepAnswers}
+                    className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    Sign in
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
+          )}
 
           {/* Fixed-height, scrollable question area. Without this, the card
               resizes on every Next/Previous because each item has a
@@ -251,13 +430,18 @@ export default function FundraiserForm() {
               </QuestionnaireDescription>
               <QuestionnaireChoices>
                 {LOCATION_CHOICES.map((choice) => (
-                  <QuestionnaireChoice key={choice.value} value={choice.value}>
+                  <QuestionnaireChoice
+                    key={choice.value}
+                    value={choice.value}
+                    defaultChecked={locationAnswer.choice === choice.value}
+                  >
                     <span className="font-medium">{choice.label}</span>
                   </QuestionnaireChoice>
                 ))}
                 <QuestionnaireInput
                   aria-label="Other county"
                   placeholder="Type your county…"
+                  defaultValue={locationAnswer.custom}
                 />
               </QuestionnaireChoices>
               <QuestionnaireError />
@@ -272,7 +456,11 @@ export default function FundraiserForm() {
               </QuestionnaireDescription>
               <QuestionnaireChoices>
                 {FUNDRAISER_TYPE_CHOICES.map((choice) => (
-                  <QuestionnaireChoice key={choice.value} value={choice.value}>
+                  <QuestionnaireChoice
+                    key={choice.value}
+                    value={choice.value}
+                    defaultChecked={draft?.type === choice.value}
+                  >
                     <span className="font-medium">{choice.label}</span>
                     <span className="text-muted-foreground">
                       {choice.description}
@@ -292,6 +480,7 @@ export default function FundraiserForm() {
                   <QuestionnaireChoice
                     key={choice.value}
                     value={choice.value}
+                    defaultChecked={draft?.beneficiary === choice.value}
                     onChange={() => setBeneficiaryType(choice.value)}
                   >
                     <span className="font-medium">{choice.label}</span>
@@ -360,6 +549,7 @@ export default function FundraiserForm() {
               <QuestionnaireInput
                 aria-label={beneficiaryCopy.title}
                 placeholder={beneficiaryCopy.placeholder}
+                defaultValue={draft?.beneficiaryDetails ?? ""}
               />
               <QuestionnaireError />
             </QuestionnaireItem>
@@ -373,7 +563,11 @@ export default function FundraiserForm() {
               </QuestionnaireDescription>
               <QuestionnaireChoices>
                 {GOAL_CHOICES.map((choice) => (
-                  <QuestionnaireChoice key={choice.value} value={choice.value}>
+                  <QuestionnaireChoice
+                    key={choice.value}
+                    value={choice.value}
+                    defaultChecked={goalAnswer.choice === choice.value}
+                  >
                     <span className="font-medium">{choice.label}</span>
                   </QuestionnaireChoice>
                 ))}
@@ -381,6 +575,7 @@ export default function FundraiserForm() {
                   type="number"
                   aria-label="Custom goal amount"
                   placeholder="Custom amount"
+                  defaultValue={goalAnswer.custom}
                 />
               </QuestionnaireChoices>
               <QuestionnaireError />
@@ -396,18 +591,30 @@ export default function FundraiserForm() {
               <QuestionnaireInput
                 type="date"
                 aria-label="Fundraiser end date"
-                defaultValue={defaultEndDateString(openedAt)}
+                defaultValue={endDateAnswer}
                 min={minEndDateString(openedAt)}
                 max={maxEndDateString(openedAt)}
               />
-              <QuestionnaireError>Choose an end date to continue.</QuestionnaireError>
+              <QuestionnaireError>
+                Choose an end date to continue.
+              </QuestionnaireError>
             </QuestionnaireItem>
 
-            <QuestionnaireItem name="coverPhoto" required>
+            {/* Not asked while signed out: uploading needs an account. Coming
+                back from signing up, it can be skipped (and added later by
+                editing the fundraiser), so the person can go straight on to
+                publish. */}
+            <QuestionnaireItem
+              name="coverPhoto"
+              required={!resumed}
+              disabled={!signedIn}
+            >
               <QuestionnaireTitle>Add a cover photo</QuestionnaireTitle>
               <QuestionnaireDescription>
                 A clear photo helps donors trust your fundraiser. Images only,
                 up to 5MB.
+                {resumed &&
+                  " You can skip this and add one later, by editing your fundraiser."}
               </QuestionnaireDescription>
               <Input
                 type="file"
@@ -427,7 +634,9 @@ export default function FundraiserForm() {
                 value={coverFile?.name ?? ""}
               />
               <QuestionnaireError>
-                Add a cover photo to continue.
+                {resumed
+                  ? "Add a photo, or skip this question."
+                  : "Add a cover photo to continue."}
               </QuestionnaireError>
             </QuestionnaireItem>
 
@@ -442,6 +651,7 @@ export default function FundraiserForm() {
                 aria-label="Fundraiser title"
                 placeholder="e.g. Help Wanjiru walk again"
                 maxLength={40}
+                defaultValue={draft?.title ?? ""}
               />
               <QuestionnaireError />
             </QuestionnaireItem>
@@ -454,6 +664,7 @@ export default function FundraiserForm() {
               <QuestionnaireInput
                 aria-label="Your story"
                 placeholder="Share what happened and how the funds will help…"
+                defaultValue={draft?.story ?? ""}
                 render={<Textarea className="min-h-40" />}
               />
               <QuestionnaireError />
@@ -468,9 +679,16 @@ export default function FundraiserForm() {
 
           <QuestionnaireActions>
             <QuestionnairePrevious />
+            <QuestionnaireSkip />
             <QuestionnaireNext />
             <QuestionnaireSubmit disabled={submitting}>
-              {submitting ? "Creating…" : "Create fundraiser"}
+              {signedIn
+                ? submitting
+                  ? "Creating…"
+                  : "Create fundraiser"
+                : submitting
+                  ? "Saving…"
+                  : "Create account and publish"}
             </QuestionnaireSubmit>
           </QuestionnaireActions>
         </Questionnaire>
@@ -496,7 +714,9 @@ export default function FundraiserForm() {
                 className="object-cover brightness-50 dark:brightness-[0.3] dark:grayscale"
               />
               <span className="relative z-10 font-medium drop-shadow-md">
-                Your cover photo will show up here once you add one.
+                {signedIn
+                  ? "Your cover photo will show up here once you add one."
+                  : "You'll add your cover photo after you create your account."}
               </span>
             </div>
           )}

@@ -34,6 +34,8 @@ import {
   signUpHref,
 } from "@/lib/safe-redirect";
 import { signInErrorNotice, type SignInNotice } from "@/lib/sign-in-errors";
+import { FORM_PATH } from "@/lib/fundraiser-draft";
+import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
 import { FaGoogle } from "react-icons/fa6";
 
 // Local Input Helper
@@ -124,6 +126,8 @@ function SignInForm() {
   // Where to go afterwards: the page that sent them here, if it was one of ours.
   const requestedNext = searchParams.get("next");
   const next = safeNextPath(requestedNext);
+  // Sent here from the fundraiser form, which is holding their answers.
+  const publishing = useKeptFundraiserDraft() && next === FORM_PATH;
 
   // Google sends people back here with `?error=...` when it couldn't sign them
   // in. We keep the notice (our own words, from the code) and tidy the address,
@@ -206,7 +210,9 @@ function SignInForm() {
                       </FieldLegend>
                       <FieldDescription>
                         <span className="text-balance text-muted-foreground">
-                          Sign in to your GoUplift account
+                          {publishing
+                            ? "Sign in to publish your fundraiser. Your answers are waiting for you."
+                            : "Sign in to your GoUplift account"}
                         </span>
                       </FieldDescription>
                     </div>
