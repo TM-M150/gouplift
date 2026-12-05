@@ -1,5 +1,7 @@
 import type { QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
+import { isCountryCode } from "../../lib/countries";
+import type { OrganizationType } from "../../lib/organization-verification";
 
 // The single place that decides what the outside world may see of an
 // organization and its fundraisers. Everything public — the organization
@@ -74,12 +76,48 @@ export async function toPublicOrganizationSummary(
   };
 }
 
+// What a verified organization's page says about who it is, so a visitor can
+// see it is real and look it up for themselves. Null until GoUplift has
+// verified it: before that, all of this is only what the organization typed.
+//
+// The type and the date are GoUplift's own record. The registration number and
+// the country are what the organization typed, so they are shown only once a
+// reviewer has ticked REGISTRATION_DETAILS_MATCH (the certificate says the
+// same), and never for "Other": we can't say which register that is, and
+// nothing says the number isn't a person's.
+//
+// Never added here: the contact details, the owners, the PIN, the risk rating,
+// the documents or anything a reviewer wrote.
+export function toPublicRegistration(org: Doc<"organizations">) {
+  if (org.verificationStatus !== "VERIFIED") return null;
+
+  const type: OrganizationType | null =
+    org.organizationType && org.organizationType !== "OTHER"
+      ? org.organizationType
+      : null;
+  const confirmed =
+    type !== null &&
+    org.confirmedChecks?.includes("REGISTRATION_DETAILS_MATCH") === true;
+
+  const number = org.registrationNumber?.trim();
+  const country = org.registeredCountry?.trim().toUpperCase();
+
+  return {
+    organizationType: type,
+    registrationNumber: confirmed && number ? number : null,
+    registeredCountry:
+      confirmed && country && isCountryCode(country) ? country : null,
+    verifiedAt: org.verifiedAt ?? null,
+  };
+}
+
 export async function toPublicOrganization(
   ctx: QueryCtx,
   org: Doc<"organizations">,
 ) {
   return {
     ...(await toPublicOrganizationSummary(ctx, org)),
+    registration: toPublicRegistration(org),
     website: safeWebsite(org.website),
     heroImageUrl: await resolveImageUrl(
       ctx,

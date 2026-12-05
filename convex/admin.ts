@@ -376,6 +376,22 @@ export const getOrganizationForReview = query({
       canModerate: !(await belongsToOrganization(ctx, staff, org)),
     };
 
+    // What the public page says about its registration, and whether a reviewer
+    // still has to confirm the number and country against the certificate.
+    // Only organizations verified before that check existed ever need it.
+    const registrationNumber = org.registrationNumber?.trim() || null;
+    const registration = {
+      shown: shown.registration,
+      number: registrationNumber,
+      country: org.registeredCountry ?? null,
+      needsConfirming:
+        org.verificationStatus === "VERIFIED" &&
+        !!org.organizationType &&
+        org.organizationType !== "OTHER" &&
+        registrationNumber !== null &&
+        !(org.confirmedChecks ?? []).includes("REGISTRATION_DETAILS_MATCH"),
+    };
+
     return {
       _id: org._id,
       name: org.name,
@@ -383,6 +399,7 @@ export const getOrganizationForReview = query({
       description: org.description ?? null,
       website: org.website ?? null,
       publicPage,
+      registration,
       contactEmail: org.contactEmail ?? null,
       contactPhone: org.contactPhone ?? null,
       registrationNumber: org.registrationNumber ?? null,
