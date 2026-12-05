@@ -1,14 +1,9 @@
-"use client";
-
 import Link from "next/link";
-import { authClient } from "@/lib/auth-client";
 
-/** Same routing as the homepage button: signed-in people go to the form, everyone else signs up first. */
+/** Same as the homepage button: everyone goes to the form, and a visitor without an account creates one at the end. */
 export function FooterStartLink({ className }: { className?: string }) {
-  const { data: session } = authClient.useSession();
-
   return (
-    <Link href={session ? "/fundraiser-form" : "/sign-up"} className={className}>
+    <Link href="/fundraiser-form" className={className}>
       Start a Campaign
     </Link>
   );

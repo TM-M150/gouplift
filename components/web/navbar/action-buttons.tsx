@@ -133,7 +133,7 @@ export function ActionButtons({ onNavigate, className = "" }: ActionButtonsProps
           </Link>
 
           <Link
-            href="/sign-up"
+            href="/fundraiser-form"
             onClick={onNavigate}
             className={cn(
               buttonVariants({ variant: "default" }),

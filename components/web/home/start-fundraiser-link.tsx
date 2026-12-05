@@ -1,23 +1,17 @@
-"use client";
-
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 /**
- * The homepage is a static server component, so it can't know who is
- * viewing it. Signed-in visitors go straight to the fundraiser form;
- * everyone else (and anyone while the session is still loading) is sent
- * to sign up first, which matches the navbar's behaviour.
+ * Everyone goes to the fundraiser form. A visitor without an account fills it
+ * in and creates the account at the end, so nothing here needs to know who is
+ * looking.
  */
 export function StartFundraiserLink({ className }: { className?: string }) {
-  const { data: session } = authClient.useSession();
-
   return (
     <Link
-      href={session ? "/fundraiser-form" : "/sign-up"}
+      href="/fundraiser-form"
       className={cn(buttonVariants({ variant: "default" }), className)}
     >
       Start a Fundraiser
