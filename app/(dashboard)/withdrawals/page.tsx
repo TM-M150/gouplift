@@ -43,6 +43,7 @@ export default function WithdrawalsPage() {
   return (
     <InfoPage
       title="Payout accounts and limits"
+      path="/withdrawals"
       lead="Before you can be paid, you tell us where the money should go and we check that the account is the right one."
     >
       <InfoSection title="How a withdrawal works">

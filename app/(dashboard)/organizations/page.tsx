@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
+import { JsonLd } from "@/components/web/json-ld";
+import { breadcrumbsGraph } from "@/lib/structured-data";
 import { OrganizationSearch } from "@/components/web/organization/organization-search";
 import {
   OrganizationCard,
@@ -26,6 +28,12 @@ export const metadata: Metadata = {
 export default function OrganizationsPage() {
   return (
     <div className="min-h-screen w-full bg-mint">
+      <JsonLd
+        data={breadcrumbsGraph({
+          name: "Organizations",
+          path: "/organizations",
+        })}
+      />
       <div className="bg-primary px-4 pb-10 pt-28 text-primary-foreground sm:px-6 sm:pb-12 sm:pt-32">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6">
           <div>

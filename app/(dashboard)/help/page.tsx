@@ -186,6 +186,7 @@ export default function HelpPage() {
   return (
     <InfoPage
       title="Help center"
+      path="/help"
       lead="Quick answers about donating, starting a fundraiser, fees, verification and payouts."
     >
       <div className="divide-y rounded-2xl border">

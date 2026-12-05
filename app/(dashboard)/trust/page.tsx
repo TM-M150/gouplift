@@ -36,6 +36,7 @@ export default function TrustPage() {
   return (
     <InfoPage
       title="Trust and verification"
+      path="/trust"
       lead="We check everyone who receives money through GoUplift. Here is what that means, so you know what to expect as a fundraiser and what stands behind a fundraiser as a supporter."
     >
       <InfoSection title="Raise first, verify before you are paid">

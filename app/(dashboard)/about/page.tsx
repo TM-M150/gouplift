@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PLATFORM_FEE_RATE } from "@/convex/lib/constants";
-import { InfoCta, InfoPage, InfoSection } from "@/components/web/info/info-page";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import {
+  InfoCta,
+  InfoPage,
+  InfoSection,
+} from "@/components/web/info/info-page";
+import { JsonLd } from "@/components/web/json-ld";
+import { SHARE_IMAGE, SITE_PEOPLE, SITE_URL } from "@/lib/site";
+import { aboutGraph } from "@/lib/structured-data";
 
 const TITLE = "About GoUplift";
 const DESCRIPTION =
@@ -34,6 +40,13 @@ export default function AboutPage() {
       title="About GoUplift"
       lead="GoUplift is a crowdfunding platform built for Kenya. People and organizations raise money for what matters to them, and the people around them can help from wherever they are."
     >
+      <JsonLd
+        data={aboutGraph({
+          path: "/about",
+          name: TITLE,
+          description: DESCRIPTION,
+        })}
+      />
       <InfoSection title="What we do">
         <p>
           Anyone can start a fundraiser for themselves, for someone else or for
@@ -67,6 +80,15 @@ export default function AboutPage() {
         <p>
           Money moves to people we have checked. Read how we do it on the{" "}
           <Link href="/trust">Trust &amp; Verification</Link> page.
+        </p>
+      </InfoSection>
+
+      {/* The credit in the page's data (founder, creator) is only there because
+          the page says it too. Change one, change the other. */}
+      <InfoSection title="Who is behind GoUplift">
+        <p>
+          The idea for GoUplift is {SITE_PEOPLE.idea}&apos;s.{" "}
+          {SITE_PEOPLE.builder} built the website.
         </p>
       </InfoSection>
 

@@ -6,8 +6,10 @@ import { api } from "@/convex/_generated/api";
 import { organizationTotals } from "@/lib/organization-stats";
 import { organizationShareCardPath } from "@/lib/organization-share";
 import { absoluteUrl } from "@/lib/seo";
+import { organizationGraph } from "@/lib/structured-data";
 import { shareDescription, shareMetadata } from "@/lib/share";
 
+import { JsonLd } from "@/components/web/json-ld";
 import { AboutCard } from "@/components/web/organization/view/about-card";
 import { OrganizationFundraisers } from "@/components/web/organization/view/organization-fundraisers";
 import { OrganizationHeader } from "@/components/web/organization/view/organization-header";
@@ -82,6 +84,23 @@ export default async function OrganizationPage({ params }: Props) {
 
   return (
     <div className="min-h-screen w-full bg-mint">
+      {/* Only a verified organization is offered to search engines (see the
+          sitemap), and only what its page shows goes in. */}
+      {organization.isVerified && (
+        <JsonLd
+          data={organizationGraph({
+            slug: organization.slug,
+            name: organization.name,
+            description: organization.description,
+            logoUrl: organization.logoUrl,
+            imageUrl: organization.heroImageUrl,
+            isPublicBenefit:
+              organization.registration?.organizationType === "PBO",
+            registrationNumber:
+              organization.registration?.registrationNumber ?? null,
+          })}
+        />
+      )}
       <OrganizationHeader
         organization={organization}
         totals={organizationTotals(fundraisers)}

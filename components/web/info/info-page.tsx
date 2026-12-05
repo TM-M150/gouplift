@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { StartFundraiserLink } from "@/components/web/home/start-fundraiser-link";
+import { JsonLd } from "@/components/web/json-ld";
+import { breadcrumbsGraph } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,14 +12,22 @@ import { cn } from "@/lib/utils";
 export function InfoPage({
   title,
   lead,
+  path,
   children,
 }: {
   title: string;
   lead: string;
+  /**
+   * The page's address, from the root ("/pricing"). Given, search engines are
+   * told where the page sits in the site (Home > the title). The About page
+   * leaves it out: it describes itself in fuller markup of its own.
+   */
+  path?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 pb-20 pt-28">
+      {path && <JsonLd data={breadcrumbsGraph({ name: title, path })} />}
       <header className="space-y-4 border-b pb-10">
         <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
           {title}
