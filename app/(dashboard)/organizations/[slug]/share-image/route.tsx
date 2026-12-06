@@ -1,5 +1,6 @@
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
+import { historyFromActive } from "@/lib/organization-stats";
 import {
   ShareCard,
   SHARE_CARD_BADGE,
@@ -7,7 +8,6 @@ import {
   SHARE_CARD_PHOTO,
   type ShareCardVisual,
 } from "@/components/web/fundraiser/share-card";
-import { organizationTotals } from "@/lib/organization-stats";
 import {
   organizationShareBlurb,
   organizationShareFigures,
@@ -34,11 +34,16 @@ async function loadOrganization(slug: string) {
     );
     // Not there, or one that isn't shown: the same as the page.
     if (!organization) return null;
-    const fundraisers = await fetchQuery(
-      api.organizations.listOrganizationFundraisers,
-      { organizationId: organization._id },
-    );
-    return { organization, fundraisers };
+    const [fundraisers, history] = await Promise.all([
+      fetchQuery(api.organizations.listOrganizationFundraisers, {
+        organizationId: organization._id,
+      }),
+      // Not there until the server has been updated to send it.
+      fetchQuery(api.organizations.getOrganizationHistory, {
+        organizationId: organization._id,
+      }).catch(() => null),
+    ]);
+    return { organization, history: history ?? historyFromActive(fundraisers) };
   } catch {
     return null;
   }
@@ -51,7 +56,7 @@ export async function GET(
   const { slug } = await params;
   const loaded = await loadOrganization(slug);
   if (!loaded) return new Response("Not found", { status: 404 });
-  const { organization, fundraisers } = loaded;
+  const { organization, history } = loaded;
 
   // Without sharp there are no pictures: the card is drawn with its initials.
   const sharp = await loadSharp();
@@ -85,7 +90,7 @@ export async function GET(
     }
   }
 
-  const figures = organizationShareFigures(organizationTotals(fundraisers));
+  const figures = organizationShareFigures(history.totals);
 
   return shareCardResponse(
     <ShareCard

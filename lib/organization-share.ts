@@ -1,15 +1,14 @@
 // The picture that shows when a link to an organization is pasted into
 // WhatsApp, Facebook, X or a message. It is the same wide card as a
 // fundraiser's (lib/share-card.ts): the logo, the name, and what the
-// organization's active fundraisers have raised between them. The picture
+// organization's fundraisers have raised between them, past ones included, so
+// an organization with a history doesn't look new in a link preview. The picture
 // itself is drawn by app/(dashboard)/organizations/[slug]/share-image/route.tsx;
 // the rules for what it says live here so they can be tested.
 
 import {
   formatMoney,
-  organizationTotals,
   progressPercent,
-  type FundraiserFigures,
   type OrganizationTotals,
 } from "./organization-stats";
 import { shareDescription } from "./share";
@@ -39,9 +38,8 @@ export function organizationShareCardPath(
     logoUrl: string | null;
     isVerified: boolean;
   },
-  fundraisers: ReadonlyArray<FundraiserFigures>,
+  totals: OrganizationTotals,
 ): string {
-  const totals = organizationTotals(fundraisers);
   const version = [
     fingerprint([
       organization.name,
@@ -60,7 +58,7 @@ export function organizationShareCardPath(
 
 /**
  * What the card says about the money, or null when the organization has no
- * active fundraiser (the card then shows its description instead). Only the
+ * fundraiser to count (the card then shows its description instead). Only the
  * main currency is counted in the sum and the bar: shillings and dollars are
  * never added together, and the caption says which one it is when there is
  * more than one.
@@ -72,7 +70,7 @@ export function organizationShareFigures(
   if (!main) return null;
 
   const mixed = totals.byCurrency.length > 1;
-  const fundraisers = `${totals.fundraisers} active ${totals.fundraisers === 1 ? "fundraiser" : "fundraisers"}`;
+  const fundraisers = `${totals.fundraisers} ${totals.fundraisers === 1 ? "fundraiser" : "fundraisers"}`;
 
   // Nobody has given yet: lead with what they are asking for, not "Ksh 0".
   if (main.raised === 0 && totals.donations === 0) {
@@ -119,7 +117,7 @@ export function organizationShareKind(organization: {
 }
 
 /**
- * Its own words, for the card of an organization with no active fundraiser,
+ * Its own words, for the card of an organization with no fundraiser to count,
  * kept short enough for three lines of the card.
  */
 export function organizationShareBlurb(organization: {

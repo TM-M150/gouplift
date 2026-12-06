@@ -1,6 +1,9 @@
-import { BadgeCheck, Globe } from "lucide-react";
+import { BadgeCheck, CalendarDays, Globe } from "lucide-react";
 import { ShareFundraiser } from "@/components/web/fundraiser/share-fundraiser";
-import type { OrganizationTotals } from "@/lib/organization-stats";
+import {
+  formatMonthYear,
+  type OrganizationTotals,
+} from "@/lib/organization-stats";
 import { canOptimizeImage } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { OrganizationLogo } from "@/components/web/organization/organization-logo";
@@ -29,6 +32,7 @@ function websiteLabel(website: string): string {
 export function OrganizationHeader({
   organization,
   totals,
+  partial = false,
   url,
 }: {
   organization: {
@@ -40,8 +44,12 @@ export function OrganizationHeader({
     website: string | null;
     heroImageUrl: string | null;
     heroVideoUrl: string | null;
+    /** When it joined GoUplift. */
+    createdAt: number;
   };
   totals: OrganizationTotals;
+  /** The totals are a floor: it has more fundraisers than were counted. */
+  partial?: boolean;
   /** The page's own address, for the share buttons. */
   url: string;
 }) {
@@ -101,6 +109,17 @@ export function OrganizationHeader({
                     Not yet verified
                   </span>
                 )}
+                <span className="inline-flex items-center gap-1.5 text-sm text-white/85">
+                  <CalendarDays className="size-4" aria-hidden />
+                  <span>
+                    On GoUplift since{" "}
+                    <time
+                      dateTime={new Date(organization.createdAt).toISOString()}
+                    >
+                      {formatMonthYear(organization.createdAt)}
+                    </time>
+                  </span>
+                </span>
                 {website && (
                   <a
                     href={website}
@@ -131,7 +150,7 @@ export function OrganizationHeader({
           />
         </div>
 
-        <OrganizationStats totals={totals} />
+        <OrganizationStats totals={totals} partial={partial} />
       </div>
     </header>
   );

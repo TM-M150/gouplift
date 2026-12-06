@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { organizationTotals } from "@/lib/organization-stats";
 import { organizationShareCardPath } from "@/lib/organization-share";
+import { historyFromActive } from "@/lib/organization-stats";
 import { absoluteUrl } from "@/lib/seo";
 import { organizationGraph } from "@/lib/structured-data";
 import { shareDescription, shareMetadata } from "@/lib/share";
@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/web/json-ld";
 import { AboutCard } from "@/components/web/organization/view/about-card";
 import { OrganizationFundraisers } from "@/components/web/organization/view/organization-fundraisers";
 import { OrganizationHeader } from "@/components/web/organization/view/organization-header";
+import { OrganizationPastFundraisers } from "@/components/web/organization/view/organization-past-fundraisers";
 import { ReportOrganization } from "@/components/web/organization/view/report-organization";
 import { VerificationCard } from "@/components/web/organization/view/verification-card";
 
@@ -20,8 +21,9 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-// generateMetadata and the page both need the organization and its
-// fundraisers; cache() makes them share one set of queries per request.
+// generateMetadata and the page both need the organization, its running
+// fundraisers and its history; cache() makes them share one set of queries per
+// request.
 const getOrganization = cache(async (slug: string) => {
   const organization = await fetchQuery(
     api.organizations.getPublicOrganization,
@@ -30,11 +32,20 @@ const getOrganization = cache(async (slug: string) => {
     },
   );
   if (!organization) return null;
-  const fundraisers = await fetchQuery(
-    api.organizations.listOrganizationFundraisers,
-    { organizationId: organization._id },
-  );
-  return { organization, fundraisers };
+  const [fundraisers, history] = await Promise.all([
+    fetchQuery(api.organizations.listOrganizationFundraisers, {
+      organizationId: organization._id,
+    }),
+    // Not there until the server has been updated to send it.
+    fetchQuery(api.organizations.getOrganizationHistory, {
+      organizationId: organization._id,
+    }).catch(() => null),
+  ]);
+  return {
+    organization,
+    fundraisers,
+    history: history ?? historyFromActive(fundraisers),
+  };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -48,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: "The requested organization could not be found.",
     };
   }
-  const { organization, fundraisers } = found;
+  const { organization, history } = found;
 
   return shareMetadata({
     path: `/organizations/${encodeURIComponent(organization.slug)}`,
@@ -60,8 +71,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `Support and learn more about ${organization.name} on GoUplift.`,
     ),
     // The same wide card as a fundraiser's: its logo, its name and what its
-    // fundraisers have raised.
-    card: organizationShareCardPath(organization, fundraisers),
+    // fundraisers have raised in all.
+    card: organizationShareCardPath(organization, history.totals),
     imageAlt: `${organization.name} on GoUplift`,
   });
 }
@@ -80,7 +91,7 @@ export default async function OrganizationPage({ params }: Props) {
   if (!found) {
     notFound();
   }
-  const { organization, fundraisers } = found;
+  const { organization, fundraisers, history } = found;
 
   return (
     <div className="min-h-screen w-full bg-mint">
@@ -103,7 +114,8 @@ export default async function OrganizationPage({ params }: Props) {
       )}
       <OrganizationHeader
         organization={organization}
-        totals={organizationTotals(fundraisers)}
+        totals={history.totals}
+        partial={history.partial}
         url={absoluteUrl(
           `/organizations/${encodeURIComponent(organization.slug)}`,
         )}
@@ -121,6 +133,11 @@ export default async function OrganizationPage({ params }: Props) {
           <OrganizationFundraisers
             name={organization.name}
             fundraisers={fundraisers}
+          />
+          <OrganizationPastFundraisers
+            name={organization.name}
+            fundraisers={history.past}
+            total={history.pastCount}
           />
           <div className="border-t border-primary/15 pt-6">
             <ReportOrganization organizationId={organization._id} />

@@ -36,50 +36,75 @@ const fundraiser = (
 
 describe("where an organization's share card is served from", () => {
   it("is the organization's own address, then share-image", () => {
-    expect(organizationShareCardPath(organization, [])).toMatch(
-      /^\/organizations\/wema-centre\/share-image\?v=[0-9a-z]+-0-0-$/,
-    );
+    expect(
+      organizationShareCardPath(organization, organizationTotals([])),
+    ).toMatch(/^\/organizations\/wema-centre\/share-image\?v=[0-9a-z]+-0-0-$/);
   });
 
   it("changes when anything the card shows changes, so no cache serves a stale card", () => {
-    const base = organizationShareCardPath(organization, [fundraiser()]);
+    const base = organizationShareCardPath(
+      organization,
+      organizationTotals([fundraiser()]),
+    );
     const changes = [
-      organizationShareCardPath({ ...organization, name: "Wema" }, [
-        fundraiser(),
-      ]),
-      organizationShareCardPath({ ...organization, description: null }, [
-        fundraiser(),
-      ]),
-      organizationShareCardPath({ ...organization, logoUrl: null }, [
-        fundraiser(),
-      ]),
-      organizationShareCardPath({ ...organization, isVerified: false }, [
-        fundraiser(),
-      ]),
-      organizationShareCardPath(organization, [
-        fundraiser({ amountRaised: 30000 }),
-      ]),
-      organizationShareCardPath(organization, [fundraiser({ donorCount: 11 })]),
-      organizationShareCardPath(organization, [fundraiser(), fundraiser()]),
+      organizationShareCardPath(
+        { ...organization, name: "Wema" },
+        organizationTotals([fundraiser()]),
+      ),
+      organizationShareCardPath(
+        { ...organization, description: null },
+        organizationTotals([fundraiser()]),
+      ),
+      organizationShareCardPath(
+        { ...organization, logoUrl: null },
+        organizationTotals([fundraiser()]),
+      ),
+      organizationShareCardPath(
+        { ...organization, isVerified: false },
+        organizationTotals([fundraiser()]),
+      ),
+      organizationShareCardPath(
+        organization,
+        organizationTotals([fundraiser({ amountRaised: 30000 })]),
+      ),
+      organizationShareCardPath(
+        organization,
+        organizationTotals([fundraiser({ donorCount: 11 })]),
+      ),
+      organizationShareCardPath(
+        organization,
+        organizationTotals([fundraiser(), fundraiser()]),
+      ),
     ];
     for (const changed of changes) expect(changed).not.toBe(base);
   });
 
   it("stays the same when nothing changed", () => {
-    expect(organizationShareCardPath(organization, [fundraiser()])).toBe(
-      organizationShareCardPath({ ...organization }, [fundraiser()]),
+    expect(
+      organizationShareCardPath(
+        organization,
+        organizationTotals([fundraiser()]),
+      ),
+    ).toBe(
+      organizationShareCardPath(
+        { ...organization },
+        organizationTotals([fundraiser()]),
+      ),
     );
   });
 
   it("escapes a slug that isn't plain", () => {
     expect(
-      organizationShareCardPath({ ...organization, slug: "a b/c" }, []),
+      organizationShareCardPath(
+        { ...organization, slug: "a b/c" },
+        organizationTotals([]),
+      ),
     ).toContain("/organizations/a%20b%2Fc/share-image");
   });
 });
 
 describe("what an organization's share card says about the money", () => {
-  it("has nothing to say when there is no active fundraiser", () => {
+  it("has nothing to say when there is no fundraiser to count", () => {
     expect(organizationShareFigures(organizationTotals([]))).toBeNull();
   });
 
@@ -100,7 +125,7 @@ describe("what an organization's share card says about the money", () => {
       headline: "Ksh 100,000",
       caption: "raised, 50% of their goals",
       barPercent: 50,
-      status: "2 active fundraisers",
+      status: "2 fundraisers",
       donations: "40 donations",
     });
   });
@@ -111,7 +136,7 @@ describe("what an organization's share card says about the money", () => {
     );
     expect(figures).toMatchObject({
       caption: "raised, 25% of its goal",
-      status: "1 active fundraiser",
+      status: "1 fundraiser",
       donations: "1 donation",
     });
   });
@@ -167,7 +192,7 @@ describe("what an organization's share card says about the money", () => {
       headline: "Ksh 25,000",
       caption: "raised in shillings, 25% of its goal",
       // Gifts are a count, so every fundraiser's are in it.
-      status: "2 active fundraisers",
+      status: "2 fundraisers",
       donations: "20 donations",
     });
   });

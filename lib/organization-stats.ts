@@ -1,6 +1,7 @@
 // What an organization's page and its share card say about its fundraisers,
 // worked out from the fundraisers themselves. Kept here, apart from the pages,
-// so the sums can be tested.
+// so the sums can be tested. The totals are for every fundraiser that counts
+// (see loadPublicOrganizationHistory), not only the ones running now.
 
 export type FundraiserCurrency = "KES" | "USD";
 
@@ -19,7 +20,7 @@ export type CurrencyTotal = {
 };
 
 export type OrganizationTotals = {
-  /** How many fundraisers there are, in any currency. */
+  /** How many fundraisers it has had, in any currency. */
   fundraisers: number;
   /** Gifts to all of them: a count, so it adds up across currencies. */
   donations: number;
@@ -38,6 +39,18 @@ export function formatMoney(amount: number, currency: string): string {
     currency: currency === "USD" ? "USD" : "KES",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+/**
+ * "March 2026": a month and a year, in Nairobi time, for "on GoUplift since"
+ * and when a fundraiser ended.
+ */
+export function formatMonthYear(ms: number): string {
+  return new Intl.DateTimeFormat("en-KE", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Nairobi",
+  }).format(ms);
 }
 
 export function organizationTotals(
@@ -69,6 +82,22 @@ export function organizationTotals(
       (a, b) =>
         b.fundraisers - a.fundraisers || (a.currency === "KES" ? -1 : 1),
     ),
+  };
+}
+
+/**
+ * What the page shows until the server can send an organization's history: only
+ * the fundraisers running now, as it did before there was one. A site that is
+ * updated before the server is then still a working page, not an error.
+ */
+export function historyFromActive(
+  fundraisers: ReadonlyArray<FundraiserFigures>,
+) {
+  return {
+    totals: organizationTotals(fundraisers),
+    partial: false,
+    past: [] as never[],
+    pastCount: 0,
   };
 }
 
