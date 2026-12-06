@@ -29,6 +29,7 @@ import { expectedTimelineValidator } from "./lib/riskValidators";
 import {
   isPubliclyVisible,
   loadPublicFundraisers,
+  loadPublicOrganizationHistory,
   loadPublicOrganizationBySlug,
   toPublicOrganizationSummary,
 } from "./lib/publicOrganizations";
@@ -794,6 +795,16 @@ export const listOrganizationFundraisers = query({
   args: { organizationId: v.id("organizations") },
   handler: async (ctx, args) => {
     return await loadPublicFundraisers(ctx, args.organizationId);
+  },
+});
+
+// What the organization has done over time: totals for all of its fundraisers
+// that count and the most recently ended ones. The active list above is the
+// other half of the page.
+export const getOrganizationHistory = query({
+  args: { organizationId: v.id("organizations") },
+  handler: async (ctx, args) => {
+    return await loadPublicOrganizationHistory(ctx, args.organizationId);
   },
 });
 

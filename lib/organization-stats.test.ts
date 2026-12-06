@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatMonthYear,
   formatMoney,
+  historyFromActive,
   organizationTotals,
   progressPercent,
 } from "./organization-stats";
@@ -26,6 +28,37 @@ describe("how an organization's money is written", () => {
     expect(formatMoney(400000, "KES")).toMatch(/^Ksh\s400,000$/);
     expect(formatMoney(3000, "USD")).toMatch(/^US\$3,000$/);
     expect(formatMoney(1234.56, "KES")).toMatch(/^Ksh\s1,235$/);
+  });
+});
+
+describe("the history shown before the server can send one", () => {
+  it("is only what is running, with nothing past", () => {
+    const history = historyFromActive([fundraiser(), fundraiser()]);
+    expect(history.totals).toEqual(
+      organizationTotals([fundraiser(), fundraiser()]),
+    );
+    expect(history.past).toEqual([]);
+    expect(history.pastCount).toBe(0);
+    expect(history.partial).toBe(false);
+  });
+});
+
+describe("how a month is written", () => {
+  it("is the month and year", () => {
+    expect(formatMonthYear(Date.parse("2026-03-15T09:00:00Z"))).toBe(
+      "March 2026",
+    );
+  });
+
+  it("goes by Nairobi time, three hours ahead of UTC", () => {
+    // 22:30 UTC on 31 March is already 1 April in Nairobi.
+    expect(formatMonthYear(Date.parse("2026-03-31T22:30:00Z"))).toBe(
+      "April 2026",
+    );
+    // 20:59 UTC on 31 March is still 31 March there.
+    expect(formatMonthYear(Date.parse("2026-03-31T20:59:00Z"))).toBe(
+      "March 2026",
+    );
   });
 });
 

@@ -2,32 +2,43 @@ import { formatMoney, type OrganizationTotals } from "@/lib/organization-stats";
 import { cn } from "@/lib/utils";
 
 /**
- * What the organization's active fundraisers have raised between them, on the
- * deep green band: how many there are, the money (one line for each currency,
- * as shillings and dollars are never added together) and how many gifts. Left
- * out until there is a fundraiser to count.
+ * What all of the organization's fundraisers have raised between them, the
+ * finished ones too, on the deep green band: the money (one line for each
+ * currency, as shillings and dollars are never added together), how many
+ * fundraisers it has had and how many gifts. Left out until there is a
+ * fundraiser to count.
+ *
+ * `partial` is for an organization with more fundraisers than are counted: the
+ * figures are then a floor, and say so with a plus.
  */
-export function OrganizationStats({ totals }: { totals: OrganizationTotals }) {
+export function OrganizationStats({
+  totals,
+  partial = false,
+}: {
+  totals: OrganizationTotals;
+  partial?: boolean;
+}) {
   if (totals.fundraisers === 0) return null;
+
+  const plus = partial ? "+" : "";
 
   // The money first: on a phone it has a row to itself, and the two counts
   // share the one below.
   const tiles = [
     {
-      label: "Raised so far",
-      value: totals.byCurrency.map((total) =>
-        formatMoney(total.raised, total.currency),
+      label: "Raised in total",
+      value: totals.byCurrency.map(
+        (total) => `${formatMoney(total.raised, total.currency)}${plus}`,
       ),
       className: "col-span-2 sm:col-span-1",
     },
     {
-      label:
-        totals.fundraisers === 1 ? "Active fundraiser" : "Active fundraisers",
-      value: totals.fundraisers.toLocaleString("en-KE"),
+      label: totals.fundraisers === 1 ? "Fundraiser" : "Fundraisers",
+      value: `${totals.fundraisers.toLocaleString("en-KE")}${plus}`,
     },
     {
       label: totals.donations === 1 ? "Donation" : "Donations",
-      value: totals.donations.toLocaleString("en-KE"),
+      value: `${totals.donations.toLocaleString("en-KE")}${plus}`,
     },
   ];
 

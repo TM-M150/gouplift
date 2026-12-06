@@ -4,7 +4,11 @@ import { Heart, MapPin } from "lucide-react";
 import Logo from "@/components/icons/logo";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatMoney, progressPercent } from "@/lib/organization-stats";
+import {
+  formatMonthYear,
+  formatMoney,
+  progressPercent,
+} from "@/lib/organization-stats";
 import { canOptimizeImage } from "@/lib/share";
 import { shareCardKind } from "@/lib/share-card";
 
@@ -20,6 +24,12 @@ export type FundraiserTileData = {
   donorCount: number;
   location: string | null;
   coverImageUrl: string | null;
+  /**
+   * When it stopped taking donations, for a fundraiser that has finished. Left
+   * out for one that is running: it gets a Donate button; a finished one says
+   * when it ended instead.
+   */
+  endedAt?: number;
 };
 
 /**
@@ -116,13 +126,19 @@ export function FundraiserTile({
           </p>
         </div>
 
-        <span
-          aria-hidden
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors group-hover/tile:bg-primary/85"
-        >
-          <Heart className="size-4 fill-current" />
-          Donate
-        </span>
+        {fundraiser.endedAt === undefined ? (
+          <span
+            aria-hidden
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors group-hover/tile:bg-primary/85"
+          >
+            <Heart className="size-4 fill-current" />
+            Donate
+          </span>
+        ) : (
+          <p className="inline-flex h-11 items-center justify-center rounded-full border border-primary/20 bg-mint px-6 text-sm font-semibold text-primary">
+            Ended {formatMonthYear(fundraiser.endedAt)}
+          </p>
+        )}
       </CardContent>
     </Card>
   );

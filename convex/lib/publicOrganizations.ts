@@ -2,6 +2,8 @@ import type { QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import { isCountryCode } from "../../lib/countries";
 import type { OrganizationType } from "../../lib/organization-verification";
+import { organizationTotals } from "../../lib/organization-stats";
+import { isPubliclyVisible as isFundraiserPubliclyVisible } from "./fundraiserAccess";
 
 // The single place that decides what the outside world may see of an
 // organization and its fundraisers. Everything public — the organization
@@ -15,6 +17,12 @@ import type { OrganizationType } from "../../lib/organization-verification";
 // shape serializes cleanly to JSON; images are always resolved to a URL.
 
 export const PUBLIC_FUNDRAISER_LIMIT = 24;
+// How many past fundraisers the organization page lists.
+export const PUBLIC_PAST_FUNDRAISER_LIMIT = 12;
+// The most fundraisers of one organization read to work out its history. A
+// page is read by every visitor, so this is a ceiling, not a guess at what
+// organizations have: past it the totals say "at least" (see `partial`).
+export const PUBLIC_HISTORY_SCAN_LIMIT = 300;
 const STORY_SNIPPET_LENGTH = 280;
 
 // Rejected organizations are hidden everywhere, and so are suspended ones
@@ -186,22 +194,123 @@ export async function loadPublicFundraisers(
     .take(Math.min(limit, PUBLIC_FUNDRAISER_LIMIT));
 
   return await Promise.all(
-    fundraisers.map(async (fundraiser) => ({
-      _id: fundraiser._id,
-      title: fundraiser.title,
-      tagline: fundraiser.tagline ?? null,
-      storySnippet: snippet(fundraiser.story, STORY_SNIPPET_LENGTH),
-      type: fundraiser.type,
-      currency: fundraiser.currency,
-      goalAmount: fundraiser.goalAmount,
-      amountRaised: fundraiser.amountRaised,
-      donorCount: fundraiser.donorCount,
-      location: fundraiser.location ?? null,
-      coverImageUrl: await resolveImageUrl(
-        ctx,
-        fundraiser.coverImageStorageId,
-        fundraiser.coverImage,
-      ),
-    })),
+    fundraisers.map((fundraiser) => toPublicFundraiser(ctx, fundraiser)),
   );
 }
+
+// One fundraiser as the public sees it in a list. Never the full story, the
+// creator, the beneficiary or anything else on the document.
+async function toPublicFundraiser(
+  ctx: QueryCtx,
+  fundraiser: Doc<"fundraisers">,
+) {
+  return {
+    _id: fundraiser._id,
+    title: fundraiser.title,
+    tagline: fundraiser.tagline ?? null,
+    storySnippet: snippet(fundraiser.story, STORY_SNIPPET_LENGTH),
+    type: fundraiser.type,
+    currency: fundraiser.currency,
+    goalAmount: fundraiser.goalAmount,
+    amountRaised: fundraiser.amountRaised,
+    donorCount: fundraiser.donorCount,
+    location: fundraiser.location ?? null,
+    coverImageUrl: await resolveImageUrl(
+      ctx,
+      fundraiser.coverImageStorageId,
+      fundraiser.coverImage,
+    ),
+  };
+}
+
+// Fundraisers that count towards what an organization has raised in all: the
+// ones that took (or are taking) donations. A cancelled one is left out: it
+// didn't run its course, and what happened to its money isn't ours to claim.
+const COUNTED_STATUSES: ReadonlySet<string> = new Set([
+  "ACTIVE",
+  "PAUSED",
+  "COMPLETED",
+  "EXPIRED",
+]);
+// Fundraisers that have finished, for the "past fundraisers" list.
+const ENDED_STATUSES: ReadonlySet<string> = new Set(["COMPLETED", "EXPIRED"]);
+
+export type PublicPastFundraiser = Awaited<
+  ReturnType<typeof toPublicFundraiser>
+> & {
+  /** When it stopped taking donations. */
+  endedAt: number;
+};
+
+/**
+ * What an organization has done over time, as the public sees it: totals for
+ * all of its fundraisers that count (see COUNTED_STATUSES) and the most
+ * recently ended ones.
+ *
+ * Only fundraisers anyone could open count, so a private or suspended one adds
+ * nothing to the total and is not listed. The numbers are the ones its own
+ * fundraiser pages show.
+ *
+ * Bounded like the active list: at most PUBLIC_HISTORY_SCAN_LIMIT of the
+ * organization's newest fundraisers are read, and when it has more than that
+ * `partial` is true and the totals are a lower bound.
+ */
+export async function loadPublicOrganizationHistory(
+  ctx: QueryCtx,
+  organizationId: Id<"organizations">,
+) {
+  const none = {
+    totals: organizationTotals([]),
+    partial: false,
+    past: [] as PublicPastFundraiser[],
+    pastCount: 0,
+  };
+  const org = await ctx.db.get(organizationId);
+  if (!org || !isPubliclyVisible(org)) return none;
+
+  const read = await ctx.db
+    .query("fundraisers")
+    .withIndex("by_organizationId", (q) =>
+      q.eq("organizationId", organizationId),
+    )
+    .order("desc")
+    .take(PUBLIC_HISTORY_SCAN_LIMIT + 1);
+  const partial = read.length > PUBLIC_HISTORY_SCAN_LIMIT;
+
+  const counted = read
+    .slice(0, PUBLIC_HISTORY_SCAN_LIMIT)
+    .filter(
+      (fundraiser) =>
+        COUNTED_STATUSES.has(fundraiser.status) &&
+        isFundraiserPubliclyVisible(fundraiser),
+    );
+
+  const ended = counted
+    .filter((fundraiser) => ENDED_STATUSES.has(fundraiser.status))
+    .map((fundraiser) => ({
+      fundraiser,
+      endedAt:
+        fundraiser.closedAt ?? fundraiser.endDate ?? fundraiser.updatedAt,
+    }))
+    .sort((a, b) => b.endedAt - a.endedAt);
+
+  const past = await Promise.all(
+    ended
+      .slice(0, PUBLIC_PAST_FUNDRAISER_LIMIT)
+      .map(async ({ fundraiser, endedAt }): Promise<PublicPastFundraiser> => ({
+        ...(await toPublicFundraiser(ctx, fundraiser)),
+        endedAt,
+      })),
+  );
+
+  return {
+    totals: organizationTotals(counted),
+    partial,
+    past,
+    pastCount: ended.length,
+  };
+}
+
+export type PublicOrganizationHistory = Awaited<
+  ReturnType<typeof loadPublicOrganizationHistory>
+>;
