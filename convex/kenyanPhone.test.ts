@@ -423,11 +423,14 @@ describe("accounts that have no number, or an older one", () => {
   it("lets someone in with Google, who has no phone number at all", async () => {
     const { auth, db } = makeAuth();
     const { internalAdapter } = await auth.$context;
-    const user = await internalAdapter.createUser({
-      email: "google-person@example.test",
-      name: "Google Person",
-      emailVerified: true,
-    });
+    const user = await internalAdapter.createUser(
+      {
+        email: "google-person@example.test",
+        name: "Google Person",
+        emailVerified: true,
+      },
+      { method: "oauth", oauth: { providerId: "google" } },
+    );
     expect(user.id).toBeTruthy();
     expect(db.user).toHaveLength(1);
     expect(db.user[0].phoneNumber ?? null).toBeNull();
@@ -660,21 +663,27 @@ describe("the rule when an account is stored", () => {
     const { auth, db } = makeAuth();
     const { internalAdapter } = await auth.$context;
     await expect(
-      internalAdapter.createUser({
-        email: "us@example.test",
-        name: "Overseas",
-        emailVerified: true,
-        phoneNumber: "+14155550123",
-      }),
+      internalAdapter.createUser(
+        {
+          email: "us@example.test",
+          name: "Overseas",
+          emailVerified: true,
+          phoneNumber: "+14155550123",
+        },
+        { method: "email-password" },
+      ),
     ).rejects.toThrow();
     expect(db.user).toHaveLength(0);
 
-    await internalAdapter.createUser({
-      email: "ke@example.test",
-      name: "Wanjiru",
-      emailVerified: true,
-      phoneNumber: "0712 345 678",
-    });
+    await internalAdapter.createUser(
+      {
+        email: "ke@example.test",
+        name: "Wanjiru",
+        emailVerified: true,
+        phoneNumber: "0712 345 678",
+      },
+      { method: "email-password" },
+    );
     expect(storedNumbers(db)).toEqual(["+254712345678"]);
   });
 });

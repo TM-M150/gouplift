@@ -3,6 +3,7 @@ import {
   GOOGLE_CONNECTED_PATH,
   SETTINGS_PATH,
   describeSignInMethods,
+  googleAccountId,
   isLastWayIn,
   linkErrorMessage,
   needsFreshSignIn,
@@ -76,6 +77,28 @@ describe("which ways a person can sign in", () => {
     expect(
       describeSignInMethods(accounts("credential")).canDisconnectGoogle,
     ).toBe(false);
+  });
+});
+
+describe("which account to disconnect Google by", () => {
+  it("is better-auth's own id for the Google account, not the provider's", () => {
+    expect(
+      googleAccountId([
+        { providerId: "credential", id: "acc-password" },
+        { providerId: "google", id: "acc-google" },
+      ]),
+    ).toBe("acc-google");
+  });
+
+  it("is nothing when Google isn't connected", () => {
+    expect(googleAccountId([])).toBeNull();
+    expect(
+      googleAccountId([{ providerId: "credential", id: "acc-password" }]),
+    ).toBeNull();
+  });
+
+  it("is nothing for a Google account that came without an id", () => {
+    expect(googleAccountId([{ providerId: "google" }])).toBeNull();
   });
 });
 

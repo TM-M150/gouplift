@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
-    "@convex-dev/better-auth": "^0.12.5",
+    "@convex-dev/better-auth": "^0.13.1",
     "@hookform/resolvers": "^5.5.7",
     "@marsidev/react-turnstile": "^1.6.1",
     "@sentry/nextjs": "^11.17.0",
@@ -20,7 +20,7 @@
     "@tanstack/react-table": "^9.2.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
-    "better-auth": "~1.6.25",
+    "better-auth": "~1.7.29",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.2.6",

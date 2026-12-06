@@ -18,6 +18,11 @@ const PASSWORD_PROVIDER = "credential";
 
 export interface LinkedAccount {
   providerId: string;
+  /**
+   * better-auth's own id for the account (not the provider's). Disconnecting
+   * names the account by it.
+   */
+  id?: string;
 }
 
 export interface SignInMethods {
@@ -43,6 +48,17 @@ export function describeSignInMethods(
     hasGoogle,
     canDisconnectGoogle: hasGoogle && hasAnotherWayIn,
   };
+}
+
+/**
+ * The id to disconnect Google by, or null when there is no Google account to
+ * disconnect (it may have been disconnected from another tab already).
+ */
+export function googleAccountId(
+  accounts: readonly LinkedAccount[],
+): string | null {
+  const google = accounts.find((a) => a.providerId === GOOGLE_PROVIDER && a.id);
+  return google?.id ?? null;
 }
 
 // ---- Coming back from Google ----------------------------------------------
