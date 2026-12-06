@@ -198,7 +198,9 @@ export function PlatformDonationsChart() {
                 cursor={false}
                 content={
                   <ChartTooltipContent
-                    labelFormatter={(value) => formatDay(value, true)}
+                    // The label is the day itself ("2026-12-05"); newer recharts types it as
+                    // anything that can be rendered, so it is read as text.
+                    labelFormatter={(value) => formatDay(String(value), true)}
                     // A custom formatter replaces the whole row, so render
                     // the series name and colour dot ourselves.
                     formatter={(value, name, item) => (
