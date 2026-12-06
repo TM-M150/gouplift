@@ -31,6 +31,8 @@ import {
   safeNextPath,
   signInHref,
 } from "@/lib/safe-redirect";
+import { FORM_PATH } from "@/lib/fundraiser-draft";
+import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
 
 // Local Input Helper
 interface BaseFieldProps {
@@ -123,6 +125,8 @@ function SignupForm() {
   // Where to go afterwards: the page that sent them here, if it was one of ours.
   const requestedNext = useSearchParams().get("next");
   const next = safeNextPath(requestedNext);
+  // Sent here from the fundraiser form, which is holding their answers.
+  const publishing = useKeptFundraiserDraft() && next === FORM_PATH;
 
   const {
     register,
@@ -198,7 +202,9 @@ function SignupForm() {
                       </FieldLegend>
                       <FieldDescription>
                         <span className="text-balance text-muted-foreground">
-                          Set up an account in a few simple steps
+                          {publishing
+                            ? "Last step: create your free account to publish your fundraiser. Your answers are waiting for you."
+                            : "Set up an account in a few simple steps"}
                         </span>
                       </FieldDescription>
                     </div>
