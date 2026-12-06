@@ -198,11 +198,16 @@ export function ChartAreaInteractive({
                 content={
                   <ChartTooltipContent
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-KE", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      });
+                      // The label is the day itself ("2026-12-05"); newer recharts types it as
+                      // anything that can be rendered, so it is read as text.
+                      return new Date(String(value)).toLocaleDateString(
+                        "en-KE",
+                        {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        },
+                      );
                     }}
                     formatter={(value) =>
                       new Intl.NumberFormat("en-KE", {
