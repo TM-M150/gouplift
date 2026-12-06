@@ -13,7 +13,7 @@ import { SHARE_CARD_SIZE } from "./share-card";
 // shows no picture at all when it is much over a few hundred kilobytes, and a
 // PNG of a photograph is several times that.
 
-type Sharp = typeof import("sharp");
+type Sharp = typeof import("sharp").default;
 
 const FONTS = [
   ["inter-latin-400-normal.woff", 400],
