@@ -2,7 +2,7 @@ import { v, ConvexError } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { authComponent } from "./auth";
+import { safeGetConfirmedAuthUser } from "./lib/phoneConfirmed";
 import {
   fundraiserSchema,
   fundraiserUpdateSchema,
@@ -50,7 +50,7 @@ export const createFundraiser = mutation({
     commentsEnabled: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to update your profile");
     }
@@ -156,7 +156,7 @@ export const createFundraiser = mutation({
 export const listMyFundraisers = query({
   args: {},
   handler: async (ctx) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       return [];
     }
@@ -418,7 +418,7 @@ export const updateFundraiser = mutation({
     coverImageStorageId: v.optional(v.id("_storage")),
   },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to edit a fundraiser");
     }
@@ -488,7 +488,7 @@ export const extendEndDate = mutation({
   args: { fundraiserId: v.id("fundraisers"), endDate: v.number() },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to edit a fundraiser");
     }

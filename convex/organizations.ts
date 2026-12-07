@@ -9,7 +9,7 @@ import {
 import type { QueryCtx, MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { authComponent } from "./auth";
+import { safeGetConfirmedAuthUser } from "./lib/phoneConfirmed";
 import {
   getDocumentSlots,
   type DocumentType,
@@ -84,7 +84,7 @@ export const getMembershipInternal = internalQuery({
 export const getMyMembershipRole = query({
   args: { organizationId: v.id("organizations") },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) return null;
 
     const user = await ctx.db
@@ -130,7 +130,7 @@ export const createOrganization = mutation({
     ),
   },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to create an organization.");
     }
@@ -328,7 +328,7 @@ export const inviteMember = action({
     ctx,
     args,
   ): Promise<{ inviteId: Id<"organizationInvites">; acceptUrl: string }> => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       throw new Error("You must be signed in to invite a member.");
     }
@@ -375,7 +375,7 @@ export const inviteMember = action({
 export const acceptInvite = mutation({
   args: { token: v.string() },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to accept an invite.");
     }
@@ -480,7 +480,7 @@ export const getOrganizationBySlug = query({
     if (!organization) return null;
 
     // 2. Gate access to members only
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     const user = authUser
       ? await ctx.db
           .query("users")
@@ -523,7 +523,7 @@ export const getDonationStats = query({
     days: v.number(), // 7 | 30 | 90
   },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) return [];
 
     const user = await ctx.db
@@ -582,7 +582,7 @@ export const getOrganizationDashboardStats = query({
     organizationId: v.id("organizations"),
   },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) {
       return {
         totalRaised: 0,
@@ -667,7 +667,7 @@ export const getOrganizationDashboardStats = query({
 export const getMyOrganizations = query({
   args: {},
   handler: async (ctx) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) return [];
 
     const user = await ctx.db
@@ -703,7 +703,7 @@ export const listFundraisersByOrganization = query({
     organizationId: v.id("organizations"),
   },
   handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) return [];
 
     const user = await ctx.db
@@ -811,7 +811,7 @@ export const getOrganizationHistory = query({
 export const listMyOrganizations = query({
   args: {},
   handler: async (ctx) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
+    const authUser = await safeGetConfirmedAuthUser(ctx);
     if (!authUser) return [];
 
     const user = await ctx.db

@@ -196,10 +196,10 @@ export const googleLinkingOptions = {
       trustedProviders: ["google"],
       // better-auth won't link Google to an account whose email was never
       // confirmed unless told it may. Every older GoUplift account is in that
-      // position, so we tell it, and the hooks above make that safe. (This
-      // option is marked for removal in better-auth's next minor version, and
-      // package.json keeps us on 1.6. After an upgrade, if Google stops linking,
-      // this is the place to look.)
+      // position, so we tell it, and the hooks above make that safe. (better-auth
+      // marks this option for removal in its next minor version, and
+      // package.json keeps us on 1.7.x with `~`. Before moving to 1.8, check
+      // whether Google still links; convex/googleAutoLink.test.ts covers it.)
       requireLocalEmailVerified: false,
     },
   },

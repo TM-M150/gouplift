@@ -21,7 +21,9 @@ vi.mock("./auth", () => ({
       auth: { getUserIdentity: () => Promise<{ subject: string } | null> };
     }) => {
       const identity = await ctx.auth.getUserIdentity();
-      return identity ? { _id: identity.subject, emailVerified: true } : null;
+      return identity
+        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        : null;
     },
   },
 }));

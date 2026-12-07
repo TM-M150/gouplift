@@ -1,7 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
-import { authComponent } from "../auth";
+import { safeGetConfirmedAuthUser } from "./phoneConfirmed";
 
 export const NOT_ORGANIZATION_OWNER =
   "Only the organization's owner can do this.";
@@ -19,7 +19,7 @@ export async function getOwnerAccess(
   user: Doc<"users">;
   organization: Doc<"organizations">;
 } | null> {
-  const authUser = await authComponent.safeGetAuthUser(ctx);
+  const authUser = await safeGetConfirmedAuthUser(ctx);
   if (!authUser) return null;
 
   const user = await ctx.db
@@ -63,7 +63,7 @@ export async function getManagerAccess(
   organization: Doc<"organizations">;
   role: "OWNER" | "ADMIN";
 } | null> {
-  const authUser = await authComponent.safeGetAuthUser(ctx);
+  const authUser = await safeGetConfirmedAuthUser(ctx);
   if (!authUser) return null;
 
   const user = await ctx.db

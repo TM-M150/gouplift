@@ -24,10 +24,14 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       if (!identity) return null;
-      if (unanswered.has(identity.subject)) return { _id: identity.subject };
+      if (unanswered.has(identity.subject)) {
+        // Says nothing about its email; its phone number is confirmed.
+        return { _id: identity.subject, phoneNumberVerified: true };
+      }
       return {
         _id: identity.subject,
         emailVerified: !unconfirmed.has(identity.subject),
+        phoneNumberVerified: true,
       };
     },
   },

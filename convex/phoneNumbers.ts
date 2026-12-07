@@ -2,17 +2,20 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, internalQuery } from "./_generated/server";
 import { createAuth } from "./auth";
-import { runPhoneBackfill, type StoredPhone } from "./lib/phoneBackfill";
+import {
+  readHolder,
+  releaseNumber,
+  runPhoneRelease,
+  type NumberHolder,
+} from "./lib/phoneRelease";
 
 const PAGE_SIZE = 500;
 
-/** One page of the accounts that have a phone number. */
-export const listStoredPhones = internalQuery({
+/** One page of the accounts that have a phone number saved (ids only). */
+export const listAccountsWithNumbers = internalQuery({
   args: { cursor: v.union(v.string(), v.null()) },
   returns: v.object({
-    page: v.array(
-      v.object({ authUserId: v.string(), phoneNumber: v.string() }),
-    ),
+    page: v.array(v.string()),
     isDone: v.boolean(),
     continueCursor: v.string(),
   }),
@@ -22,9 +25,7 @@ export const listStoredPhones = internalQuery({
       .paginate({ numItems: PAGE_SIZE, cursor: args.cursor });
     return {
       page: result.page.flatMap((user) =>
-        user.phoneNumber
-          ? [{ authUserId: user.authUserId, phoneNumber: user.phoneNumber }]
-          : [],
+        user.phoneNumber ? [user.authUserId] : [],
       ),
       isDone: result.isDone,
       continueCursor: result.continueCursor,
@@ -33,62 +34,66 @@ export const listStoredPhones = internalQuery({
 });
 
 /**
- * Rewrites the phone numbers of existing accounts as +254XXXXXXXXX, so signing
- * in by phone finds them however the number is typed. See lib/phoneBackfill.ts.
+ * Clears every phone number that nobody has confirmed with a code, so its real
+ * owner can confirm it. Numbers that are confirmed are left alone. See
+ * lib/phoneRelease.ts for why.
  *
  * It changes nothing unless told to:
  *
- *   npx convex run phoneNumbers:normalizeStoredPhoneNumbers
- *   npx convex run phoneNumbers:normalizeStoredPhoneNumbers '{"apply": true}'
+ *   npx convex run phoneNumbers:releaseUnconfirmedNumbers
+ *   npx convex run phoneNumbers:releaseUnconfirmedNumbers '{"apply": true}'
  *
- * Run the first and read the result, then the second. Safe to run again.
+ * Run it after deploying the code that sends confirmation codes. Run the first
+ * and read the result, then the second. Safe to run again.
  */
-export const normalizeStoredPhoneNumbers = internalAction({
+export const releaseUnconfirmedNumbers = internalAction({
   args: { apply: v.optional(v.boolean()) },
   returns: v.object({
     applied: v.boolean(),
     checked: v.number(),
-    alreadyTidy: v.number(),
-    toUpdate: v.number(),
-    updated: v.number(),
-    notKenyan: v.array(v.string()),
-    clashes: v.array(v.string()),
+    confirmed: v.number(),
+    toRelease: v.number(),
+    released: v.number(),
     failed: v.array(v.string()),
   }),
   handler: async (ctx, args) => {
-    // The accounts are updated through better-auth itself, so its rules run and
-    // the copy of the number on the profile is kept in step.
-    const { internalAdapter } = await createAuth(ctx).$context;
+    // Read and written through better-auth's own storage, so the copy of the
+    // number on the profile is kept in step.
+    const { internalAdapter, adapter } = await createAuth(ctx).$context;
 
-    const summary = await runPhoneBackfill(
+    const summary = await runPhoneRelease(
       {
-        listPhones: async () => {
-          const phones: StoredPhone[] = [];
+        listHolders: async () => {
+          const ids: string[] = [];
           let cursor: string | null = null;
           for (;;) {
             const page: {
-              page: StoredPhone[];
+              page: string[];
               isDone: boolean;
               continueCursor: string;
-            } = await ctx.runQuery(internal.phoneNumbers.listStoredPhones, {
-              cursor,
-            });
-            phones.push(...page.page);
-            if (page.isDone) return phones;
+            } = await ctx.runQuery(
+              internal.phoneNumbers.listAccountsWithNumbers,
+              { cursor },
+            );
+            ids.push(...page.page);
+            if (page.isDone) break;
             cursor = page.continueCursor;
           }
+
+          const holders: NumberHolder[] = [];
+          for (const authUserId of ids) {
+            const holder = await readHolder(internalAdapter, authUserId);
+            if (holder) holders.push(holder);
+          }
+          return holders;
         },
-        setPhone: async (authUserId, phoneNumber) => {
-          await internalAdapter.updateUser(authUserId, { phoneNumber });
-        },
+        release: (authUserId) => releaseNumber(adapter, authUserId),
       },
       { apply: args.apply ?? false },
     );
 
-    console.log("Phone number clean-up", {
+    console.log("Phone number release", {
       ...summary,
-      notKenyan: summary.notKenyan.length,
-      clashes: summary.clashes.length,
       failed: summary.failed.length,
     });
     return summary;
