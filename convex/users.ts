@@ -1,13 +1,13 @@
 import { ConvexError, v } from "convex/values";
 import { action, internalMutation, mutation, query } from "./_generated/server";
-import { safeGetConfirmedAuthUser } from "./lib/phoneConfirmed";
+import { authComponent } from "./auth";
 import { profileSchema } from "@/lib/validations/profile";
 import { internal } from "./_generated/api";
 
 export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     if (!authUser) return null;
 
     const user = await ctx.db
@@ -109,7 +109,7 @@ export const updateProfile = mutation({
     courses: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to update your profile");
     }
@@ -144,7 +144,7 @@ export const updateProfile = mutation({
 export const getCurrentUserProfile = query({
   args: {},
   handler: async (ctx) => {
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     if (!authUser) return null;
 
     const user = await ctx.db
@@ -174,7 +174,7 @@ export const setCommentEmails = mutation({
   args: { enabled: v.boolean() },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to change this setting.");
     }
@@ -208,7 +208,7 @@ export const getUserById = query({
 export const generateUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to upload a photo");
     }
@@ -244,7 +244,7 @@ export const saveProfileImage = internalMutation({
 export const processProfileImageAction = action({
   args: { storageId: v.id("_storage") },
   handler: async (ctx, { storageId }) => {
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     if (!authUser) {
       throw new ConvexError("You must be signed in to upload a photo");
     }

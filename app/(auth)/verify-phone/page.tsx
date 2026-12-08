@@ -25,7 +25,7 @@ import {
   formatKenyanMobile,
   normalizeKenyanMobile,
 } from "@/lib/phone";
-import { afterConfirmationPath } from "@/lib/phone-gate";
+import { afterConfirmationPath } from "@/lib/verify-phone";
 import {
   forgetPendingPhone,
   readPendingPhone,
@@ -238,8 +238,9 @@ function VerifyPhoneForm() {
                         <FieldDescription>
                           <span className="text-balance text-muted-foreground">
                             We&apos;ll text you a {PHONE_CODE_LENGTH}-digit code
-                            to check the number is yours. You need to do this
-                            before you can use GoUplift.
+                            to check the number is yours. You need a confirmed
+                            number to start a fundraiser, and you can use it to
+                            sign in.
                           </span>
                         </FieldDescription>
                       </div>

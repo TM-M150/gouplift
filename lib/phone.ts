@@ -43,7 +43,7 @@ export function formatKenyanMobile(phoneNumber: string): string {
  * (an account made before numbers were confirmed by code).
  */
 export const NOT_CONFIRMED_SIGN_IN_MESSAGE =
-  "That phone number hasn't been confirmed yet. Sign in with your email address, then confirm the number.";
+  "That phone number hasn't been confirmed, so it can't be used to sign in yet. Sign in with your email address instead.";
 
 /** The code better-auth gives for that case. */
 export const PHONE_NOT_CONFIRMED_CODE = "PHONE_NUMBER_NOT_VERIFIED";
@@ -76,4 +76,8 @@ export function codeFailureMessage(
       return failure?.message || "That code didn't work. Please try again.";
   }
 }
+
+/** What the server says when someone without a confirmed number starts a fundraiser. */
+export const FUNDRAISER_NEEDS_PHONE_MESSAGE =
+  "Confirm your phone number first. We'll text you a code, then you can publish your fundraiser.";
 

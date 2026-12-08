@@ -9,7 +9,7 @@ import {
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { Id } from "./_generated/dataModel";
-import { safeGetConfirmedAuthUser } from "./lib/phoneConfirmed";
+import { authComponent } from "./auth";
 import { getUsdToKesRate } from "./lib/fx";
 import { PLATFORM_FEE_RATE, resolveReturnOrigin } from "./lib/constants";
 import { assertAcceptsDonations } from "./lib/donationGate";
@@ -160,7 +160,7 @@ export const startPayPalCheckout = action({
 
     // Link the donation to the signed-in donor, if there is one — resolved
     // the same way startDonationCheckout does it. Guests donate with no user.
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     let donorUserId: Id<"users"> | undefined;
     if (authUser) {
       const user = await ctx.runQuery(internal.donations.getUserByAuthUserId, {
