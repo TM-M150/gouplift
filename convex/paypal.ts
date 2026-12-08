@@ -242,8 +242,6 @@ export const startPayPalCheckout = action({
 
     const orderData = await response.json();
 
-    console.log("PayPal order response:", JSON.stringify(orderData, null, 2));
-
     const links = orderData.links ?? [];
 
     const approveLinkObj = links.find(

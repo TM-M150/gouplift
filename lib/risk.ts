@@ -331,9 +331,10 @@ export function hasNewEddReason(
 }
 
 // What the MLRO has to record (policy 7.2, 8.2): where the funds come from for
-// everyone, and for a PEP where their wealth comes from as well.
+// everyone, and for a PEP where their wealth comes from as well. The upper
+// limit is the shared note limit (MAX_NOTE_LENGTH), applied by cleanNote on the
+// server.
 export const MIN_EDD_TEXT_LENGTH = 10;
-export const MAX_EDD_TEXT_LENGTH = 1000;
 
 export function eddRecordProblem(input: {
   sourceOfFunds: string;

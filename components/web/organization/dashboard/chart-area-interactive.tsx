@@ -32,8 +32,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-export const description = "Organization donations over time";
-
 // The chosen range is filled with the deep green, like the rest of the site.
 const RANGE_LABELS: Record<string, string> = {
   "90d": "Last 3 months",

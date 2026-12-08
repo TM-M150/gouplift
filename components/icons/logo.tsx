@@ -6,7 +6,7 @@ interface LogoProps extends React.SVGProps<SVGSVGElement> {
   rx?: number | string; // Optional rounded corner radius
 }
 
-export const Logo: React.FC<LogoProps> = ({
+const Logo: React.FC<LogoProps> = ({
   size = 500,
   className = '',
   rx = 60, // Default corner rounding (adjust between 40 to 120 as preferred)

@@ -36,53 +36,25 @@ export function DonationStatusBanner({
   const capturePayPalOrder = useAction(api.paypal.capturePayPalOrder);
 
   useEffect(() => {
-    console.log("=== DonationStatusBanner useEffect ===");
-    console.log("donationId:", donationId);
-    console.log("status:", status);
-    console.log("capturing:", capturing);
-
-    if (!status) {
-      console.log("→ early return: status is null/undefined");
-      return;
-    }
-
-    if (status.status !== "PENDING") {
-      console.log(
-        "→ early return: status is not PENDING, it is",
-        status.status,
-      );
-      return;
-    }
-
-    if (status.provider !== "PAYPAL") {
-      console.log(
-        "→ early return: provider is not PAYPAL, it is",
-        status.provider,
-      );
-      return;
-    }
-
-    if (!status.checkoutRequestId) {
-      console.log("→ early return: no checkoutRequestId");
-      return;
-    }
-
-    if (capturing) {
-      console.log("→ early return: already capturing");
+    // Only a PayPal donation that is still pending, and not already being
+    // captured, needs the capture call.
+    if (
+      !status ||
+      status.status !== "PENDING" ||
+      status.provider !== "PAYPAL" ||
+      !status.checkoutRequestId ||
+      capturing
+    ) {
       return;
     }
 
     const orderId = status.checkoutRequestId;
-    console.log("All conditions passed. Will capture order:", orderId);
-
     let cancelled = false;
 
     async function tryCapture() {
       setCapturing(true);
       try {
-        console.log("Calling capturePayPalOrder with orderId:", orderId);
-        const result = await capturePayPalOrder({ orderId });
-        console.log("Capture result:", result);
+        await capturePayPalOrder({ orderId });
       } catch (err) {
         console.error("PayPal capture failed:", err);
       } finally {
@@ -96,7 +68,7 @@ export function DonationStatusBanner({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [status, capturing, capturePayPalOrder, donationId]);
+  }, [status, capturing, capturePayPalOrder]);
 
   if (dismissed || !looksLikeAnId || status === null) {
     return null;
