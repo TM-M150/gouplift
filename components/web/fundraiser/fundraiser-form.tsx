@@ -56,6 +56,8 @@ import {
   type DraftAnswers,
 } from "@/lib/fundraiser-draft";
 import { signInHref, signUpHref } from "@/lib/safe-redirect";
+import { verifyPhoneHref } from "@/lib/verify-phone";
+import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "@/lib/phone";
 
 const OTHER_ORGANIZATION = "OTHER";
 const MAX_COVER_BYTES = 5 * 1024 * 1024; // 5MB, same cap as profile photos
@@ -126,6 +128,7 @@ function FundraiserFormLoader() {
       // Starting over opens a fresh form, not the old one emptied.
       key={restarts}
       signedIn={Boolean(session)}
+      phoneConfirmed={session?.user?.phoneNumberVerified === true}
       draft={draft}
       onStartOver={() => {
         clearDraft(draftStorage());
@@ -138,10 +141,13 @@ function FundraiserFormLoader() {
 
 function FundraiserFormBody({
   signedIn,
+  phoneConfirmed,
   draft,
   onStartOver,
 }: {
   signedIn: boolean;
+  /** Whether their phone number has been confirmed with a code. Publishing needs it. */
+  phoneConfirmed: boolean;
   /** What a signed-out visitor answered earlier, to put back. */
   draft: DraftAnswers | null;
   onStartOver: () => void;
@@ -219,6 +225,22 @@ function FundraiserFormBody({
       answersFromForm(new FormData(formRef.current)),
       Date.now(),
     );
+  }
+
+  // Publishing needs a confirmed phone number: keep what has been answered, then
+  // go and confirm it. (The cover photo can't be kept, so it is asked again.)
+  function sendToConfirmNumber() {
+    setSubmitting(true);
+    if (!keepAnswers()) {
+      toast.warning("Your browser wouldn't keep your answers.", {
+        description:
+          "You'll need to fill the form in again after you confirm your number.",
+      });
+    }
+    toast.info("Confirm your phone number to publish", {
+      description: "We'll text you a code. Your answers are kept.",
+    });
+    router.push(verifyPhoneHref(FORM_PATH));
   }
 
   function handleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -306,6 +328,13 @@ function FundraiserFormBody({
       return;
     }
 
+    if (!phoneConfirmed) {
+      // Signed in, but publishing needs a phone number confirmed with a code.
+      // Keep the answers and go and confirm it; the form is here again after.
+      sendToConfirmNumber();
+      return;
+    }
+
     setSubmitting(true);
     try {
       let coverImageStorageId: Id<"_storage"> | undefined;
@@ -362,6 +391,11 @@ function FundraiserFormBody({
           : error instanceof Error
             ? error.message
             : "Something went wrong. Please try again.";
+      if (message === FUNDRAISER_NEEDS_PHONE_MESSAGE) {
+        // The server says the number isn't confirmed (this page thought it was).
+        sendToConfirmNumber();
+        return;
+      }
       setFormError(message);
       toast.error(message);
     } finally {
@@ -412,6 +446,21 @@ function FundraiserFormBody({
                   .
                 </>
               )}
+            </p>
+          )}
+
+          {signedIn && !phoneConfirmed && (
+            <p className="mt-3 rounded-md border bg-muted/50 p-3 text-sm text-muted-foreground">
+              To publish, you&apos;ll need to confirm your phone number with a
+              code we text you.{" "}
+              <Link
+                href={verifyPhoneHref(FORM_PATH)}
+                onClick={keepAnswers}
+                className="rounded-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Confirm it now
+              </Link>{" "}
+              and your answers will be kept.
             </p>
           )}
 

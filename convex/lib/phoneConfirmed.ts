@@ -1,23 +1,22 @@
-import { authComponent } from "../auth";
-
-/** A query, mutation or action: wherever better-auth can say who is signed in. */
-type AuthCtx = Parameters<typeof authComponent.safeGetAuthUser>[0];
+import { ConvexError } from "convex/values";
+import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "../../lib/phone";
 
 /**
- * Who is signed in, counting only people who have confirmed their phone number
- * with a code. Anyone who hasn't is treated as signed out: they can read what a
- * visitor can read and do nothing else, until they confirm it.
- *
- * Every server function that asks "who is this?" goes through here rather than
- * asking better-auth directly (convex/phoneConfirmedGuard.test.ts fails on one
- * that doesn't). The check is made on the stored account each time, not on the
- * sign-in token, so confirming a number takes effect at once and nothing a
- * browser sends can skip it.
+ * Stops anyone who hasn't confirmed their phone number with a code. Used where
+ * a person starts a fundraiser, so the number we hold for them (and for payouts
+ * later) is one they have proved is theirs. Everything else on GoUplift works
+ * without it.
  *
  * It fails closed: an account that says anything other than "confirmed", or has
- * no such field at all (older accounts), counts as unconfirmed.
+ * no such field at all (older accounts), counts as not confirmed. The answer is
+ * read from the stored account each time, not from the sign-in token, so
+ * confirming a number takes effect at once and nothing a browser sends can skip
+ * it.
  */
-export async function safeGetConfirmedAuthUser(ctx: AuthCtx) {
-  const authUser = await authComponent.safeGetAuthUser(ctx);
-  return authUser?.phoneNumberVerified === true ? authUser : null;
+export function requireConfirmedPhone(authUser: {
+  phoneNumberVerified?: boolean | null;
+}): void {
+  if (authUser.phoneNumberVerified !== true) {
+    throw new ConvexError(FUNDRAISER_NEEDS_PHONE_MESSAGE);
+  }
 }

@@ -14,7 +14,6 @@ import {
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthNoticeToast } from "@/components/web/auth-notice-toast";
-import { PhoneGate } from "@/components/web/phone-gate";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -75,7 +74,6 @@ export default function RootLayout({
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster position="bottom-right" richColors />
           <AuthNoticeToast />
-          <PhoneGate />
           <Analytics />
           <SpeedInsights />
         </ConvexClientProvider>
