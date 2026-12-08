@@ -39,6 +39,7 @@ vi.mock("./auth", () => ({
         _id: identity.subject,
         email: emailOf.get(identity.subject),
         emailVerified: !unconfirmed.has(identity.subject),
+        phoneNumberVerified: true,
       };
     },
     getAnyUserById: async (_ctx: unknown, id: string) =>

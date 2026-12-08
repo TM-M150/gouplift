@@ -27,6 +27,7 @@ import {
   GOOGLE_PROVIDER,
   SETTINGS_PATH,
   describeSignInMethods,
+  googleAccountId,
   isLastWayIn,
   needsFreshSignIn,
   readLinkReturn,
@@ -266,7 +267,12 @@ export function SignInMethodsCard() {
         setLoadFailed(true);
         return;
       }
-      setAccounts(data.map((account) => ({ providerId: account.providerId })));
+      setAccounts(
+        data.map((account) => ({
+          providerId: account.providerId,
+          id: account.id,
+        })),
+      );
     })();
     return () => {
       cancelled = true;
@@ -313,10 +319,17 @@ export function SignInMethodsCard() {
   }
 
   async function handleDisconnect() {
+    // better-auth removes an account by its own id. With none to name, Google
+    // is already gone (from another tab, say): show how things stand now.
+    const accountId = accounts ? googleAccountId(accounts) : null;
+    if (!accountId) {
+      setConfirmOpen(false);
+      reload();
+      return;
+    }
+
     setBusy("disconnect");
-    const { error } = await authClient.unlinkAccount({
-      providerId: GOOGLE_PROVIDER,
-    });
+    const { error } = await authClient.unlinkAccount({ accountId });
     setBusy(null);
     setConfirmOpen(false);
 

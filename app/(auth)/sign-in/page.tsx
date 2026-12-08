@@ -24,6 +24,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { signInSchema, SignInValues } from "@/lib/validations/auth";
 import { authClient } from "@/lib/auth-client";
 import {
+  NOT_CONFIRMED_SIGN_IN_MESSAGE,
+  PHONE_NOT_CONFIRMED_CODE,
   SIGN_IN_IDENTIFIER_MESSAGE,
   parseSignInIdentifier,
 } from "@/lib/phone";
@@ -180,8 +182,11 @@ function SignInForm() {
           });
 
     if (response.error) {
+      // A number that was never confirmed can't sign in by phone; say what to do.
       const errorMsg =
-        response.error.message || "Invalid credentials provided.";
+        response.error.code === PHONE_NOT_CONFIRMED_CODE
+          ? NOT_CONFIRMED_SIGN_IN_MESSAGE
+          : response.error.message || "Invalid credentials provided.";
       setServerError(errorMsg);
       toast.error("Sign in failed", { description: errorMsg });
     } else {

@@ -1,7 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
-import { authComponent } from "../auth";
+import { safeGetConfirmedAuthUser } from "./phoneConfirmed";
 import {
   STAFF_BLOCK_MESSAGES,
   staffAccessBlock,
@@ -58,7 +58,7 @@ function blockFor(
 export async function getCurrentUserDoc(
   ctx: Ctx,
 ): Promise<Doc<"users"> | null> {
-  const authUser = await authComponent.safeGetAuthUser(ctx);
+  const authUser = await safeGetConfirmedAuthUser(ctx);
   if (!authUser) return null;
 
   return await ctx.db
@@ -79,7 +79,7 @@ export async function activeStaffRole(
 ): Promise<StaffRole | null> {
   const role = staffRoleOf(user);
   if (!role) return null;
-  const authUser = await authComponent.safeGetAuthUser(ctx);
+  const authUser = await safeGetConfirmedAuthUser(ctx);
   return blockFor(authUser, user) === null ? role : null;
 }
 
@@ -123,7 +123,7 @@ async function requireRole(
   roles: readonly StaffRole[],
   signedOutMessage: string,
 ): Promise<Doc<"users">> {
-  const authUser = await authComponent.safeGetAuthUser(ctx);
+  const authUser = await safeGetConfirmedAuthUser(ctx);
   if (!authUser) throw new ConvexError(signedOutMessage);
 
   const user = await ctx.db
@@ -166,7 +166,7 @@ export type StaffStatus =
   | { state: "ALLOWED"; role: StaffRole; name: string };
 
 export async function getStaffStatus(ctx: Ctx): Promise<StaffStatus> {
-  const authUser = await authComponent.safeGetAuthUser(ctx);
+  const authUser = await safeGetConfirmedAuthUser(ctx);
   if (!authUser) return { state: "NOT_STAFF" };
 
   const user = await ctx.db

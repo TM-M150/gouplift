@@ -4,14 +4,14 @@ import {
   type GenericCtx,
 } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
-import { phoneNumber } from "better-auth/plugins";
 import { components, internal } from "./_generated/api";
 import { betterAuth } from "better-auth/minimal";
 import { DataModel } from "./_generated/dataModel";
 import authConfig from "./auth.config";
 import { EMAIL_FROM, sendEmail } from "./lib/email";
 import { emailConfirmationOptions } from "./lib/emailConfirmation";
-import { signInRules } from "./lib/signInRules";
+import { createSignInRules } from "./lib/signInRules";
+import { sendSms } from "./lib/sms";
 
 const siteUrl = process.env.SITE_URL || "http://localhost:3000";
 
@@ -167,6 +167,24 @@ export const authComponent = createClient<DataModel>(components.betterAuth, {
 export const { onCreate, onUpdate, onDelete } = authComponent.triggersApi();
 
 export const createAuth = (ctx: GenericCtx<DataModel>) => {
+  // Counts one use of a limit. Only queries lack runMutation, and nothing here
+  // runs in a query. If it ever did, nothing is sent rather than sending
+  // without a limit.
+  const consume = async (
+    key: string,
+    limit: { max: number; windowMs: number },
+  ) => {
+    if (!("runMutation" in ctx)) return { allowed: false as const, retryAfterMs: 0 };
+    return await ctx.runMutation(internal.lib.rateLimit.consume, {
+      key,
+      ...limit,
+    });
+  };
+
+  // Google linking and the phone number rules (see the files), and the phone
+  // plugin that sends the confirmation codes.
+  const rules = createSignInRules({ consume, sendSms });
+
   return betterAuth({
     baseURL: siteUrl,
 
@@ -208,18 +226,7 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
     // The "confirm your email" message sent at sign-up and again from the
     // banner. See emailConfirmation.ts for the settings and for what happens
     // when sending fails.
-    ...emailConfirmationOptions({
-      consume: async (key, limit) => {
-        // Only queries lack runMutation, and nothing here runs in a query.
-        // If it ever did, nothing is sent rather than sending without a limit.
-        if (!("runMutation" in ctx)) return { allowed: false, retryAfterMs: 0 };
-        return await ctx.runMutation(internal.lib.rateLimit.consume, {
-          key,
-          ...limit,
-        });
-      },
-      send: sendEmail,
-    }),
+    ...emailConfirmationOptions({ consume, send: sendEmail }),
 
     socialProviders: {
       google: {
@@ -229,8 +236,8 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
     },
 
     // Google sign-in joining an account made with a password, and phone
-    // numbers having to be Kenyan mobile numbers (see the files).
-    ...signInRules,
+    // numbers having to be Kenyan mobile numbers that were confirmed by code.
+    ...rules.options,
 
     advanced: {
       useSecureCookies: true,
@@ -240,6 +247,6 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
       },
     },
 
-    plugins: [phoneNumber(), convex({ authConfig })],
+    plugins: [rules.phonePlugin, convex({ authConfig })],
   });
 };

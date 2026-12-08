@@ -424,9 +424,10 @@ describe("the real sign-in setup", () => {
   const source = readFileSync(new URL("./auth.ts", import.meta.url), "utf8");
 
   it("uses the same linking settings and hooks as these tests", () => {
-    // Through signInRules, which joins them with the phone number rules so
+    // Through the sign-in rules, which join them with the phone number rules so
     // neither replaces the other (convex/kenyanPhone.test.ts checks the join).
-    expect(source).toContain("...signInRules");
+    expect(source).toContain("createSignInRules(");
+    expect(source).toContain("...rules.options");
     expect(
       readFileSync(new URL("./lib/signInRules.ts", import.meta.url), "utf8"),
     ).toContain("...googleLinkingOptions");

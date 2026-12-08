@@ -31,3 +31,49 @@ export function parseSignInIdentifier(input: string): SignInIdentifier | null {
   const phoneNumber = normalizeKenyanMobile(value);
   return phoneNumber ? { kind: "phone", phoneNumber } : null;
 }
+
+/** "+254712345678" as "+254 712 345 678", for showing back to someone. */
+export function formatKenyanMobile(phoneNumber: string): string {
+  const match = /^\+254(\d{3})(\d{3})(\d{3})$/.exec(phoneNumber);
+  return match ? `+254 ${match[1]} ${match[2]} ${match[3]}` : phoneNumber;
+}
+
+/**
+ * Said when someone signs in by phone with a number that was never confirmed
+ * (an account made before numbers were confirmed by code).
+ */
+export const NOT_CONFIRMED_SIGN_IN_MESSAGE =
+  "That phone number hasn't been confirmed yet. Sign in with your email address, then confirm the number.";
+
+/** The code better-auth gives for that case. */
+export const PHONE_NOT_CONFIRMED_CODE = "PHONE_NUMBER_NOT_VERIFIED";
+
+/** Digits in a confirmation code. */
+export const PHONE_CODE_LENGTH = 6;
+/** How long a code works, in minutes. The text message says so. */
+export const PHONE_CODE_MINUTES = 5;
+/** The wait before a new code can be asked for, in seconds. */
+export const PHONE_RESEND_SECONDS = 60;
+
+/**
+ * What to tell someone whose code was turned down. better-auth's own wording
+ * ("Invalid OTP") means nothing to most people, so the ones that can happen are
+ * said plainly. Anything else (a number already taken, too many requests) comes
+ * with its own message, which is kept.
+ */
+export function codeFailureMessage(
+  failure: { code?: string | null; message?: string | null } | null | undefined,
+): string {
+  switch (failure?.code) {
+    case "INVALID_OTP":
+      return "That code isn't right. Check the text message and try again.";
+    case "OTP_EXPIRED":
+    case "OTP_NOT_FOUND":
+      return "That code has run out. Send a new code and use the latest text.";
+    case "TOO_MANY_ATTEMPTS":
+      return "Too many wrong tries. Send a new code and use the latest text.";
+    default:
+      return failure?.message || "That code didn't work. Please try again.";
+  }
+}
+

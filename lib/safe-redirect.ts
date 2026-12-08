@@ -14,6 +14,7 @@ const AUTH_PAGES = [
   "/sign-up",
   "/forgot-password",
   "/reset-password",
+  "/verify-phone",
 ];
 
 // Only used to read the path; the host never leaves this file.
