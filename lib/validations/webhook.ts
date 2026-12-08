@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 // Webhook URLs are supplied by organizations and then called by our servers,
 // so a careless one could point GoUplift at somewhere it shouldn't go (a
 // service inside a private network, a cloud metadata address). This check is
@@ -77,12 +75,3 @@ export function checkWebhookUrl(raw: string): WebhookUrlCheck {
 
   return { ok: true, url: url.href };
 }
-
-export const webhookUrlSchema = z.string().transform((value, ctx) => {
-  const checked = checkWebhookUrl(value);
-  if (!checked.ok) {
-    ctx.addIssue({ code: "custom", message: checked.message });
-    return z.NEVER;
-  }
-  return checked.url;
-});

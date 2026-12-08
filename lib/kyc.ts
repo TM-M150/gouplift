@@ -7,7 +7,6 @@
 export type KycTier = 0 | 1 | 2 | 3;
 /** The tiers a fundraiser can apply for. Tier 3 is reviewed case by case (policy 8). */
 export type RequestableKycTier = 1 | 2;
-export const REQUESTABLE_KYC_TIERS = [1, 2] as const;
 
 // Cumulative payout limits in KES. Policy 5.3 marks these "proposed", pending
 // the Sole Director's approval: change them here and nowhere else.
