@@ -1,6 +1,6 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { safeGetConfirmedAuthUser } from "./phoneConfirmed";
+import { authComponent } from "../auth";
 import { EMAIL_NOT_CONFIRMED_MESSAGE } from "../../lib/email-confirmation";
 
 /**
@@ -15,7 +15,7 @@ import { EMAIL_NOT_CONFIRMED_MESSAGE } from "../../lib/email-confirmation";
 export async function requireConfirmedEmail(
   ctx: QueryCtx | MutationCtx,
 ): Promise<void> {
-  const authUser = await safeGetConfirmedAuthUser(ctx);
+  const authUser = await authComponent.safeGetAuthUser(ctx);
   if (authUser?.emailVerified !== true) {
     throw new ConvexError(EMAIL_NOT_CONFIRMED_MESSAGE);
   }

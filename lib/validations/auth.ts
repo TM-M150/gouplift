@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  KENYAN_MOBILE_MESSAGE,
-  SIGN_IN_IDENTIFIER_MESSAGE,
-  normalizeKenyanMobile,
-  parseSignInIdentifier,
-} from "../phone";
+import { SIGN_IN_IDENTIFIER_MESSAGE, parseSignInIdentifier } from "../phone";
 
 export const signUpSchema = z
   .object({
@@ -29,15 +24,6 @@ export const signUpSchema = z
       .trim()
       .toLowerCase()
       .pipe(z.string().email("Please enter a valid email address")),
-    // A Kenyan mobile number, stored as +254XXXXXXXXX whichever way it is typed.
-    phoneNumber: z.string().transform((value, ctx) => {
-      const normalized = normalizeKenyanMobile(value);
-      if (!normalized) {
-        ctx.addIssue({ code: "custom", message: KENYAN_MOBILE_MESSAGE });
-        return z.NEVER;
-      }
-      return normalized;
-    }),
     password: z
       .string()
       .min(8, "Password must be at least 8 characters long")

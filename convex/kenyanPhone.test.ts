@@ -100,29 +100,14 @@ describe("the sign-up and sign-in forms", () => {
     middleName: "",
     lastName: "Kamau",
     email: "wanjiru@example.test",
-    phoneNumber: "0712 345 678",
     password: "Sup3rsecret",
     confirmPassword: "Sup3rsecret",
   };
 
-  it("sign-up keeps the number as +254XXXXXXXXX", () => {
+  it("sign-up asks for no phone number: it is confirmed later, with a code", () => {
     const parsed = signUpSchema.safeParse(signUpInput);
-    expect(parsed.success && parsed.data.phoneNumber).toBe("+254712345678");
-  });
-
-  it("sign-up asks for a Kenyan mobile number, and says what that looks like", () => {
-    for (const phoneNumber of [
-      "",
-      "+14155550123",
-      "0212345678",
-      "12345678901",
-    ]) {
-      const parsed = signUpSchema.safeParse({ ...signUpInput, phoneNumber });
-      expect(parsed.success, phoneNumber).toBe(false);
-      expect(
-        !parsed.success && parsed.error.issues.map((issue) => issue.message),
-      ).toContain(KENYAN_MOBILE_MESSAGE);
-    }
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && "phoneNumber" in parsed.data).toBe(false);
   });
 
   it("the messages tell a person what to type", () => {

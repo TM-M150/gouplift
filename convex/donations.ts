@@ -9,7 +9,7 @@ import {
 } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { Id } from "./_generated/dataModel";
-import { safeGetConfirmedAuthUser } from "./lib/phoneConfirmed";
+import { authComponent } from "./auth";
 import { PLATFORM_FEE_RATE, resolveReturnOrigin } from "./lib/constants";
 import { assertAcceptsDonations } from "./lib/donationGate";
 import {
@@ -204,7 +204,7 @@ export const startDonationCheckout = action({
       );
     }
 
-    const authUser = await safeGetConfirmedAuthUser(ctx);
+    const authUser = await authComponent.safeGetAuthUser(ctx);
     let donorUserId: Id<"users"> | undefined;
     if (authUser) {
       const user = await ctx.runQuery(internal.donations.getUserByAuthUserId, {

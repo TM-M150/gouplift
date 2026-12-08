@@ -26,9 +26,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { signUpSchema, SignUpValues } from "@/lib/validations/auth";
 import { authClient } from "@/lib/auth-client";
 import { confirmationCallbackURL } from "@/lib/email-confirmation";
-import { safeNextPath, signInHref } from "@/lib/safe-redirect";
-import { verifyPhoneHref } from "@/lib/phone-gate";
-import { rememberPendingPhone } from "@/lib/pending-phone";
+import {
+  AFTER_SIGN_IN_DEFAULT,
+  safeNextPath,
+  signInHref,
+} from "@/lib/safe-redirect";
 import { FORM_PATH } from "@/lib/fundraiser-draft";
 import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
 
@@ -41,7 +43,6 @@ interface BaseFieldProps {
   placeholder?: string;
   type?: string;
   autoComplete?: string;
-  hint?: string;
 }
 
 // General Input Function
@@ -53,7 +54,6 @@ function FormTextField({
   placeholder,
   type = "text",
   autoComplete,
-  hint,
 }: BaseFieldProps) {
   return (
     <Field>
@@ -66,9 +66,6 @@ function FormTextField({
         aria-invalid={!!error}
         {...registration}
       />
-      {hint && !error && (
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      )}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </Field>
   );
@@ -142,7 +139,6 @@ function SignupForm() {
       middleName: "",
       lastName: "",
       email: "",
-      phoneNumber: "",
       password: "",
       confirmPassword: "",
     },
@@ -163,8 +159,6 @@ function SignupForm() {
       .filter(Boolean)
       .join(" ");
 
-    // The number isn't part of the account yet: it is saved once its code has
-    // been checked, on the next page.
     const { error } = await authClient.signUp.email({
       email: data.email,
       password: data.password,
@@ -177,26 +171,16 @@ function SignupForm() {
       const errorMsg = error.message || "Failed to create account.";
       setServerError(errorMsg);
       toast.error("Sign up failed", { description: errorMsg });
-      return;
-    }
-
-    // Text the code now, so it is on its way when the next page opens. If it
-    // can't be sent, that page says so and offers to try again.
-    let codeSent = false;
-    try {
-      const sent = await authClient.phoneNumber.sendOtp({
-        phoneNumber: data.phoneNumber,
+    } else {
+      toast.success("Account created successfully!", {
+        description: `We sent a confirmation link to ${data.email}. ${
+          next === AFTER_SIGN_IN_DEFAULT
+            ? "Redirecting you to your profile..."
+            : "Taking you back..."
+        }`,
       });
-      codeSent = !sent.error;
-    } catch {
-      // The next page lets them ask again.
+      router.push(next);
     }
-    rememberPendingPhone(data.phoneNumber, codeSent);
-
-    toast.success("Account created", {
-      description: `We sent a confirmation link to ${data.email}. Next, confirm your phone number.`,
-    });
-    router.push(verifyPhoneHref(next));
   };
 
   return (
@@ -265,17 +249,6 @@ function SignupForm() {
                         autoComplete="email"
                         registration={register("email")}
                         error={errors.email?.message}
-                      />
-
-                      <FormTextField
-                        id="phoneNumber"
-                        type="tel"
-                        label="Phone Number"
-                        placeholder="e.g., 0712 345 678"
-                        autoComplete="tel"
-                        hint="We'll text you a code to confirm it."
-                        registration={register("phoneNumber")}
-                        error={errors.phoneNumber?.message}
                       />
 
                       <FormPasswordField

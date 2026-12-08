@@ -1,101 +1,21 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import {
-  afterConfirmationPath,
-  isOpenToUnconfirmed,
-  needsPhoneConfirmation,
-  phoneGateRedirect,
-  verifyPhoneHref,
-} from "../lib/phone-gate";
+import { afterConfirmationPath, verifyPhoneHref } from "../lib/verify-phone";
 import { codeFailureMessage, formatKenyanMobile } from "../lib/phone";
 import { safeNextPath } from "../lib/safe-redirect";
 import { parsePendingPhone } from "../lib/pending-phone";
 
-describe("who still has to confirm their number", () => {
-  it("is anyone signed in whose number isn't confirmed", () => {
-    expect(needsPhoneConfirmation({ phoneNumberVerified: false })).toBe(true);
-    expect(needsPhoneConfirmation({ phoneNumberVerified: null })).toBe(true);
-    // An older account that says nothing about it.
-    expect(needsPhoneConfirmation({})).toBe(true);
-  });
-
-  it("is nobody who has confirmed it, and nobody who isn't signed in", () => {
-    expect(needsPhoneConfirmation({ phoneNumberVerified: true })).toBe(false);
-    expect(needsPhoneConfirmation(null)).toBe(false);
-    expect(needsPhoneConfirmation(undefined)).toBe(false);
-  });
-});
-
-describe("pages open without a confirmed number", () => {
-  it.each([
-    "/verify-phone",
-    "/sign-in",
-    "/sign-up",
-    "/forgot-password",
-    "/reset-password",
-    "/email-confirmed",
-    "/terms",
-    "/privacy",
-    "/help",
-    "/trust",
-    "/unsubscribe/abc123",
-    "/unsubscribe/comments/abc123",
-    "/embed/organizations/kajiado-youth-trust",
-  ])("%s", (path) => {
-    expect(isOpenToUnconfirmed(path)).toBe(true);
-  });
-
-  it.each([
-    "/",
-    "/profile",
-    "/fundraisers",
-    "/fundraiser/abc",
-    "/fundraiser-form",
-    "/organizations",
-    "/organizations/new",
-    "/payouts",
-    "/withdrawals",
-    "/admin",
-    "/admin/payouts",
-    // Only the page itself and what is under it, not anything that starts alike.
-    "/terms-of-trade",
-    "/helpful",
-    "/verify-phone-now",
-  ])("%s is not", (path) => {
-    expect(isOpenToUnconfirmed(path)).toBe(false);
-  });
-});
-
 describe("sending someone to confirm their number", () => {
-  const unconfirmed = { phoneNumberVerified: false };
-
-  it("sends an unconfirmed account to the confirm page, and remembers where it was", () => {
-    expect(phoneGateRedirect({ pathname: "/profile", user: unconfirmed })).toBe(
-      "/verify-phone?next=%2Fprofile",
+  it("remembers where they were going", () => {
+    expect(verifyPhoneHref("/fundraiser-form")).toBe(
+      "/verify-phone?next=%2Ffundraiser-form",
     );
-    expect(
-      phoneGateRedirect({
-        pathname: "/fundraiser/abc",
-        rest: "?ref=wa#comments",
-        user: unconfirmed,
-      }),
-    ).toBe("/verify-phone?next=%2Ffundraiser%2Fabc%3Fref%3Dwa%23comments");
+    expect(verifyPhoneHref("/fundraiser/abc?ref=wa#comments")).toBe(
+      "/verify-phone?next=%2Ffundraiser%2Fabc%3Fref%3Dwa%23comments",
+    );
   });
 
-  it("leaves a confirmed account, and nobody signed in, where they are", () => {
-    expect(
-      phoneGateRedirect({ pathname: "/profile", user: { phoneNumberVerified: true } }),
-    ).toBeNull();
-    expect(phoneGateRedirect({ pathname: "/profile", user: null })).toBeNull();
-  });
-
-  it("leaves an unconfirmed account alone on an open page, so there is no loop", () => {
-    for (const pathname of ["/verify-phone", "/sign-in", "/terms"]) {
-      expect(phoneGateRedirect({ pathname, user: unconfirmed })).toBeNull();
-    }
-  });
-
-  it("starts the confirm page's own address without a way back when there isn't a safe one", () => {
+  it("goes without a way back when there isn't a safe one", () => {
     expect(verifyPhoneHref(null)).toBe("/verify-phone");
     expect(verifyPhoneHref("https://evil.example/")).toBe("/verify-phone");
     expect(verifyPhoneHref("//evil.example")).toBe("/verify-phone");

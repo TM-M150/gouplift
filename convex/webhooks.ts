@@ -9,7 +9,7 @@ import {
   query,
 } from "./_generated/server";
 import type { ActionCtx, MutationCtx } from "./_generated/server";
-import { safeGetConfirmedAuthUser } from "./lib/phoneConfirmed";
+import { authComponent } from "./auth";
 import { checkWebhookUrl } from "../lib/validations/webhook";
 import {
   NOT_ORGANIZATION_OWNER,
@@ -48,7 +48,7 @@ async function requireOwnerInAction(
   ctx: ActionCtx,
   organizationId: Id<"organizations">,
 ): Promise<Id<"users">> {
-  const authUser = await safeGetConfirmedAuthUser(ctx);
+  const authUser = await authComponent.safeGetAuthUser(ctx);
   if (!authUser) throw new ConvexError(NOT_ORGANIZATION_OWNER);
 
   const user = await ctx.runQuery(internal.organizations.getUserByAuthUserId, {
