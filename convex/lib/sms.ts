@@ -10,7 +10,10 @@
 //   AFRICASTALKING_API_KEY    the API key made for that application.
 //   AFRICASTALKING_SENDER_ID  optional: a registered sender name or short code.
 //                             Without one, messages go out from Africa's
-//                             Talking's shared sender.
+//                             Talking's shared sender, and a number that has
+//                             switched off messages from businesses is refused
+//                             (UserInBlacklist, 406). A registered sender ID is
+//                             the lasting fix.
 
 const LIVE_URL = "https://api.africastalking.com/version1/messaging";
 const SANDBOX_URL = "https://api.sandbox.africastalking.com/version1/messaging";
@@ -19,6 +22,15 @@ export const SANDBOX_USERNAME = "sandbox";
 // A request that hasn't answered in this long counts as a failed attempt.
 const REQUEST_TIMEOUT_MS = 15_000;
 
+// Why a message was refused, when the cause is known and someone can act on it.
+export type SmsFailureReason =
+  // The number has switched off messages from businesses. The person can fix it.
+  | "opted_out"
+  // Africa's Talking doesn't accept the sender ID we send from. We can fix it.
+  | "sender_not_accepted"
+  // The Africa's Talking balance has run out. We can fix it.
+  | "out_of_credit";
+
 export type SmsOutcome =
   | { kind: "sent"; messageId?: string }
   | {
@@ -26,6 +38,7 @@ export type SmsOutcome =
       // Worth asking again in a moment: the provider or the network had a
       // problem. Not worth it: the number was refused, or texting isn't set up.
       retryable: boolean;
+      reason?: SmsFailureReason;
       error: string;
     };
 
@@ -53,6 +66,24 @@ const ACCEPTED = new Set([100, 101, 102]);
 // Refusals that are the provider's side, so trying again can work: 500
 // (internal error), 501 (gateway error), 502 (rejected by the gateway).
 const TRY_AGAIN = new Set([500, 501, 502]);
+
+// Refusals with a known cause, and what to do about each. The hint goes in the
+// log, where whoever runs GoUplift reads it.
+const KNOWN_REFUSALS: Record<number, { reason: SmsFailureReason; hint: string }> =
+  {
+    406: {
+      reason: "opted_out",
+      hint: "The number has switched off messages from businesses. A registered sender ID is the lasting fix.",
+    },
+    402: {
+      reason: "sender_not_accepted",
+      hint: "Check AFRICASTALKING_SENDER_ID: it has to be approved for this account.",
+    },
+    405: {
+      reason: "out_of_credit",
+      hint: "Top up the Africa's Talking balance.",
+    },
+  };
 
 // What goes in the log. Short, and never the recipient's number or the code.
 function describeError(text: string, to: string, message: string): string {
@@ -84,7 +115,7 @@ export async function sendSms(
     username: config.username,
     to: input.to,
     message: input.message,
-    // One message to one person, not a bulk send.
+    // Africa's Talking's default, set explicitly.
     bulkSMSMode: "1",
   });
   if (config.senderId) body.set("from", config.senderId);
@@ -141,10 +172,12 @@ export async function sendSms(
     };
   }
   if (!ACCEPTED.has(recipient.statusCode)) {
+    const known = KNOWN_REFUSALS[recipient.statusCode];
     return {
       kind: "failed",
       retryable: TRY_AGAIN.has(recipient.statusCode),
-      error: `Africa's Talking refused the message: ${recipient.status} (${recipient.statusCode}).`,
+      ...(known ? { reason: known.reason } : {}),
+      error: `Africa's Talking refused the message: ${recipient.status} (${recipient.statusCode}).${known ? ` ${known.hint}` : ""}`,
     };
   }
   return { kind: "sent", messageId: recipient.messageId };

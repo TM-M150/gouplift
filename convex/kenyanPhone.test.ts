@@ -18,6 +18,7 @@ import {
   CODE_ATTEMPTS,
   LIMITS,
   NOT_CONFIRMED_SIGN_IN_MESSAGE,
+  NUMBER_BLOCKS_BUSINESS_TEXTS_MESSAGE,
   SIGN_IN_FIRST_MESSAGE,
 } from "./lib/phoneVerification";
 import { createSignInRules } from "./lib/signInRules";
@@ -368,6 +369,36 @@ describe("confirming a number", () => {
     expect(res.json?.code).toBe("SMS_NOT_SENT");
     expect(res.json?.message).toMatch(/try again/i);
     expect(storedNumbers(world.db)).toEqual([null]);
+  });
+
+  it("tells the person when their number has switched off messages from businesses", async () => {
+    const world = makeAuth({
+      outcome: () => ({
+        kind: "failed",
+        retryable: false,
+        reason: "opted_out",
+        error: "UserInBlacklist (406)",
+      }),
+    });
+    const { cookie } = await signedUp(world);
+    const res = await askForCode(world.auth, "0712345678", cookie);
+    expect(res.status).toBe(500);
+    expect(res.json?.code).toBe("SMS_NOT_SENT");
+    expect(res.json?.message).toBe(NUMBER_BLOCKS_BUSINESS_TEXTS_MESSAGE);
+    expect(res.json?.message).toContain("*456*9#");
+    expect(storedNumbers(world.db)).toEqual([null]);
+  });
+
+  it("keeps problems on our side out of what the person reads", async () => {
+    for (const reason of ["sender_not_accepted", "out_of_credit"] as const) {
+      const world = makeAuth({
+        outcome: () => ({ kind: "failed", retryable: false, reason, error: "x" }),
+      });
+      const { cookie } = await signedUp(world);
+      const res = await askForCode(world.auth, "0712345678", cookie);
+      expect(res.json?.message).toMatch(/couldn't send the code/i);
+      expect(res.json?.message).not.toMatch(/sender|balance|credit|\*456/i);
+    }
   });
 });
 
