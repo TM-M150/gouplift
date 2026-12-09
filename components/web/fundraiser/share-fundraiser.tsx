@@ -2,7 +2,11 @@
 
 import * as React from "react";
 import { Check, Link2, Share2 } from "lucide-react";
-import { FaFacebookF, FaWhatsapp, FaXTwitter } from "react-icons/fa6";
+import {
+  IconBrandFacebookFilled,
+  IconBrandWhatsapp,
+  IconBrandX,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -118,7 +122,7 @@ export function ShareFundraiser({
         inline ? "flex-1" : "w-full",
       )}
     >
-      <FaWhatsapp className="size-5" aria-hidden />
+      <IconBrandWhatsapp className="size-5" aria-hidden />
       {inline ? "WhatsApp" : "Share on WhatsApp"}
     </a>
   );
@@ -180,7 +184,7 @@ export function ShareFundraiser({
           title="Share on Facebook"
           className={cn(buttonVariants({ variant: "outline" }), ICON_BUTTON)}
         >
-          <FaFacebookF className="size-4" aria-hidden />
+          <IconBrandFacebookFilled className="size-4" aria-hidden />
         </a>
         <a
           href={xShareUrl(title, url)}
@@ -190,7 +194,7 @@ export function ShareFundraiser({
           title="Share on X"
           className={cn(buttonVariants({ variant: "outline" }), ICON_BUTTON)}
         >
-          <FaXTwitter className="size-4" aria-hidden />
+          <IconBrandX className="size-4" aria-hidden />
         </a>
         {moreButton}
       </div>

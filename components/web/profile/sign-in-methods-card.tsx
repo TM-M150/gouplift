@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound } from "lucide-react";
-import { FaGoogle } from "react-icons/fa6";
+import { IconBrandGoogleFilled } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -125,7 +125,12 @@ export function SignInMethodsView({
     body = (
       <div className="divide-y divide-primary/10">
         <MethodRow
-          icon={<FaGoogle className="size-4 text-[#EA4335]" aria-hidden />}
+          icon={
+            <IconBrandGoogleFilled
+              className="size-4 text-[#EA4335]"
+              aria-hidden
+            />
+          }
           title="Google"
           status={methods.hasGoogle ? "Connected" : "Not connected"}
           note={
