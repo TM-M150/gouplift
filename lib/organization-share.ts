@@ -3,7 +3,7 @@
 // fundraiser's (lib/share-card.ts): the logo, the name, and what the
 // organization's fundraisers have raised between them, past ones included, so
 // an organization with a history doesn't look new in a link preview. The picture
-// itself is drawn by app/(dashboard)/organizations/[slug]/share-image/route.tsx;
+// itself is drawn by app/(site)/organizations/[slug]/share-image/route.tsx;
 // the rules for what it says live here so they can be tested.
 
 import {

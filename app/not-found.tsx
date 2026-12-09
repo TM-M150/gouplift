@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 // A link that matches no page at all. This sits outside the public layout, so
 // it brings the site header and footer itself. Pages that call notFound() from
-// inside that layout use app/(dashboard)/not-found.tsx instead.
+// inside that layout use app/(site)/not-found.tsx instead.
 export default function NotFound() {
   return (
     <SiteShell>
