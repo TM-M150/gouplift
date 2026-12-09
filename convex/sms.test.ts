@@ -121,6 +121,38 @@ describe("sendSms", () => {
     });
   });
 
+  it("says why when the number has switched off messages from businesses", async () => {
+    fetchMock.mockResolvedValue(answer(406, "UserInBlacklist"));
+    const outcome = await sendSms(input, config);
+    expect(outcome).toMatchObject({
+      kind: "failed",
+      retryable: false,
+      reason: "opted_out",
+    });
+    if (outcome.kind !== "failed") throw new Error("expected a failure");
+    expect(outcome.error).toContain("UserInBlacklist (406)");
+    expect(outcome.error).toMatch(/sender ID/);
+  });
+
+  it("names the sender ID and the balance as causes we can fix", async () => {
+    fetchMock.mockResolvedValueOnce(answer(402, "InvalidSenderId"));
+    const sender = await sendSms(input, config);
+    expect(sender).toMatchObject({ reason: "sender_not_accepted", retryable: false });
+    if (sender.kind !== "failed") throw new Error("expected a failure");
+    expect(sender.error).toContain("AFRICASTALKING_SENDER_ID");
+
+    fetchMock.mockResolvedValueOnce(answer(405, "InsufficientBalance"));
+    const balance = await sendSms(input, config);
+    expect(balance).toMatchObject({ reason: "out_of_credit", retryable: false });
+    if (balance.kind !== "failed") throw new Error("expected a failure");
+    expect(balance.error).toMatch(/balance/i);
+  });
+
+  it("gives no reason for a refusal it doesn't recognise", async () => {
+    fetchMock.mockResolvedValue(answer(403, "InvalidPhoneNumber"));
+    expect("reason" in (await sendSms(input, config))).toBe(false);
+  });
+
   it("treats a gateway problem as worth trying again", async () => {
     for (const code of [500, 501, 502]) {
       fetchMock.mockResolvedValueOnce(answer(code, "GatewayError"));

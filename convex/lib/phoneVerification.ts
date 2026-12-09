@@ -46,6 +46,13 @@ const PHONE_ROUTES = "/phone-number/";
 const EMAIL_SIGN_UP = "/sign-up/email";
 const PHONE_SIGN_IN = "/sign-in/phone-number";
 
+/**
+ * Shown when the number has switched off messages from businesses, so the code
+ * can't reach it. The steps are Safaricom's own menu for turning them back on.
+ */
+export const NUMBER_BLOCKS_BUSINESS_TEXTS_MESSAGE =
+  "This number has switched off messages from businesses, so the code can't reach it. On Safaricom, dial *456*9#, choose 5, then 5 again to turn them back on. Then ask for a new code.";
+
 /** How long a code works. The text says so. */
 export const CODE_LIFETIME_MINUTES = PHONE_CODE_MINUTES;
 export const CODE_LENGTH = PHONE_CODE_LENGTH;
@@ -261,9 +268,12 @@ export function createPhoneVerification(deps: PhoneVerificationDeps) {
         // The reason is for the log. It never contains the number or the code.
         console.error(`Confirmation code not sent: ${outcome.error}`);
         throw new APIError("INTERNAL_SERVER_ERROR", {
-          message: outcome.retryable
-            ? "We couldn't send the code just now. Please try again in a few minutes."
-            : "We couldn't send the code. Please check the number, or try again later.",
+          message:
+            outcome.reason === "opted_out"
+              ? NUMBER_BLOCKS_BUSINESS_TEXTS_MESSAGE
+              : outcome.retryable
+                ? "We couldn't send the code just now. Please try again in a few minutes."
+                : "We couldn't send the code. Please check the number, or try again later.",
           code: "SMS_NOT_SENT",
         });
       }
