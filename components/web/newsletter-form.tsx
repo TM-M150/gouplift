@@ -23,7 +23,9 @@ export function NewsletterForm() {
 
     const parsed = newsletterEmailSchema.safeParse(email);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Enter a valid email address");
+      setError(
+        parsed.error.issues[0]?.message ?? "Enter a valid email address",
+      );
       return;
     }
 
@@ -48,7 +50,10 @@ export function NewsletterForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="w-full space-y-3">
       <div className="space-y-2.5">
-        <Label className="block text-sm font-semibold" htmlFor="newsletter-email">
+        <Label
+          className="block text-sm font-semibold"
+          htmlFor="newsletter-email"
+        >
           Subscribe to our newsletter
         </Label>
         <Input
@@ -64,7 +69,10 @@ export function NewsletterForm() {
           disabled={state === "sending"}
         />
         {/* Real visitors never see this. Bots that fill in every field do. */}
-        <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+        >
           <label htmlFor="newsletter-website">Website</label>
           <input
             id="newsletter-website"
@@ -78,7 +86,12 @@ export function NewsletterForm() {
         </div>
       </div>
 
-      <Button type="submit" size="sm" className="w-full" disabled={state === "sending"}>
+      <Button
+        type="submit"
+        size="sm"
+        className="w-full"
+        disabled={state === "sending"}
+      >
         {state === "sending" ? "Subscribing…" : "Subscribe"}
       </Button>
 

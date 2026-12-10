@@ -75,8 +75,8 @@ export function WebhooksSection({
         <CardTitle>Webhooks</CardTitle>
         <CardDescription>
           Get a signed message at your own server the moment a donation to one
-          of your fundraisers completes, so you can update your records or
-          thank donors without checking the dashboard.
+          of your fundraisers completes, so you can update your records or thank
+          donors without checking the dashboard.
         </CardDescription>
       </CardHeader>
 
@@ -102,8 +102,8 @@ export function WebhooksSection({
 
         {endpoints === null && (
           <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-            Only the organization&apos;s owner can manage webhooks, because
-            they send donors&apos; names and messages to a server we don&apos;t
+            Only the organization&apos;s owner can manage webhooks, because they
+            send donors&apos; names and messages to a server we don&apos;t
             control.
           </p>
         )}
@@ -136,9 +136,7 @@ export function WebhooksSection({
         organizationId={organizationId}
         open={adding}
         onOpenChange={setAdding}
-        onCreated={(secret) =>
-          setReveal({ heading: "Endpoint added", secret })
-        }
+        onCreated={(secret) => setReveal({ heading: "Endpoint added", secret })}
       />
       <SecretDialog reveal={reveal} onClose={() => setReveal(null)} />
     </Card>
@@ -392,7 +390,11 @@ function EndpointRow({
           >
             <IconSend /> Send test
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setConfirm("roll")}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setConfirm("roll")}
+          >
             <IconKey /> Roll secret
           </Button>
           <Button

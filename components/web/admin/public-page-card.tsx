@@ -240,8 +240,8 @@ export function PublicPageCard({
           </Button>
         ) : (
           <p className="text-muted-foreground">
-            You belong to this organization, so someone else on staff checks
-            its page.
+            You belong to this organization, so someone else on staff checks its
+            page.
           </p>
         )}
       </CardFooter>

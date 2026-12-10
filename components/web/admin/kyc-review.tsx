@@ -133,9 +133,9 @@ export function KycReview({ submissionId }: { submissionId: string }) {
   const rejectKyc = useMutation(api.kycReview.rejectKyc);
   const escalateKyc = useMutation(api.kycReview.escalateKyc);
 
-  const [confirmed, setConfirmed] = React.useState<
-    ReadonlySet<KycReviewCheck>
-  >(new Set());
+  const [confirmed, setConfirmed] = React.useState<ReadonlySet<KycReviewCheck>>(
+    new Set(),
+  );
   const [approveOpen, setApproveOpen] = React.useState(false);
   const [rejectOpen, setRejectOpen] = React.useState(false);
   const [escalateOpen, setEscalateOpen] = React.useState(false);
@@ -182,7 +182,9 @@ export function KycReview({ submissionId }: { submissionId: string }) {
   const declared = data.declarations;
   const declaredPep = declared?.pepDeclared ?? false;
   const screening: Screening = {
-    pepOutcome: (declaredPep ? "PEP" : (picked.pepOutcome ?? "NOT_PEP")) as PepOutcome,
+    pepOutcome: (declaredPep
+      ? "PEP"
+      : (picked.pepOutcome ?? "NOT_PEP")) as PepOutcome,
     behaviour: picked.behaviour ?? "LOW",
   };
   const assessment =
@@ -596,7 +598,9 @@ export function KycReview({ submissionId }: { submissionId: string }) {
                 }
               : {}),
           });
-          toast.success(`${applicantName} is verified to Level ${data.requestedTier}.`);
+          toast.success(
+            `${applicantName} is verified to Level ${data.requestedTier}.`,
+          );
         }}
       />
 

@@ -28,7 +28,8 @@ const LEVELS = [
   {
     tier: 2,
     title: "Back up your campaign",
-    detail: "Evidence for the campaign, your KRA PIN and proof of your payout account.",
+    detail:
+      "Evidence for the campaign, your KRA PIN and proof of your payout account.",
   },
 ] as const;
 
@@ -69,8 +70,8 @@ export function VerificationCenter() {
         </h1>
         <p className="text-muted-foreground">
           We check everyone who receives money through GoUplift. You can raise
-          funds while you wait, but nothing can be paid out to you until you
-          are verified.
+          funds while you wait, but nothing can be paid out to you until you are
+          verified.
         </p>
       </div>
 
@@ -138,7 +139,9 @@ export function VerificationCenter() {
       {kyc.pending ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">We&apos;re checking your documents</CardTitle>
+            <CardTitle className="text-xl">
+              We&apos;re checking your documents
+            </CardTitle>
             <CardDescription>
               You sent your Level {kyc.pending.requestedTier} details on{" "}
               {formatDate(kyc.pending.submittedAt)}. This page updates as soon
@@ -154,8 +157,8 @@ export function VerificationCenter() {
               className="space-y-1 rounded-xl border border-destructive/50 p-4 text-sm"
             >
               <p className="font-medium">
-                Your last Level {kyc.rejection.requestedTier}{" "}
-                application wasn&apos;t approved.
+                Your last Level {kyc.rejection.requestedTier} application
+                wasn&apos;t approved.
               </p>
               {kyc.rejection.reason && (
                 <p className="text-muted-foreground">{kyc.rejection.reason}</p>

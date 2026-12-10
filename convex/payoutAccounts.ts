@@ -74,7 +74,9 @@ export const getMyPayoutAccounts = query({
         .withIndex("by_userId", (q) => q.eq("userId", user._id))
         .order("desc")
         .take(LIST_LIMIT)
-    ).filter((account) => !account.organizationId && account.status !== "CLOSED");
+    ).filter(
+      (account) => !account.organizationId && account.status !== "CLOSED",
+    );
 
     // Only an organization's owner decides where its money goes.
     const memberships = (
@@ -255,7 +257,9 @@ export const addPayoutAccount = mutation({
       const approved = await getApprovedKycSubmissions(ctx, user._id);
       const tier = highestKycTier(approved);
       if (tier < 1) {
-        throw new ConvexError("Verify your identity before adding a payout account.");
+        throw new ConvexError(
+          "Verify your identity before adding a payout account.",
+        );
       }
       const tierOne = approved.find((s) => s.requestedTier === 1);
       if (isVerifiedKycPhone(details, tierOne?.phoneNumber)) {
@@ -345,7 +349,10 @@ export const addPayoutAccount = mutation({
       });
     }
 
-    return { payoutAccountId, status: autoVerified ? "VERIFIED" : "PENDING_REVIEW" } as const;
+    return {
+      payoutAccountId,
+      status: autoVerified ? "VERIFIED" : "PENDING_REVIEW",
+    } as const;
   },
 });
 

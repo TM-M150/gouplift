@@ -240,8 +240,11 @@ export const requestPayout = mutation({
     // Eligibility has just confirmed the selected account exists and is
     // verified.
     const selection = await getFundraiserPayoutSelection(ctx, fundraiser._id);
-    const account = selection ? await ctx.db.get(selection.payoutAccountId) : null;
-    if (!account) throw new ConvexError("Choose where this fundraiser is paid first.");
+    const account = selection
+      ? await ctx.db.get(selection.payoutAccountId)
+      : null;
+    if (!account)
+      throw new ConvexError("Choose where this fundraiser is paid first.");
 
     const payoutId = await ctx.db.insert("payouts", {
       fundraiserId: fundraiser._id,
@@ -268,7 +271,11 @@ export const cancelPayoutRequest = mutation({
     const user = await requireUser(ctx);
     const payout = await ctx.db.get(args.payoutId);
     const fundraiser = payout ? await ctx.db.get(payout.fundraiserId) : null;
-    if (!payout || !fundraiser || !(await maySpendFundraiser(ctx, user, fundraiser))) {
+    if (
+      !payout ||
+      !fundraiser ||
+      !(await maySpendFundraiser(ctx, user, fundraiser))
+    ) {
       throw new ConvexError("Withdrawal not found.");
     }
     if (payout.status !== "REQUESTED") {
@@ -331,8 +338,14 @@ export const listPayoutsForStaff = query({
 
     const rows = await ctx.db
       .query("payouts")
-      .withIndex("by_status_and_requestedAt", (q) => q.eq("status", args.status))
-      .order(args.status === "REQUESTED" || args.status === "APPROVED" ? "asc" : "desc")
+      .withIndex("by_status_and_requestedAt", (q) =>
+        q.eq("status", args.status),
+      )
+      .order(
+        args.status === "REQUESTED" || args.status === "APPROVED"
+          ? "asc"
+          : "desc",
+      )
       .take(STAFF_LIST_LIMIT);
 
     return await Promise.all(
@@ -373,8 +386,12 @@ export const getPayoutForStaff = query({
         getBalance(ctx, payout.fundraiserId),
         getFundraiserPayoutSelection(ctx, payout.fundraiserId),
       ]);
-    const blockers = fundraiser ? await getPayoutBlockers(ctx, fundraiser, null) : [];
-    const tier = payout.organizationId ? null : await getKycTier(ctx, payout.ownerUserId);
+    const blockers = fundraiser
+      ? await getPayoutBlockers(ctx, fundraiser, null)
+      : [];
+    const tier = payout.organizationId
+      ? null
+      : await getKycTier(ctx, payout.ownerUserId);
     // Who the account has to be in the name of: the identity verified at Level 1.
     const tierOne = payout.organizationId
       ? null
@@ -394,12 +411,18 @@ export const getPayoutForStaff = query({
 
     // What happened to it and when, in order, from the payout itself.
     const happened: Array<{
-      kind: "REQUESTED" | "APPROVED" | "REJECTED" | "CANCELLED" | "PAID" | "FAILED";
+      kind:
+        "REQUESTED" | "APPROVED" | "REJECTED" | "CANCELLED" | "PAID" | "FAILED";
       at: number;
       actor: Id<"users"> | undefined;
       note: string | null;
     }> = [
-      { kind: "REQUESTED", at: payout.requestedAt, actor: payout.requestedBy, note: null },
+      {
+        kind: "REQUESTED",
+        at: payout.requestedAt,
+        actor: payout.requestedBy,
+        note: null,
+      },
     ];
     if (payout.approvedAt !== undefined) {
       happened.push({
@@ -427,7 +450,12 @@ export const getPayoutForStaff = query({
       });
     }
     if (payout.paidAt !== undefined) {
-      happened.push({ kind: "PAID", at: payout.paidAt, actor: payout.paidBy, note: null });
+      happened.push({
+        kind: "PAID",
+        at: payout.paidAt,
+        actor: payout.paidBy,
+        note: null,
+      });
     }
     if (payout.failedAt !== undefined) {
       happened.push({
@@ -478,7 +506,9 @@ export const getPayoutForStaff = query({
       requestedByName: await nameOf(payout.requestedBy),
       // Why this admin can't approve it, if they can't. Enforced on approval too.
       approveBlocked:
-        payout.status === "REQUESTED" ? approvalBlockedReason(user, payout) : null,
+        payout.status === "REQUESTED"
+          ? approvalBlockedReason(user, payout)
+          : null,
       timeline: await Promise.all(
         happened.map(async (event) => ({
           kind: event.kind,
@@ -521,7 +551,11 @@ async function loadPayout(ctx: MutationCtx, payoutId: Id<"payouts">) {
   return payout;
 }
 
-function requireStatus(payout: Doc<"payouts">, allowed: PayoutStatus[], message: string) {
+function requireStatus(
+  payout: Doc<"payouts">,
+  allowed: PayoutStatus[],
+  message: string,
+) {
   if (!allowed.includes(payout.status)) throw new ConvexError(message);
 }
 
@@ -531,7 +565,11 @@ export const approvePayout = mutation({
   handler: async (ctx, args) => {
     const admin = await requireAdmin(ctx);
     const payout = await loadPayout(ctx, args.payoutId);
-    requireStatus(payout, ["REQUESTED"], "Only a payout waiting for review can be approved.");
+    requireStatus(
+      payout,
+      ["REQUESTED"],
+      "Only a payout waiting for review can be approved.",
+    );
 
     const blocked = approvalBlockedReason(admin, payout);
     if (blocked) throw new ConvexError(blocked);
@@ -548,7 +586,10 @@ export const approvePayout = mutation({
     const now = Date.now();
     // Everything has to still hold today, not only when it was asked for.
     await assertPayoutEligible(ctx, payout.fundraiserId, now);
-    const selection = await getFundraiserPayoutSelection(ctx, payout.fundraiserId);
+    const selection = await getFundraiserPayoutSelection(
+      ctx,
+      payout.fundraiserId,
+    );
     if (selection?.payoutAccountId !== payout.payoutAccountId) {
       throw new ConvexError(
         "The fundraiser's payout account has changed since this was requested. Reject it and ask the owner to request again.",
@@ -582,7 +623,11 @@ export const rejectPayout = mutation({
   handler: async (ctx, args) => {
     const admin = await requireAdmin(ctx);
     const payout = await loadPayout(ctx, args.payoutId);
-    requireStatus(payout, ["REQUESTED", "APPROVED"], "This payout can't be rejected.");
+    requireStatus(
+      payout,
+      ["REQUESTED", "APPROVED"],
+      "This payout can't be rejected.",
+    );
 
     const reason = cleanNote(args.reason);
     if (!reason || reason.length < MIN_REJECTION_REASON_LENGTH) {
@@ -628,7 +673,11 @@ export const markPayoutPaid = mutation({
   handler: async (ctx, args) => {
     const admin = await requireAdmin(ctx);
     const payout = await loadPayout(ctx, args.payoutId);
-    requireStatus(payout, ["APPROVED"], "Only an approved payout can be marked as paid.");
+    requireStatus(
+      payout,
+      ["APPROVED"],
+      "Only an approved payout can be marked as paid.",
+    );
 
     const reference = args.providerReference.trim().toUpperCase();
     if (
@@ -641,15 +690,21 @@ export const markPayoutPaid = mutation({
     }
     const used = await ctx.db
       .query("payouts")
-      .withIndex("by_providerReference", (q) => q.eq("providerReference", reference))
+      .withIndex("by_providerReference", (q) =>
+        q.eq("providerReference", reference),
+      )
       .first();
     if (used) {
-      throw new ConvexError("That reference is already recorded against another payout.");
+      throw new ConvexError(
+        "That reference is already recorded against another payout.",
+      );
     }
 
     const fee = roundMoney(args.transferFeeAmount ?? 0);
     if (!Number.isFinite(fee) || fee < 0 || fee >= payout.amount) {
-      throw new ConvexError("The transfer charge has to be zero or more, and less than the payout.");
+      throw new ConvexError(
+        "The transfer charge has to be zero or more, and less than the payout.",
+      );
     }
 
     const now = Date.now();
@@ -682,7 +737,11 @@ export const markPayoutFailed = mutation({
   handler: async (ctx, args) => {
     const admin = await requireAdmin(ctx);
     const payout = await loadPayout(ctx, args.payoutId);
-    requireStatus(payout, ["APPROVED"], "Only an approved payout can be marked as failed.");
+    requireStatus(
+      payout,
+      ["APPROVED"],
+      "Only an approved payout can be marked as failed.",
+    );
 
     const reason = cleanNote(args.reason);
     if (!reason || reason.length < MIN_REJECTION_REASON_LENGTH) {

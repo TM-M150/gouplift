@@ -104,7 +104,8 @@ export function assessmentPatch(
   now: number,
 ) {
   const reopened =
-    before !== null && hasNewEddReason(before.eddReasons, assessment.eddReasons);
+    before !== null &&
+    hasNewEddReason(before.eddReasons, assessment.eddReasons);
   return {
     rating: assessment.rating,
     computedRating: assessment.computedRating,
@@ -126,7 +127,10 @@ export interface EddRecordInput {
 }
 
 /** Cleans an EDD record and checks it says enough, or throws a message for the MLRO. */
-export function cleanEddRecord(input: EddRecordInput | undefined, isPep: boolean) {
+export function cleanEddRecord(
+  input: EddRecordInput | undefined,
+  isPep: boolean,
+) {
   const sourceOfFunds = cleanNote(input?.sourceOfFunds) ?? "";
   const sourceOfWealth = cleanNote(input?.sourceOfWealth);
   const problem = eddRecordProblem({ sourceOfFunds, sourceOfWealth, isPep });

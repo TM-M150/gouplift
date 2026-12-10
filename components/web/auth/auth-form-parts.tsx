@@ -63,7 +63,12 @@ export function AuthNotice({
       )}
     >
       {title && <p className="font-medium">{title}</p>}
-      <p className={cn(title && "mt-1", tone === "info" && "text-muted-foreground")}>
+      <p
+        className={cn(
+          title && "mt-1",
+          tone === "info" && "text-muted-foreground",
+        )}
+      >
         {children}
       </p>
     </div>
@@ -146,7 +151,9 @@ export function FormPasswordField({
         <button
           type="button"
           onClick={() => setShow((prev) => !prev)}
-          aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          aria-label={
+            show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`
+          }
           aria-pressed={show}
           className="absolute inset-y-0 right-1 my-auto grid size-9 place-items-center rounded-xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30"
         >
@@ -241,10 +248,7 @@ export function GoogleButton({ onClick }: { onClick: () => void }) {
       className="h-11 w-full gap-2.5"
       onClick={onClick}
     >
-      <IconBrandGoogleFilled
-        className="size-4 text-[#EA4335]"
-        aria-hidden
-      />
+      <IconBrandGoogleFilled className="size-4 text-[#EA4335]" aria-hidden />
       Continue with Google
     </Button>
   );

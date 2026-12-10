@@ -18,7 +18,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -136,26 +140,30 @@ describe("isAcceptingDonations", () => {
 
   it("stays open until the end date", () => {
     const now = 1_000_000;
-    expect(isAcceptingDonations({ status: "ACTIVE", endDate: now + 1 }, now)).toBe(
-      true,
-    );
-    expect(isAcceptingDonations({ status: "ACTIVE", endDate: undefined }, now)).toBe(
-      true,
-    );
+    expect(
+      isAcceptingDonations({ status: "ACTIVE", endDate: now + 1 }, now),
+    ).toBe(true);
+    expect(
+      isAcceptingDonations({ status: "ACTIVE", endDate: undefined }, now),
+    ).toBe(true);
   });
 
   it("closes at the end date itself, not after it", () => {
     const now = 1_000_000;
-    expect(isAcceptingDonations({ status: "ACTIVE", endDate: now }, now)).toBe(false);
-    expect(isAcceptingDonations({ status: "ACTIVE", endDate: now - 1 }, now)).toBe(
+    expect(isAcceptingDonations({ status: "ACTIVE", endDate: now }, now)).toBe(
       false,
     );
+    expect(
+      isAcceptingDonations({ status: "ACTIVE", endDate: now - 1 }, now),
+    ).toBe(false);
   });
 
   it("an end date never opens a fundraiser that isn't ACTIVE", () => {
     const now = 1_000_000;
     for (const status of CLOSED_STATUSES) {
-      expect(isAcceptingDonations({ status, endDate: now + HOUR }, now)).toBe(false);
+      expect(isAcceptingDonations({ status, endDate: now + HOUR }, now)).toBe(
+        false,
+      );
     }
   });
 });
@@ -173,18 +181,21 @@ describe("creating a SasaPay donation", () => {
     expect(await donationCount(t)).toBe(1);
   });
 
-  it.each(CLOSED_STATUSES)("is refused when the fundraiser is %s", async (status) => {
-    const { t, creator } = await setup();
-    const fundraiserId = await makeFundraiser(t, creator, status);
+  it.each(CLOSED_STATUSES)(
+    "is refused when the fundraiser is %s",
+    async (status) => {
+      const { t, creator } = await setup();
+      const fundraiserId = await makeFundraiser(t, creator, status);
 
-    await expect(
-      t.mutation(
-        internal.donations.createPendingDonation,
-        sasapayDonation(fundraiserId),
-      ),
-    ).rejects.toThrow(DONATIONS_CLOSED_MESSAGE);
-    expect(await donationCount(t)).toBe(0);
-  });
+      await expect(
+        t.mutation(
+          internal.donations.createPendingDonation,
+          sasapayDonation(fundraiserId),
+        ),
+      ).rejects.toThrow(DONATIONS_CLOSED_MESSAGE);
+      expect(await donationCount(t)).toBe(0);
+    },
+  );
 
   it("works before the end date and is refused after it, even before the sweep runs", async () => {
     const { t, creator } = await setup();
@@ -240,18 +251,21 @@ describe("creating a PayPal donation", () => {
     expect(await donationCount(t)).toBe(1);
   });
 
-  it.each(CLOSED_STATUSES)("is refused when the fundraiser is %s", async (status) => {
-    const { t, creator } = await setup();
-    const fundraiserId = await makeFundraiser(t, creator, status);
+  it.each(CLOSED_STATUSES)(
+    "is refused when the fundraiser is %s",
+    async (status) => {
+      const { t, creator } = await setup();
+      const fundraiserId = await makeFundraiser(t, creator, status);
 
-    await expect(
-      t.mutation(
-        internal.paypal.createPendingPayPalDonation,
-        paypalDonation(fundraiserId),
-      ),
-    ).rejects.toThrow(DONATIONS_CLOSED_MESSAGE);
-    expect(await donationCount(t)).toBe(0);
-  });
+      await expect(
+        t.mutation(
+          internal.paypal.createPendingPayPalDonation,
+          paypalDonation(fundraiserId),
+        ),
+      ).rejects.toThrow(DONATIONS_CLOSED_MESSAGE);
+      expect(await donationCount(t)).toBe(0);
+    },
+  );
 
   it("is refused once the end date has passed", async () => {
     const { t, creator } = await setup();

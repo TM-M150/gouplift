@@ -123,7 +123,9 @@ export const rebuildBalance = internalMutation({
 
     const row = await ctx.db
       .query("fundraiserBalances")
-      .withIndex("by_fundraiserId", (q) => q.eq("fundraiserId", args.fundraiserId))
+      .withIndex("by_fundraiserId", (q) =>
+        q.eq("fundraiserId", args.fundraiserId),
+      )
       .unique();
     const before = {
       settledNet: row?.settledNet ?? 0,
@@ -195,16 +197,16 @@ export const rebuildAll = internalMutation({
   handler: async (ctx, args): Promise<null> => {
     const dryRun = args.dryRun ?? false;
 
-    const page = await ctx.db
-      .query("fundraisers")
-      .paginate({ cursor: args.cursor ?? null, numItems: FUNDRAISERS_PER_PAGE });
+    const page = await ctx.db.query("fundraisers").paginate({
+      cursor: args.cursor ?? null,
+      numItems: FUNDRAISERS_PER_PAGE,
+    });
 
     for (const fundraiser of page.page) {
-      await ctx.scheduler.runAfter(
-        0,
-        internal.payoutBalances.rebuildBalance,
-        { fundraiserId: fundraiser._id, dryRun },
-      );
+      await ctx.scheduler.runAfter(0, internal.payoutBalances.rebuildBalance, {
+        fundraiserId: fundraiser._id,
+        dryRun,
+      });
     }
 
     if (page.isDone) {

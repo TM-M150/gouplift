@@ -16,7 +16,10 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate } from "@/components/web/admin/utils";
-import { PAYOUT_HOLDER_LABELS, PAYOUT_METHOD_LABELS } from "@/lib/payout-accounts";
+import {
+  PAYOUT_HOLDER_LABELS,
+  PAYOUT_METHOD_LABELS,
+} from "@/lib/payout-accounts";
 
 type QueueStatus = "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
 
@@ -31,9 +34,12 @@ const TABS: Array<{ value: QueueStatus; label: string; empty: string }> = [
 ];
 
 function Queue({ status, empty }: { status: QueueStatus; empty: string }) {
-  const accounts = useQuery(api.payoutAccountReview.listPayoutAccountsForReview, {
-    status,
-  });
+  const accounts = useQuery(
+    api.payoutAccountReview.listPayoutAccountsForReview,
+    {
+      status,
+    },
+  );
 
   if (accounts === undefined) {
     return (

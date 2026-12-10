@@ -52,9 +52,7 @@ const externalLink = { target: "_blank", rel: "noopener" } as const;
 
 export function EmbedMessage({ children }: { children: React.ReactNode }) {
   return (
-    <p className="py-8 text-center text-sm text-muted-foreground">
-      {children}
-    </p>
+    <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>
   );
 }
 

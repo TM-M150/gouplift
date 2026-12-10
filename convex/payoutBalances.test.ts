@@ -4,10 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import {
-  PAYPAL_SETTLEMENT_DELAY_MS,
-  availableBalance,
-} from "../lib/payouts";
+import { PAYPAL_SETTLEMENT_DELAY_MS, availableBalance } from "../lib/payouts";
 import { reverseDonationCredit } from "./lib/payoutBalance";
 import {
   addFundraiser,
@@ -29,7 +26,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -233,7 +234,8 @@ describe("a donation that completes", () => {
 
   it("adds decimal amounts without picking up float drift", async () => {
     const { t, ids } = await world();
-    for (const net of [10.1, 20.2, 30.3, 0.07]) await fund(t, ids.fundraiser, net);
+    for (const net of [10.1, 20.2, 30.3, 0.07])
+      await fund(t, ids.fundraiser, net);
 
     // 10.1 + 20.2 + 30.3 + 0.07 is 60.669999… in plain floating point.
     expect((await figures(t, ids.fundraiser)).settledNet).toBe(60.67);
@@ -312,7 +314,10 @@ describe("taking a donation's credit back", () => {
 
 describe("rebuildBalance", () => {
   const rebuild = (t: T, fundraiserId: Id<"fundraisers">, dryRun?: boolean) =>
-    t.mutation(internal.payoutBalances.rebuildBalance, { fundraiserId, dryRun });
+    t.mutation(internal.payoutBalances.rebuildBalance, {
+      fundraiserId,
+      dryRun,
+    });
 
   it("reports a fundraiser that doesn't exist", async () => {
     const { t, ids } = await world();
@@ -344,9 +349,7 @@ describe("rebuildBalance", () => {
     const { t, ids } = await world();
     await fund(t, ids.fundraiser, 1000);
     const row = await balanceOf(t, ids.fundraiser);
-    await t.run((ctx) =>
-      ctx.db.patch(row!._id, { settledNet: 9999, paid: 5 }),
-    );
+    await t.run((ctx) => ctx.db.patch(row!._id, { settledNet: 9999, paid: 5 }));
 
     const preview = await rebuild(t, ids.fundraiser, true);
     expect(preview.outcome).toBe("would_correct");
@@ -393,7 +396,12 @@ describe("rebuildBalance", () => {
   it("only counts completed donations", async () => {
     const { t, ids } = await world();
     await fund(t, ids.fundraiser, 1000, { uncounted: true });
-    for (const status of ["PENDING", "FAILED", "CANCELLED", "REFUNDED"] as const) {
+    for (const status of [
+      "PENDING",
+      "FAILED",
+      "CANCELLED",
+      "REFUNDED",
+    ] as const) {
       await fund(t, ids.fundraiser, 777, { uncounted: true, status });
     }
 
@@ -461,7 +469,9 @@ describe("rebuildBalance", () => {
     const jobs = await t.run((ctx) =>
       ctx.db.system.query("_scheduled_functions").collect(),
     );
-    expect(jobs.filter((job) => job.name.includes("settleDonation"))).toHaveLength(1);
+    expect(
+      jobs.filter((job) => job.name.includes("settleDonation")),
+    ).toHaveLength(1);
   });
 });
 

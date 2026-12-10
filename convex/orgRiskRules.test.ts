@@ -16,9 +16,16 @@ import {
   organizationCustomerTypeRisk,
   type OrganizationRiskInputs,
 } from "../lib/risk";
-import { beneficialOwnerSchema, beneficialOwnersSchema } from "../lib/validations/beneficial-owner";
+import {
+  beneficialOwnerSchema,
+  beneficialOwnersSchema,
+} from "../lib/validations/beneficial-owner";
 import { organizationDetailsSchema } from "../lib/validations/organization";
-import { ORG_DECLARATIONS, OWNER_MAJORITY, OWNER_MINORITY } from "./org.fixtures";
+import {
+  ORG_DECLARATIONS,
+  OWNER_MAJORITY,
+  OWNER_MINORITY,
+} from "./org.fixtures";
 
 // The rules of AML policy 4.3, 6, 7 and 8 for organizations, as lib/ states
 // them. The backend and the screens both use those files, so what is pinned
@@ -55,7 +62,11 @@ describe("ownershipProblem (policy 6)", () => {
 
   it(`wants at least ${BENEFICIAL_OWNER_THRESHOLD_PERCENT}% from someone who owns it`, () => {
     expect(ownershipProblem([owner("OWNERSHIP", 9.99)])).toMatch(/10%/);
-    expect(ownershipProblem([owner("OWNERSHIP", BENEFICIAL_OWNER_THRESHOLD_PERCENT)])).toBeNull();
+    expect(
+      ownershipProblem([
+        owner("OWNERSHIP", BENEFICIAL_OWNER_THRESHOLD_PERCENT),
+      ]),
+    ).toBeNull();
     expect(ownershipProblem([owner("OWNERSHIP")])).toMatch(/10%/);
   });
 
@@ -67,13 +78,20 @@ describe("ownershipProblem (policy 6)", () => {
   });
 
   it("refuses a control share that makes no sense", () => {
-    expect(ownershipProblem([owner("CONTROL", 0)])).toMatch(/between 0% and 100%/);
-    expect(ownershipProblem([owner("CONTROL", 120)])).toMatch(/between 0% and 100%/);
+    expect(ownershipProblem([owner("CONTROL", 0)])).toMatch(
+      /between 0% and 100%/,
+    );
+    expect(ownershipProblem([owner("CONTROL", 120)])).toMatch(
+      /between 0% and 100%/,
+    );
   });
 
   it("only names a senior managing official when nobody owns or controls it", () => {
     expect(
-      ownershipProblem([owner("SENIOR_MANAGING_OFFICIAL"), owner("OWNERSHIP", 60)]),
+      ownershipProblem([
+        owner("SENIOR_MANAGING_OFFICIAL"),
+        owner("OWNERSHIP", 60),
+      ]),
     ).toMatch(/only recorded when nobody/);
     expect(
       ownershipProblem([
@@ -81,9 +99,9 @@ describe("ownershipProblem (policy 6)", () => {
         owner("SENIOR_MANAGING_OFFICIAL"),
       ]),
     ).toMatch(/one senior managing official/);
-    expect(
-      ownershipProblem([owner("SENIOR_MANAGING_OFFICIAL", 10)]),
-    ).toMatch(/no ownership share/);
+    expect(ownershipProblem([owner("SENIOR_MANAGING_OFFICIAL", 10)])).toMatch(
+      /no ownership share/,
+    );
   });
 
   it("stops at a sane number of people", () => {
@@ -97,7 +115,9 @@ describe("ownershipProblem (policy 6)", () => {
 
 describe("hasNoIdentifiedOwner (policy 6.2)", () => {
   it("is true only when the senior managing official stands in", () => {
-    expect(hasNoIdentifiedOwner([owner("SENIOR_MANAGING_OFFICIAL")])).toBe(true);
+    expect(hasNoIdentifiedOwner([owner("SENIOR_MANAGING_OFFICIAL")])).toBe(
+      true,
+    );
     expect(hasNoIdentifiedOwner([])).toBe(true);
     expect(hasNoIdentifiedOwner([owner("OWNERSHIP", 60)])).toBe(false);
     expect(hasNoIdentifiedOwner([owner("CONTROL")])).toBe(false);
@@ -126,12 +146,16 @@ describe("beneficialOwnerSchema", () => {
 
   it("refuses a country that doesn't exist and a missing PEP answer", () => {
     expect(
-      beneficialOwnerSchema.safeParse({ ...OWNER_MAJORITY, residenceCountry: "ZZ" })
-        .success,
+      beneficialOwnerSchema.safeParse({
+        ...OWNER_MAJORITY,
+        residenceCountry: "ZZ",
+      }).success,
     ).toBe(false);
     expect(
-      beneficialOwnerSchema.safeParse({ ...OWNER_MAJORITY, pepDeclared: undefined })
-        .success,
+      beneficialOwnerSchema.safeParse({
+        ...OWNER_MAJORITY,
+        pepDeclared: undefined,
+      }).success,
     ).toBe(false);
   });
 
@@ -164,16 +188,22 @@ describe("organizationDetailsSchema declarations", () => {
 
   it("needs the registration country, an amount and a timeline", () => {
     expect(
-      organizationDetailsSchema.safeParse({ ...valid, registeredCountry: "ZZ" }).success,
+      organizationDetailsSchema.safeParse({ ...valid, registeredCountry: "ZZ" })
+        .success,
     ).toBe(false);
     expect(
-      organizationDetailsSchema.safeParse({ ...valid, expectedAmountKes: 0 }).success,
+      organizationDetailsSchema.safeParse({ ...valid, expectedAmountKes: 0 })
+        .success,
     ).toBe(false);
     expect(
-      organizationDetailsSchema.safeParse({ ...valid, expectedAmountKes: 1.5 }).success,
+      organizationDetailsSchema.safeParse({ ...valid, expectedAmountKes: 1.5 })
+        .success,
     ).toBe(false);
     expect(
-      organizationDetailsSchema.safeParse({ ...valid, expectedTimeline: "SOON" }).success,
+      organizationDetailsSchema.safeParse({
+        ...valid,
+        expectedTimeline: "SOON",
+      }).success,
     ).toBe(false);
   });
 
@@ -188,7 +218,8 @@ describe("organizationDetailsSchema declarations", () => {
 
   it("wants details from an organization that names a PEP", () => {
     expect(
-      organizationDetailsSchema.safeParse({ ...valid, pepDeclared: true }).success,
+      organizationDetailsSchema.safeParse({ ...valid, pepDeclared: true })
+        .success,
     ).toBe(false);
     expect(
       organizationDetailsSchema.safeParse({
@@ -202,16 +233,28 @@ describe("organizationDetailsSchema declarations", () => {
   it("won't let an owner be a PEP under an answer of no", () => {
     const result = organizationDetailsSchema.safeParse({
       ...valid,
-      beneficialOwners: [{ ...OWNER_MAJORITY, pepDeclared: true }, OWNER_MINORITY],
+      beneficialOwners: [
+        { ...OWNER_MAJORITY, pepDeclared: true },
+        OWNER_MINORITY,
+      ],
     });
     expect(result.success).toBe(false);
-    expect(result.error?.issues.some((i) => i.path[0] === "pepDeclared")).toBe(true);
+    expect(result.error?.issues.some((i) => i.path[0] === "pepDeclared")).toBe(
+      true,
+    );
   });
 });
 
 describe("the owners' ID document", () => {
   it("is optional for every kind of organization", () => {
-    for (const type of ["REGISTERED_COMPANY", "PBO", "SOCIETY", "TRUST", "CBO_SELF_HELP", "OTHER"] as const) {
+    for (const type of [
+      "REGISTERED_COMPANY",
+      "PBO",
+      "SOCIETY",
+      "TRUST",
+      "CBO_SELF_HELP",
+      "OTHER",
+    ] as const) {
       const slots = getDocumentSlots(type);
       const slot = slots.find((s) => s.documentType === "BENEFICIAL_OWNER_IDS");
       expect(slot?.required).toBe(false);
@@ -222,7 +265,9 @@ describe("the owners' ID document", () => {
 describe("what a reviewer confirms before verifying an organization", () => {
   it("has a label for every check", () => {
     for (const check of ORGANIZATION_REVIEW_CHECKS) {
-      expect(ORGANIZATION_REVIEW_CHECK_LABELS[check].length).toBeGreaterThan(20);
+      expect(ORGANIZATION_REVIEW_CHECK_LABELS[check].length).toBeGreaterThan(
+        20,
+      );
     }
   });
 });
@@ -249,7 +294,9 @@ describe("organizationCustomerTypeRisk (policy 4.3)", () => {
     ["a complex structure", { complexStructure: true }],
     ["a high-risk sector", { highRiskSector: true }],
   ])("rates %s High", (_name, change) => {
-    expect(organizationCustomerTypeRisk({ ...ordinary, ...change })).toBe("HIGH");
+    expect(organizationCustomerTypeRisk({ ...ordinary, ...change })).toBe(
+      "HIGH",
+    );
   });
 
   it("keeps an organization with no identified owner at Medium (policy 6.2)", () => {
@@ -294,7 +341,10 @@ describe("assessOrganizationRisk", () => {
   });
 
   it("needs enhanced due diligence for a body registered abroad (policy 5.8)", () => {
-    const result = assessOrganizationRisk({ ...ordinary, residenceCountry: "GB" });
+    const result = assessOrganizationRisk({
+      ...ordinary,
+      residenceCountry: "GB",
+    });
     expect(result.nonResident).toBe(true);
     expect(result.factors.geography).toBe("MEDIUM");
     expect(result.rating).toBe("MEDIUM");
@@ -302,7 +352,10 @@ describe("assessOrganizationRisk", () => {
   });
 
   it("rates a body in a high-risk jurisdiction High", () => {
-    const result = assessOrganizationRisk({ ...ordinary, residenceCountry: "IR" });
+    const result = assessOrganizationRisk({
+      ...ordinary,
+      residenceCountry: "IR",
+    });
     expect(result.rating).toBe("HIGH");
     expect(result.eddReasons).toEqual([
       "HIGH_RISK",
@@ -323,7 +376,10 @@ describe("assessOrganizationRisk", () => {
   });
 
   it("rates a complex structure High", () => {
-    const result = assessOrganizationRisk({ ...ordinary, complexStructure: true });
+    const result = assessOrganizationRisk({
+      ...ordinary,
+      complexStructure: true,
+    });
     expect(result.rating).toBe("HIGH");
     expect(result.requiresEdd).toBe(true);
   });
@@ -336,8 +392,11 @@ describe("assessOrganizationRisk", () => {
 
   it("lets the MLRO set the rating, and flag EDD whatever it says", () => {
     expect(
-      assessOrganizationRisk({ ...ordinary, expectedAmountKes: 5_000_000, overrideRating: "MEDIUM" })
-        .rating,
+      assessOrganizationRisk({
+        ...ordinary,
+        expectedAmountKes: 5_000_000,
+        overrideRating: "MEDIUM",
+      }).rating,
     ).toBe("MEDIUM");
     const flagged = assessOrganizationRisk({ ...ordinary, mlroFlagged: true });
     expect(flagged.rating).toBe("MEDIUM");

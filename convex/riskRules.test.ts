@@ -252,9 +252,9 @@ describe("enhanced due diligence", () => {
   it("is outstanding while there are reasons and no record", () => {
     expect(isEddOutstanding({ eddReasons: [] })).toBe(false);
     expect(isEddOutstanding({ eddReasons: ["PEP"] })).toBe(true);
-    expect(isEddOutstanding({ eddReasons: ["PEP"], eddCompletedAt: null })).toBe(
-      true,
-    );
+    expect(
+      isEddOutstanding({ eddReasons: ["PEP"], eddCompletedAt: null }),
+    ).toBe(true);
     expect(isEddOutstanding({ eddReasons: ["PEP"], eddCompletedAt: 1 })).toBe(
       false,
     );
@@ -273,9 +273,9 @@ describe("enhanced due diligence", () => {
   it("needs the source of funds, and for a PEP the source of wealth too", () => {
     const funds = "Salary and savings, confirmed against bank statements.";
     expect(eddRecordProblem({ sourceOfFunds: funds, isPep: false })).toBeNull();
-    expect(eddRecordProblem({ sourceOfFunds: "  short ", isPep: false })).toMatch(
-      /where the funds come from/,
-    );
+    expect(
+      eddRecordProblem({ sourceOfFunds: "  short ", isPep: false }),
+    ).toMatch(/where the funds come from/);
     expect(eddRecordProblem({ sourceOfFunds: funds, isPep: true })).toMatch(
       /source of wealth/,
     );

@@ -99,7 +99,9 @@ describe("newsletter.subscribe", () => {
       });
     }
     await expect(
-      t.mutation(api.newsletter.subscribe, { email: "one-too-many@example.com" }),
+      t.mutation(api.newsletter.subscribe, {
+        email: "one-too-many@example.com",
+      }),
     ).rejects.toThrow("try again");
     expect(await subscribers(t)).toHaveLength(60);
 

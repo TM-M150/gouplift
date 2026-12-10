@@ -107,9 +107,10 @@ export const reconcileAll = internalMutation({
   handler: async (ctx, args): Promise<null> => {
     const dryRun = args.dryRun ?? false;
 
-    const page = await ctx.db
-      .query("fundraisers")
-      .paginate({ cursor: args.cursor ?? null, numItems: FUNDRAISERS_PER_PAGE });
+    const page = await ctx.db.query("fundraisers").paginate({
+      cursor: args.cursor ?? null,
+      numItems: FUNDRAISERS_PER_PAGE,
+    });
 
     for (const fundraiser of page.page) {
       await ctx.scheduler.runAfter(

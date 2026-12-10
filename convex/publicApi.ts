@@ -149,7 +149,8 @@ export const organizationsRoute = httpAction(async (ctx, request) => {
 
     const [slug, resource] = segments;
     const isOrganization = segments.length === 1;
-    const isFundraiserList = segments.length === 2 && resource === "fundraisers";
+    const isFundraiserList =
+      segments.length === 2 && resource === "fundraisers";
 
     if (!slug || !(isOrganization || isFundraiserList)) {
       return errorResponse(404, "not_found", "No such endpoint.", CACHE_MISS);

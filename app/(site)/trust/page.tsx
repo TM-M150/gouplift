@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { InfoCta, InfoPage, InfoSection } from "@/components/web/info/info-page";
+import {
+  InfoCta,
+  InfoPage,
+  InfoSection,
+} from "@/components/web/info/info-page";
 import {
   KYC_REVIEW_CHECK_LABELS,
   REQUIRED_KYC_REVIEW_CHECKS,

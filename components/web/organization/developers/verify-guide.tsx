@@ -29,17 +29,17 @@ export function VerifyGuide() {
             your fundraisers completes (<code>donation.completed</code>), and
             again if it is later refunded or reversed (
             <code>donation.refunded</code>). The Send test button sends a{" "}
-            <code>ping</code> so you can check your setup. Donor email and
-            phone are never included, and an anonymous donor&apos;s name and
-            message are <code>null</code>. We may add fields over time, so
-            ignore ones you don&apos;t recognise, and ignore event types you
-            don&apos;t handle.
+            <code>ping</code> so you can check your setup. Donor email and phone
+            are never included, and an anonymous donor&apos;s name and message
+            are <code>null</code>. We may add fields over time, so ignore ones
+            you don&apos;t recognise, and ignore event types you don&apos;t
+            handle.
           </p>
           <Code>{EXAMPLE_EVENT}</Code>
           <p className="text-muted-foreground">
             <code>amount</code> and <code>currency</code> are what the donor
-            actually paid (KES or USD). <code>source</code> is{" "}
-            <code>WEB</code> or <code>EMBED</code>.
+            actually paid (KES or USD). <code>source</code> is <code>WEB</code>{" "}
+            or <code>EMBED</code>.
           </p>
           <p className="text-muted-foreground">
             A <code>donation.refunded</code> event has the same{" "}
@@ -72,10 +72,10 @@ export function VerifyGuide() {
               give up after 10 seconds) and do slow work afterwards.
             </li>
             <li>
-              Anything else, a timeout, or a failed connection is retried
-              after 30 seconds, 2 minutes, 10 minutes, 1 hour, 6 hours and 24
-              hours, then marked failed. You can send a failed delivery again
-              from the log.
+              Anything else, a timeout, or a failed connection is retried after
+              30 seconds, 2 minutes, 10 minutes, 1 hour, 6 hours and 24 hours,
+              then marked failed. You can send a failed delivery again from the
+              log.
             </li>
             <li>
               Delivery is <em>at least once</em>: the same event can arrive

@@ -37,7 +37,10 @@ import {
   ORGANIZATION_REVIEW_CHECKS,
 } from "../lib/organization-verification";
 import { assessOrganizationRisk, isEddOutstanding } from "../lib/risk";
-import { hasNoIdentifiedOwner, ownershipProblem } from "../lib/beneficial-ownership";
+import {
+  hasNoIdentifiedOwner,
+  ownershipProblem,
+} from "../lib/beneficial-ownership";
 import { DAY_MS, EAT_OFFSET_MS } from "@/lib/time";
 import { organizationReviewCheckValidator } from "./lib/beneficialOwnerValidators";
 import { isMlro } from "./lib/mlro";
@@ -49,7 +52,11 @@ import {
   ownersLockedReason,
   readOrganizationDeclarations,
 } from "./lib/organizationRisk";
-import { eddRecordValidator, pepOutcomeValidator, riskLevelValidator } from "./lib/riskValidators";
+import {
+  eddRecordValidator,
+  pepOutcomeValidator,
+  riskLevelValidator,
+} from "./lib/riskValidators";
 import { isPartOfOrganization } from "./lib/orgAccess";
 import { profileFieldValidator } from "./lib/profileFieldValidators";
 import { deleteStoredImage } from "./lib/profileImages";

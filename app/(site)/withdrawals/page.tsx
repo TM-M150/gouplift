@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { InfoCta, InfoPage, InfoSection } from "@/components/web/info/info-page";
+import {
+  InfoCta,
+  InfoPage,
+  InfoSection,
+} from "@/components/web/info/info-page";
 import {
   MAX_OPEN_PAYOUT_ACCOUNTS,
   PAYOUT_ACCOUNT_CHANGE_HOLD_MS,
@@ -59,8 +63,8 @@ export default function WithdrawalsPage() {
           </li>
           <li>
             Once it is approved we send the money to your payout account. You
-            will see the M-Pesa code or bank reference, and exactly what
-            reached you.
+            will see the M-Pesa code or bank reference, and exactly what reached
+            you.
           </li>
         </ol>
         <p>
@@ -80,8 +84,8 @@ export default function WithdrawalsPage() {
         <p>
           The account should be in your name, or your organization&apos;s. It
           can also belong to someone else, like a hospital or a school, if you
-          tell us why. You can have up to {MAX_OPEN_PAYOUT_ACCOUNTS} accounts
-          at a time.
+          tell us why. You can have up to {MAX_OPEN_PAYOUT_ACCOUNTS} accounts at
+          a time.
         </p>
       </InfoSection>
 
@@ -91,8 +95,8 @@ export default function WithdrawalsPage() {
           verified. It is ready straight away, and it is the only account you
           can use until you reach Level 2. From Level 2 you can add another
           M-Pesa number or a bank account, with proof that it is yours (or the
-          beneficiary&apos;s), and our team reviews it before it can be used.
-          An organization can add accounts once it has been verified.
+          beneficiary&apos;s), and our team reviews it before it can be used. An
+          organization can add accounts once it has been verified.
         </p>
         <p>
           If you change your payout account, payouts pause for{" "}

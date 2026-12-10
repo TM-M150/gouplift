@@ -517,7 +517,10 @@ function WhyNotComment({
         <Link href={signInLink} className="underline underline-offset-2">
           Sign in
         </Link>{" "}
-        to leave a comment. {"If you gave without an account, use the “Leave a comment” link in your receipt email."}
+        to leave a comment.{" "}
+        {
+          "If you gave without an account, use the “Leave a comment” link in your receipt email."
+        }
       </p>
     );
   }

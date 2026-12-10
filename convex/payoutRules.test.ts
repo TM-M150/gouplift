@@ -11,7 +11,11 @@ import {
   tierRemainingKes,
   withdrawableKes,
 } from "../lib/payouts";
-import { toOwnerPayoutView, ownerSafePayoutMessage, GENERIC_PAYOUT_BLOCKED_MESSAGE } from "./lib/payouts";
+import {
+  toOwnerPayoutView,
+  ownerSafePayoutMessage,
+  GENERIC_PAYOUT_BLOCKED_MESSAGE,
+} from "./lib/payouts";
 import type { PayoutBlockerCode } from "./lib/payoutEligibility";
 import type { Doc } from "./_generated/dataModel";
 
@@ -26,13 +30,21 @@ describe("money arithmetic", () => {
 describe("balanceShortfall", () => {
   it("is zero for a balance that isn't short, or none at all", () => {
     expect(balanceShortfall(null)).toBe(0);
-    expect(balanceShortfall({ settledNet: 1000, reserved: 300, paid: 200 })).toBe(0);
-    expect(balanceShortfall({ settledNet: 500, reserved: 300, paid: 200 })).toBe(0);
+    expect(
+      balanceShortfall({ settledNet: 1000, reserved: 300, paid: 200 }),
+    ).toBe(0);
+    expect(
+      balanceShortfall({ settledNet: 500, reserved: 300, paid: 200 }),
+    ).toBe(0);
   });
 
   it("is how far below zero a refund after payout left it", () => {
-    expect(balanceShortfall({ settledNet: 0, reserved: 0, paid: 950 })).toBe(950);
-    expect(balanceShortfall({ settledNet: 100.1, reserved: 0.2, paid: 950 })).toBe(850.1);
+    expect(balanceShortfall({ settledNet: 0, reserved: 0, paid: 950 })).toBe(
+      950,
+    );
+    expect(
+      balanceShortfall({ settledNet: 100.1, reserved: 0.2, paid: 950 }),
+    ).toBe(850.1);
   });
 
   it("and available is zero at the same time", () => {
@@ -43,13 +55,17 @@ describe("balanceShortfall", () => {
 
 describe("availableBalance", () => {
   it("is settled money less what is set aside and paid", () => {
-    expect(availableBalance({ settledNet: 1000, reserved: 300, paid: 200 })).toBe(500);
+    expect(
+      availableBalance({ settledNet: 1000, reserved: 300, paid: 200 }),
+    ).toBe(500);
   });
 
   it("is zero without a balance, and never negative", () => {
     expect(availableBalance(null)).toBe(0);
     // A refund of money that was already paid out.
-    expect(availableBalance({ settledNet: 0, reserved: 0, paid: 1000 })).toBe(0);
+    expect(availableBalance({ settledNet: 0, reserved: 0, paid: 1000 })).toBe(
+      0,
+    );
   });
 
   it("is withdrawn in whole shillings, rounding down", () => {
@@ -67,7 +83,9 @@ describe("settlesAt", () => {
   });
 
   it("holds PayPal for the delay", () => {
-    expect(settlesAt("PAYPAL", completed)).toBe(completed + PAYPAL_SETTLEMENT_DELAY_MS);
+    expect(settlesAt("PAYPAL", completed)).toBe(
+      completed + PAYPAL_SETTLEMENT_DELAY_MS,
+    );
     expect(PAYPAL_SETTLEMENT_DELAY_MS).toBe(3 * 24 * 60 * 60 * 1000);
   });
 });
@@ -107,7 +125,9 @@ describe("payoutAmountProblem", () => {
   });
 
   it("refuses anything else, in plain words", () => {
-    expect(payoutAmountProblem(249, 1000)).toBe("The smallest payout is KES 250.");
+    expect(payoutAmountProblem(249, 1000)).toBe(
+      "The smallest payout is KES 250.",
+    );
     expect(payoutAmountProblem(300.5, 1000)).toMatch(/whole number/);
     expect(payoutAmountProblem(0, 1000)).toMatch(/whole number/);
     expect(payoutAmountProblem(-1, 1000)).toMatch(/whole number/);
@@ -128,13 +148,19 @@ describe("what an owner is told about a block", () => {
   });
 
   it("is actionable for things the owner can fix", () => {
-    expect(ownerSafePayoutMessage(blockers("OWNER_NOT_VERIFIED"))).toMatch(/Verify your identity/);
-    expect(ownerSafePayoutMessage(blockers("PAYOUT_ACCOUNT_MISSING"))).toMatch(/Choose where/);
+    expect(ownerSafePayoutMessage(blockers("OWNER_NOT_VERIFIED"))).toMatch(
+      /Verify your identity/,
+    );
+    expect(ownerSafePayoutMessage(blockers("PAYOUT_ACCOUNT_MISSING"))).toMatch(
+      /Choose where/,
+    );
   });
 
   it("is the same vague message for a hold, a missing risk rating or due diligence", () => {
     for (const code of ["ON_HOLD", "RISK_NOT_RATED", "EDD_REQUIRED"] as const) {
-      expect(ownerSafePayoutMessage(blockers(code))).toBe(GENERIC_PAYOUT_BLOCKED_MESSAGE);
+      expect(ownerSafePayoutMessage(blockers(code))).toBe(
+        GENERIC_PAYOUT_BLOCKED_MESSAGE,
+      );
     }
   });
 
@@ -152,7 +178,9 @@ describe("what an owner is told about a block", () => {
       "PAYOUT_ACCOUNT_RECENTLY_CHANGED",
     ];
     for (const code of all) {
-      expect(ownerSafePayoutMessage(blockers(code))).not.toContain("Staff wording");
+      expect(ownerSafePayoutMessage(blockers(code))).not.toContain(
+        "Staff wording",
+      );
     }
   });
 });
@@ -203,9 +231,11 @@ describe("toOwnerPayoutView", () => {
   });
 
   it("gives the reason only for a rejection, never the failure reason", () => {
-    expect(toOwnerPayoutView({ ...base, status: "REJECTED" }).rejectionReason).toBe("Because.");
-    expect(JSON.stringify(toOwnerPayoutView({ ...base, status: "FAILED" }))).not.toContain(
-      "Number not registered",
-    );
+    expect(
+      toOwnerPayoutView({ ...base, status: "REJECTED" }).rejectionReason,
+    ).toBe("Because.");
+    expect(
+      JSON.stringify(toOwnerPayoutView({ ...base, status: "FAILED" })),
+    ).not.toContain("Number not registered");
   });
 });

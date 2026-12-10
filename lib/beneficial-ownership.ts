@@ -15,14 +15,16 @@ export const BENEFICIAL_OWNER_BASES = [
 ] as const;
 export type BeneficialOwnerBasis = (typeof BENEFICIAL_OWNER_BASES)[number];
 
-export const BENEFICIAL_OWNER_BASIS_LABELS: Record<BeneficialOwnerBasis, string> =
-  {
-    OWNERSHIP: `Owns ${BENEFICIAL_OWNER_THRESHOLD_PERCENT}% or more, directly or indirectly`,
-    CONTROL:
-      "Controls it in another way (for example through a trust, a nominee, a veto, or by appointing the board)",
-    SENIOR_MANAGING_OFFICIAL:
-      "Senior managing official. Nobody owns or controls it (policy 6.2)",
-  };
+export const BENEFICIAL_OWNER_BASIS_LABELS: Record<
+  BeneficialOwnerBasis,
+  string
+> = {
+  OWNERSHIP: `Owns ${BENEFICIAL_OWNER_THRESHOLD_PERCENT}% or more, directly or indirectly`,
+  CONTROL:
+    "Controls it in another way (for example through a trust, a nominee, a veto, or by appointing the board)",
+  SENIOR_MANAGING_OFFICIAL:
+    "Senior managing official. Nobody owns or controls it (policy 6.2)",
+};
 
 export interface OwnerLike {
   basis: BeneficialOwnerBasis;
@@ -34,9 +36,7 @@ export interface OwnerLike {
  * Policy 6: every person who owns or controls the organization is listed, and
  * only where nobody does is the senior managing official recorded instead.
  */
-export function ownershipProblem(
-  owners: readonly OwnerLike[],
-): string | null {
+export function ownershipProblem(owners: readonly OwnerLike[]): string | null {
   if (owners.length === 0) {
     return "List every person who owns or controls the organization. If nobody does, name its senior managing official.";
   }
@@ -44,7 +44,9 @@ export function ownershipProblem(
     return `List at most ${MAX_BENEFICIAL_OWNERS} people.`;
   }
 
-  const officials = owners.filter((o) => o.basis === "SENIOR_MANAGING_OFFICIAL");
+  const officials = owners.filter(
+    (o) => o.basis === "SENIOR_MANAGING_OFFICIAL",
+  );
   if (officials.length > 1) {
     return "Name one senior managing official.";
   }
@@ -90,7 +92,5 @@ export function ownershipProblem(
  * official stands in.
  */
 export function hasNoIdentifiedOwner(owners: readonly OwnerLike[]): boolean {
-  return !owners.some(
-    (o) => o.basis === "OWNERSHIP" || o.basis === "CONTROL",
-  );
+  return !owners.some((o) => o.basis === "OWNERSHIP" || o.basis === "CONTROL");
 }

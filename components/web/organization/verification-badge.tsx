@@ -1,14 +1,14 @@
 import { Badge } from "@/components/ui/badge";
 
 type VerificationStatus =
-  | "UNVERIFIED"
-  | "PENDING_REVIEW"
-  | "VERIFIED"
-  | "REJECTED";
+  "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
 
 const STATUS_DISPLAY: Record<
   VerificationStatus,
-  { label: string; variant: "default" | "secondary" | "destructive" | "outline" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "destructive" | "outline";
+  }
 > = {
   UNVERIFIED: { label: "Unverified", variant: "outline" },
   PENDING_REVIEW: { label: "Under review", variant: "secondary" },

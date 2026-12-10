@@ -30,7 +30,11 @@ const TABS: Array<{ value: QueueStatus; label: string; empty: string }> = [
     label: "Pending",
     empty: "Nothing is waiting for review.",
   },
-  { value: "VERIFIED", label: "Verified", empty: "No verified organizations yet." },
+  {
+    value: "VERIFIED",
+    label: "Verified",
+    empty: "No verified organizations yet.",
+  },
   { value: "REJECTED", label: "Rejected", empty: "No rejected organizations." },
 ];
 
@@ -209,10 +213,10 @@ export default function AdminOrganizationsPage({
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Organization verification</h1>
         <p className="text-sm text-muted-foreground">
-          Review the documents each organization uploaded, then verify or
-          reject it. Verified organizations whose page changed show under
-          Changed pages, ones people have reported under Reported, and ones
-          taken down under Suspended.
+          Review the documents each organization uploaded, then verify or reject
+          it. Verified organizations whose page changed show under Changed
+          pages, ones people have reported under Reported, and ones taken down
+          under Suspended.
         </p>
       </div>
 

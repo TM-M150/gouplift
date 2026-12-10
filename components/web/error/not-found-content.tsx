@@ -31,7 +31,10 @@ export function NotFoundContent({
         {description}
       </p>
       <div className="mt-8 flex flex-col justify-center gap-2 sm:flex-row">
-        <Link href={primary.href} className={cn(buttonVariants({ size: "lg" }))}>
+        <Link
+          href={primary.href}
+          className={cn(buttonVariants({ size: "lg" }))}
+        >
           {primary.label}
         </Link>
         <Link

@@ -18,10 +18,7 @@ async function requireOwner(
   user: Doc<"users">,
   fundraiser: Doc<"fundraisers">,
 ) {
-  if (
-    fundraiser.creatorId !== user._id &&
-    !(await isActiveAdmin(ctx, user))
-  ) {
+  if (fundraiser.creatorId !== user._id && !(await isActiveAdmin(ctx, user))) {
     throw new ConvexError(
       "You don't have permission to modify this fundraiser.",
     );
@@ -520,11 +517,17 @@ export const extendEndDate = mutation({
     const problem = endDateProblem(args.endDate, now);
     if (problem) throw new ConvexError(problem);
 
-    if (fundraiser.endDate !== undefined && args.endDate <= fundraiser.endDate) {
+    if (
+      fundraiser.endDate !== undefined &&
+      args.endDate <= fundraiser.endDate
+    ) {
       throw new ConvexError("Choose a date after the current end date.");
     }
 
-    await ctx.db.patch(fundraiser._id, { endDate: args.endDate, updatedAt: now });
+    await ctx.db.patch(fundraiser._id, {
+      endDate: args.endDate,
+      updatedAt: now,
+    });
     return null;
   },
 });

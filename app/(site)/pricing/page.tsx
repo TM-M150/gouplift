@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PLATFORM_FEE_RATE } from "@/convex/lib/constants";
-import { InfoCta, InfoPage, InfoSection } from "@/components/web/info/info-page";
+import {
+  InfoCta,
+  InfoPage,
+  InfoSection,
+} from "@/components/web/info/info-page";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 const TITLE = "Pricing & Fees | GoUplift";
@@ -48,10 +52,10 @@ export default function PricingPage() {
     >
       <InfoSection title="The platform fee">
         <p>
-          GoUplift charges a <strong>{feePercent}% platform fee</strong>{" "}
-          on each donation. The fee comes out of the donation, so the fundraiser
-          receives the rest and supporters aren&apos;t charged anything extra
-          by GoUplift.
+          GoUplift charges a <strong>{feePercent}% platform fee</strong> on each
+          donation. The fee comes out of the donation, so the fundraiser
+          receives the rest and supporters aren&apos;t charged anything extra by
+          GoUplift.
         </p>
         <p>
           For example, on a donation of {kes(EXAMPLE_DONATION)}, the fee is{" "}
@@ -69,8 +73,8 @@ export default function PricingPage() {
 
       <InfoSection title="Donations in US dollars">
         <p>
-          Donations made through PayPal are in US dollars. They are converted
-          to Kenyan shillings, using a recent exchange rate, for the
+          Donations made through PayPal are in US dollars. They are converted to
+          Kenyan shillings, using a recent exchange rate, for the
           fundraiser&apos;s total.
         </p>
       </InfoSection>
@@ -78,8 +82,8 @@ export default function PricingPage() {
       <InfoSection title="Other charges">
         <p>
           Your mobile network or payment provider may apply its own charges to
-          payments. Our <Link href="/terms">Terms of Use</Link> explain how
-          that works.
+          payments. Our <Link href="/terms">Terms of Use</Link> explain how that
+          works.
         </p>
       </InfoSection>
 

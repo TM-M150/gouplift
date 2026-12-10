@@ -1,5 +1,8 @@
 import type { Doc } from "../_generated/dataModel";
-import { maskAccountNumber, PAYOUT_METHOD_LABELS } from "../../lib/payout-accounts";
+import {
+  maskAccountNumber,
+  PAYOUT_METHOD_LABELS,
+} from "../../lib/payout-accounts";
 import type { PayoutBlocker, PayoutBlockerCode } from "./payoutEligibility";
 
 /** Where a payout goes, as shown back to the owner and recorded on the payout. */
@@ -55,7 +58,8 @@ export function toOwnerPayoutView(payout: Doc<"payouts">) {
     transferFeeAmount: paid ? (payout.transferFeeAmount ?? 0) : null,
     // What reached the fundraiser: the payout less the transfer charge.
     received: paid
-      ? Math.round((payout.amount - (payout.transferFeeAmount ?? 0)) * 100) / 100
+      ? Math.round((payout.amount - (payout.transferFeeAmount ?? 0)) * 100) /
+        100
       : null,
     rejectionReason:
       payout.status === "REJECTED" ? (payout.rejectionReason ?? null) : null,

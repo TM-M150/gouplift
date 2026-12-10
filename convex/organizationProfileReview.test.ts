@@ -14,7 +14,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -264,7 +268,9 @@ describe("when a verified page is flagged for staff", () => {
 describe("clearing something from a page", () => {
   it("takes the website off, keeps the reason for the owner and writes the record", async () => {
     const { asOwner, asMod, t, organizationId, ids } = await setup();
-    await edit(asOwner, organizationId, { website: "https://scam.example.org" });
+    await edit(asOwner, organizationId, {
+      website: "https://scam.example.org",
+    });
     vi.setSystemTime(new Date(START.getTime() + 5 * MINUTE));
 
     await clear(asMod, organizationId, ["website"]);
@@ -367,15 +373,17 @@ describe("clearing something from a page", () => {
       /Choose what to clear/,
     );
     // No logo or banner has been set.
-    await expect(clear(asMod, organizationId, ["logo", "banner"])).rejects.toThrow(
-      /nothing to clear/,
-    );
+    await expect(
+      clear(asMod, organizationId, ["logo", "banner"]),
+    ).rejects.toThrow(/nothing to clear/);
     expect(await auditRows(t)).toHaveLength(0);
   });
 
   it("leaves the flag in place when it refuses", async () => {
     const { asOwner, asMod, t, organizationId } = await setup();
-    await edit(asOwner, organizationId, { website: "https://other.example.org" });
+    await edit(asOwner, organizationId, {
+      website: "https://other.example.org",
+    });
     await expect(
       clear(asMod, organizationId, ["website"], "short"),
     ).rejects.toThrow();
@@ -410,9 +418,9 @@ describe("clearing something from a page", () => {
     const { asModMember, asMod, t, organizationId, modsOwnOrganizationId } =
       await setup();
     // A moderator who is one of its members.
-    await expect(clear(asModMember, organizationId, ["website"])).rejects.toThrow(
-      /you belong to/,
-    );
+    await expect(
+      clear(asModMember, organizationId, ["website"]),
+    ).rejects.toThrow(/you belong to/);
     // A moderator who created an organization, with no membership row.
     await expect(
       clear(asMod, modsOwnOrganizationId, ["website"]),
@@ -495,7 +503,9 @@ describe("what the owner is told", () => {
   it("is raised again when the owner puts the website back", async () => {
     const { asOwner, asMod, t, organizationId } = await setup();
     await clear(asMod, organizationId, ["website"]);
-    await edit(asOwner, organizationId, { website: "https://scam.example.org" });
+    await edit(asOwner, organizationId, {
+      website: "https://scam.example.org",
+    });
     expect((await row(t, organizationId))?.profileNeedsLookAt).toBeDefined();
   });
 });
@@ -503,7 +513,9 @@ describe("what the owner is told", () => {
 describe("marking a page as checked", () => {
   it("takes it out of the count and writes the record", async () => {
     const { asOwner, asMod, t, organizationId, ids } = await setup();
-    await edit(asOwner, organizationId, { website: "https://other.example.org" });
+    await edit(asOwner, organizationId, {
+      website: "https://other.example.org",
+    });
     const updatedAt = (await row(t, organizationId))?.updatedAt ?? 0;
 
     await checked(asMod, organizationId, updatedAt);
@@ -533,18 +545,24 @@ describe("marking a page as checked", () => {
     );
     expect((await row(t, organizationId))?.profileNeedsLookAt).toBeDefined();
     expect(
-      (await auditRows(t)).filter((e) => e.action === "ORGANIZATION_PROFILE_CHECKED"),
+      (await auditRows(t)).filter(
+        (e) => e.action === "ORGANIZATION_PROFILE_CHECKED",
+      ),
     ).toHaveLength(0);
   });
 
   it("does nothing, quietly, when someone already checked it", async () => {
     const { asOwner, asMod, asStaffAdmin, t, organizationId } = await setup();
-    await edit(asOwner, organizationId, { website: "https://other.example.org" });
+    await edit(asOwner, organizationId, {
+      website: "https://other.example.org",
+    });
     const seen = (await row(t, organizationId))?.updatedAt ?? 0;
     await checked(asMod, organizationId, seen);
     await checked(asStaffAdmin, organizationId, seen);
     expect(
-      (await auditRows(t)).filter((e) => e.action === "ORGANIZATION_PROFILE_CHECKED"),
+      (await auditRows(t)).filter(
+        (e) => e.action === "ORGANIZATION_PROFILE_CHECKED",
+      ),
     ).toHaveLength(1);
   });
 
@@ -559,7 +577,9 @@ describe("marking a page as checked", () => {
       organizationId,
       modsOwnOrganizationId,
     } = await setup();
-    await edit(asOwner, organizationId, { website: "https://other.example.org" });
+    await edit(asOwner, organizationId, {
+      website: "https://other.example.org",
+    });
     const seen = (await row(t, organizationId))?.updatedAt ?? 0;
 
     for (const who of [t, asStranger, asOwner, asAdmin]) {
@@ -568,9 +588,9 @@ describe("marking a page as checked", () => {
     await expect(checked(asModMember, organizationId, seen)).rejects.toThrow(
       /you belong to/,
     );
-    await expect(
-      checked(asMod, modsOwnOrganizationId, 0),
-    ).rejects.toThrow(/you belong to/);
+    await expect(checked(asMod, modsOwnOrganizationId, 0)).rejects.toThrow(
+      /you belong to/,
+    );
     expect((await row(t, organizationId))?.profileNeedsLookAt).toBeDefined();
   });
 });
@@ -584,7 +604,9 @@ describe("what staff see", () => {
 
     expect(await count()).toEqual({ count: 0, capped: false });
 
-    await edit(asOwner, organizationId, { website: "https://other.example.org" });
+    await edit(asOwner, organizationId, {
+      website: "https://other.example.org",
+    });
     expect(await count()).toEqual({ count: 1, capped: false });
 
     // A second organization, flagged the same way.
@@ -623,7 +645,8 @@ describe("what staff see", () => {
   it("lists the pages that changed, oldest first, with what changed", async () => {
     const { asOwner, asMod, t, organizationId, modsOwnOrganizationId } =
       await setup();
-    const list = () => asMod.query(api.admin.listOrganizationsWithChangedPages, {});
+    const list = () =>
+      asMod.query(api.admin.listOrganizationsWithChangedPages, {});
     expect(await list()).toEqual([]);
 
     await edit(asOwner, organizationId, { website: "https://one.example.org" });
@@ -695,9 +718,9 @@ describe("what staff see", () => {
     );
 
     // Their own organization: the page is shown, but they can't act on it.
-    expect((await review(asModMember, organizationId))?.publicPage.canModerate).toBe(
-      false,
-    );
+    expect(
+      (await review(asModMember, organizationId))?.publicPage.canModerate,
+    ).toBe(false);
   });
 
   it("shows what was cleared and why until the owner answers", async () => {

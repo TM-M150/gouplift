@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { EmbedFrame } from "@/components/web/embed/embed-frame";
-import {
-  EmbedMessage,
-  EmbedWidget,
-} from "@/components/web/embed/embed-widget";
+import { EmbedMessage, EmbedWidget } from "@/components/web/embed/embed-widget";
 
 // The page that public/embed.js puts inside an iframe on an organization's
 // own website:  /embed/organizations/<slug>?limit=6&theme=light

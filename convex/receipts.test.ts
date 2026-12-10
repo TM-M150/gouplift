@@ -76,7 +76,9 @@ async function setup() {
 }
 type S = Awaited<ReturnType<typeof setup>>;
 
-type DonationOverrides = Partial<Omit<Doc<"donations">, "_id" | "_creationTime">>;
+type DonationOverrides = Partial<
+  Omit<Doc<"donations">, "_id" | "_creationTime">
+>;
 
 /** A donation as the payment paths find it: asked for, not yet paid. */
 function pendingDonation(s: S, overrides: DonationOverrides = {}) {
@@ -239,7 +241,12 @@ describe("queueing a receipt", () => {
 
   it("does not queue a receipt for a donation that isn't paid", async () => {
     const s = await setup();
-    for (const status of ["PENDING", "FAILED", "CANCELLED", "REFUNDED"] as const) {
+    for (const status of [
+      "PENDING",
+      "FAILED",
+      "CANCELLED",
+      "REFUNDED",
+    ] as const) {
       await queue(s, await pendingDonation(s, { status }));
     }
     await settle(s.t);
@@ -263,20 +270,23 @@ describe("queueing a receipt", () => {
     ["has an empty email", "", "NO_EMAIL"],
     ["has a blank email", "   ", "NO_EMAIL"],
     ["has an email that can't be right", "not-an-email", "INVALID_EMAIL"],
-  ] as const)("records, and sends nothing, when the donor %s", async (_name, email, reason) => {
-    const s = await setup();
-    const donationId = await paidDonation(s, { donorEmail: email });
+  ] as const)(
+    "records, and sends nothing, when the donor %s",
+    async (_name, email, reason) => {
+      const s = await setup();
+      const donationId = await paidDonation(s, { donorEmail: email });
 
-    await queue(s, donationId);
-    await settle(s.t);
+      await queue(s, donationId);
+      await settle(s.t);
 
-    expect(await receiptFor(s.t, donationId)).toMatchObject({
-      status: "SKIPPED",
-      skippedReason: reason,
-      attempts: 0,
-    });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+      expect(await receiptFor(s.t, donationId)).toMatchObject({
+        status: "SKIPPED",
+        skippedReason: reason,
+        attempts: 0,
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("what gets sent", () => {
@@ -419,7 +429,9 @@ describe("when sending doesn't work", () => {
 
     // Every attempt is the same request, so Resend can tell it's a repeat.
     const emails = sentEmails();
-    expect(new Set(emails.map((e) => e.headers["Idempotency-Key"])).size).toBe(1);
+    expect(new Set(emails.map((e) => e.headers["Idempotency-Key"])).size).toBe(
+      1,
+    );
     expect(new Set(emails.map((e) => JSON.stringify(e.body))).size).toBe(1);
   });
 
@@ -721,7 +733,9 @@ describe("the payment paths", () => {
     const s = await setup();
     const donationId = await pendingDonation(s, { donorEmail: undefined });
 
-    await s.t.mutation(internal.donations.markDonationCompleted, { donationId });
+    await s.t.mutation(internal.donations.markDonationCompleted, {
+      donationId,
+    });
     await settle(s.t);
 
     expect(fetchMock).not.toHaveBeenCalled();
@@ -738,7 +752,9 @@ describe("the payment paths", () => {
     });
     const donationId = await pendingDonation(s);
 
-    await s.t.mutation(internal.donations.markDonationCompleted, { donationId });
+    await s.t.mutation(internal.donations.markDonationCompleted, {
+      donationId,
+    });
     await settle(s.t);
 
     const donation = await s.t.run((ctx) => ctx.db.get(donationId));

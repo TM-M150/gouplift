@@ -34,9 +34,7 @@ export async function checkStoredDocument(
 
   if (stored.size === 0) return { ok: false, reason: "EMPTY", uploadedAt };
   if (
-    !(ALLOWED_DOCUMENT_CONTENT_TYPES as readonly string[]).includes(
-      contentType,
-    )
+    !(ALLOWED_DOCUMENT_CONTENT_TYPES as readonly string[]).includes(contentType)
   ) {
     return { ok: false, reason: "TYPE", uploadedAt };
   }

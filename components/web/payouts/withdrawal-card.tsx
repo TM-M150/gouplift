@@ -28,7 +28,10 @@ import {
   PAYOUT_STATUS_DISPLAY,
   formatKes,
 } from "@/components/web/payouts/format";
-import { PAYPAL_SETTLEMENT_DELAY_DAYS, payoutAmountProblem } from "@/lib/payouts";
+import {
+  PAYPAL_SETTLEMENT_DELAY_DAYS,
+  payoutAmountProblem,
+} from "@/lib/payouts";
 
 export type PayoutOverview = NonNullable<
   FunctionReturnType<typeof api.payouts.getMyPayoutOverview>
@@ -166,9 +169,7 @@ function WithdrawForm({
           </Button>
         </div>
         <p id={helpId} className="text-xs text-muted-foreground">
-          {overview.destination
-            ? `Goes to ${overview.destination}. `
-            : ""}
+          {overview.destination ? `Goes to ${overview.destination}. ` : ""}
           The smallest withdrawal is {formatKes(overview.minPayout)}. Any
           transfer charge from the mobile network or bank comes off the amount,
           and you&apos;ll see exactly what reached you once it&apos;s paid.
@@ -210,9 +211,7 @@ function OpenRequest({
   return (
     <div className="space-y-3 rounded-xl border p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium">
-          Withdrawal of {formatKes(payout.amount)}
-        </p>
+        <p className="font-medium">Withdrawal of {formatKes(payout.amount)}</p>
         <Badge variant={PAYOUT_STATUS_DISPLAY[payout.status].variant}>
           {PAYOUT_STATUS_DISPLAY[payout.status].label}
         </Badge>
@@ -253,7 +252,9 @@ function historyDetail(payout: OwnerPayout): string | null {
         `You received ${formatKes(payout.received ?? payout.amount)}${
           fee > 0 ? ` after a ${formatKes(fee)} transfer charge` : ""
         }`,
-        payout.providerReference ? `Reference ${payout.providerReference}` : null,
+        payout.providerReference
+          ? `Reference ${payout.providerReference}`
+          : null,
         payout.paidAt ? `Sent ${formatDate(payout.paidAt)}` : null,
       ]
         .filter(Boolean)
@@ -282,7 +283,10 @@ function PayoutHistory({ payouts }: { payouts: OwnerPayout[] }) {
           const status = PAYOUT_STATUS_DISPLAY[payout.status];
           const detail = historyDetail(payout);
           return (
-            <li key={payout._id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+            <li
+              key={payout._id}
+              className="space-y-1 py-3 first:pt-0 last:pb-0"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium tabular-nums">
                   {formatKes(payout.amount)}
@@ -433,7 +437,10 @@ export function FundraiserWithdrawal({
   const cancelPayout = useMutation(api.payouts.cancelPayoutRequest);
   const [now] = React.useState(() => Date.now());
 
-  const shown = overview !== undefined && overview !== null && hasWithdrawalActivity(overview);
+  const shown =
+    overview !== undefined &&
+    overview !== null &&
+    hasWithdrawalActivity(overview);
   // The card only exists once its data has loaded, so a link to it
   // (/payouts#withdraw-...) can't be scrolled to by the browser on its own.
   React.useEffect(() => {
@@ -464,7 +471,9 @@ export function FundraiserWithdrawal({
       onCancel={async (payoutId) => {
         try {
           await cancelPayout({ payoutId });
-          toast.success("Request cancelled. The money is back in your balance.");
+          toast.success(
+            "Request cancelled. The money is back in your balance.",
+          );
         } catch (err) {
           toast.error(errorMessage(err));
         }

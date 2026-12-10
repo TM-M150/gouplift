@@ -222,10 +222,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
       className="mx-auto w-full max-w-3xl space-y-4"
     >
       {profile.notice && (
-        <ProfileNotice
-          organizationId={profile._id}
-          notice={profile.notice}
-        />
+        <ProfileNotice organizationId={profile._id} notice={profile.notice} />
       )}
 
       <p className="text-sm text-muted-foreground">

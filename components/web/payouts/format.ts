@@ -38,5 +38,8 @@ export const PAYOUT_STATUS_DISPLAY = {
   FAILED: { label: PAYOUT_STATUS_LABELS.FAILED, variant: "destructive" },
 } as const satisfies Record<
   PayoutStatus,
-  { label: string; variant: "default" | "secondary" | "destructive" | "outline" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "destructive" | "outline";
+  }
 >;

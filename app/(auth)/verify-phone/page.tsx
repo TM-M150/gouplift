@@ -138,7 +138,9 @@ function VerifyPhoneForm() {
         description: `We texted a ${PHONE_CODE_LENGTH}-digit code to ${formatKenyanMobile(to)}.`,
       });
     } catch {
-      setError("We couldn't send the code. Check your connection and try again.");
+      setError(
+        "We couldn't send the code. Check your connection and try again.",
+      );
     } finally {
       setBusy(null);
     }
@@ -158,7 +160,9 @@ function VerifyPhoneForm() {
     event.preventDefault();
     if (!sentTo) return;
     if (code.length !== PHONE_CODE_LENGTH) {
-      setError(`Enter the ${PHONE_CODE_LENGTH}-digit code from the text message.`);
+      setError(
+        `Enter the ${PHONE_CODE_LENGTH}-digit code from the text message.`,
+      );
       return;
     }
     setError(null);
@@ -179,7 +183,9 @@ function VerifyPhoneForm() {
         description: `${formatKenyanMobile(sentTo)} is now on your account.`,
       });
     } catch {
-      setError("We couldn't check the code. Check your connection and try again.");
+      setError(
+        "We couldn't check the code. Check your connection and try again.",
+      );
     } finally {
       setBusy(null);
     }

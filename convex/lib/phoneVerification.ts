@@ -117,7 +117,13 @@ function wait(retryAfterMs: number): string {
 export function createPhoneVerification(deps: PhoneVerificationDeps) {
   /** Counts a use of each limit in turn; the first one that is full stops it. */
   async function within(
-    uses: Array<[key: string, limit: { max: number; windowMs: number }, message: (wait: string) => string]>,
+    uses: Array<
+      [
+        key: string,
+        limit: { max: number; windowMs: number },
+        message: (wait: string) => string,
+      ]
+    >,
   ) {
     for (const [key, limit, message] of uses) {
       const result = await deps.consume(key, limit);

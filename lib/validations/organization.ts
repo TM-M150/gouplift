@@ -15,59 +15,59 @@ const emptyToUndefined = (value: unknown) =>
 // a prohibited one.
 export const organizationDetailsSchema = z
   .object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Organization name is required")
-    .max(100, "Organization name must be less than 100 characters"),
-  organizationType: z.enum(ORGANIZATION_TYPES, {
-    error: "Choose what type of organization this is",
-  }),
-  registrationNumber: z
-    .string()
-    .trim()
-    .min(2, "Enter your registration number")
-    .max(60, "Registration number is too long"),
-  description: z.preprocess(
-    emptyToUndefined,
-    z.string().trim().max(2000, "Description is too long").optional(),
-  ),
-  website: z.preprocess(
-    emptyToUndefined,
-    z.url("Enter a valid website, including https://").optional(),
-  ),
-  contactEmail: z.preprocess(
-    emptyToUndefined,
-    z.email("Enter a valid contact email").optional(),
-  ),
-  contactPhone: z.preprocess(
-    emptyToUndefined,
-    z.string().trim().max(20, "Phone number is too long").optional(),
-  ),
-  registeredCountry: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .refine(isCountryCode, "Choose the country it is registered in"),
-  expectedAmountKes: z
-    .number({ error: "Enter how much you expect to raise" })
-    .int("Enter a whole number of shillings")
-    .min(1, "Enter how much you expect to raise")
-    .max(MAX_EXPECTED_AMOUNT_KES, "That amount is too large"),
-  expectedTimeline: z.enum(EXPECTED_TIMELINES, {
-    error: "Choose how long you expect it to take",
-  }),
-  beneficialOwners: beneficialOwnersSchema,
-  pepDeclared: z.boolean({ error: "Tell us whether this applies" }),
-  pepDetails: z
-    .string()
-    .trim()
-    .max(500, "Keep this under 500 characters")
-    .optional(),
-  prohibitedActivitiesAcknowledged: z.literal(true, {
-    error: "Please confirm this before you continue",
-  }),
-})
+    name: z
+      .string()
+      .trim()
+      .min(2, "Organization name is required")
+      .max(100, "Organization name must be less than 100 characters"),
+    organizationType: z.enum(ORGANIZATION_TYPES, {
+      error: "Choose what type of organization this is",
+    }),
+    registrationNumber: z
+      .string()
+      .trim()
+      .min(2, "Enter your registration number")
+      .max(60, "Registration number is too long"),
+    description: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().max(2000, "Description is too long").optional(),
+    ),
+    website: z.preprocess(
+      emptyToUndefined,
+      z.url("Enter a valid website, including https://").optional(),
+    ),
+    contactEmail: z.preprocess(
+      emptyToUndefined,
+      z.email("Enter a valid contact email").optional(),
+    ),
+    contactPhone: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().max(20, "Phone number is too long").optional(),
+    ),
+    registeredCountry: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .refine(isCountryCode, "Choose the country it is registered in"),
+    expectedAmountKes: z
+      .number({ error: "Enter how much you expect to raise" })
+      .int("Enter a whole number of shillings")
+      .min(1, "Enter how much you expect to raise")
+      .max(MAX_EXPECTED_AMOUNT_KES, "That amount is too large"),
+    expectedTimeline: z.enum(EXPECTED_TIMELINES, {
+      error: "Choose how long you expect it to take",
+    }),
+    beneficialOwners: beneficialOwnersSchema,
+    pepDeclared: z.boolean({ error: "Tell us whether this applies" }),
+    pepDetails: z
+      .string()
+      .trim()
+      .max(500, "Keep this under 500 characters")
+      .optional(),
+    prohibitedActivitiesAcknowledged: z.literal(true, {
+      error: "Please confirm this before you continue",
+    }),
+  })
   .superRefine((details, ctx) => {
     if (details.pepDeclared && (details.pepDetails?.length ?? 0) < 5) {
       ctx.addIssue({

@@ -155,9 +155,9 @@ describe("requestPayout", () => {
       /signed in/,
     );
     for (const other of [w.asStranger, w.asModerator, w.asAdmin]) {
-      await expect(other.mutation(api.payouts.requestPayout, args)).rejects.toThrow(
-        /can't withdraw from this fundraiser/,
-      );
+      await expect(
+        other.mutation(api.payouts.requestPayout, args),
+      ).rejects.toThrow(/can't withdraw from this fundraiser/);
     }
     expect((await balanceOf(w.t, w.ids.fundraiser))?.reserved).toBe(0);
   });
@@ -249,7 +249,10 @@ describe("requestPayout", () => {
   it("never sets aside more than is available, even for two at once", async () => {
     const w = await setup(1000);
 
-    const results = await Promise.allSettled([request(w, 800), request(w, 800)]);
+    const results = await Promise.allSettled([
+      request(w, 800),
+      request(w, 800),
+    ]);
 
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect((await balanceOf(w.t, w.ids.fundraiser))?.reserved).toBe(800);
@@ -272,12 +275,18 @@ describe("requestPayout", () => {
       );
       await expect(request(w, 1000)).rejects.toThrow(/still being verified/);
 
-      await w.t.run((ctx) => ctx.db.patch(w.ids.payoutAccount, { status: "VERIFIED" }));
+      await w.t.run((ctx) =>
+        ctx.db.patch(w.ids.payoutAccount, { status: "VERIFIED" }),
+      );
       await w.t.run(async (ctx) => {
-        const selection = await ctx.db.query("fundraiserPayoutAccounts").first();
+        const selection = await ctx.db
+          .query("fundraiserPayoutAccounts")
+          .first();
         await ctx.db.patch(selection!._id, { changedAt: Date.now() });
       });
-      await expect(request(w, 1000)).rejects.toThrow(/changed the payout account recently/);
+      await expect(request(w, 1000)).rejects.toThrow(
+        /changed the payout account recently/,
+      );
     });
 
     it("tells nobody why when staff have a hold on it", async () => {
@@ -286,29 +295,41 @@ describe("requestPayout", () => {
 
       const error = await request(w, 1000).catch((e: Error) => e);
 
-      expect((error as Error).message).toContain(GENERIC_PAYOUT_BLOCKED_MESSAGE);
-      expect((error as Error).message).not.toMatch(/hold|staff|review|risk|due diligence/i);
+      expect((error as Error).message).toContain(
+        GENERIC_PAYOUT_BLOCKED_MESSAGE,
+      );
+      expect((error as Error).message).not.toMatch(
+        /hold|staff|review|risk|due diligence/i,
+      );
     });
 
     it("tells nobody why when it hasn't been risk rated", async () => {
       const w = await setup();
       await w.t.run(async (ctx) => {
-        for (const row of await ctx.db.query("customerRiskProfiles").collect()) {
+        for (const row of await ctx.db
+          .query("customerRiskProfiles")
+          .collect()) {
           await ctx.db.delete(row._id);
         }
       });
 
       const error = await request(w, 1000).catch((e: Error) => e);
 
-      expect((error as Error).message).toContain(GENERIC_PAYOUT_BLOCKED_MESSAGE);
+      expect((error as Error).message).toContain(
+        GENERIC_PAYOUT_BLOCKED_MESSAGE,
+      );
       expect((error as Error).message).not.toMatch(/risk|rated|review/i);
     });
 
     it("refuses a fundraiser that isn't active, completed or ended", async () => {
       const w = await setup();
-      await w.t.run((ctx) => ctx.db.patch(w.ids.fundraiser, { status: "PAUSED" }));
+      await w.t.run((ctx) =>
+        ctx.db.patch(w.ids.fundraiser, { status: "PAUSED" }),
+      );
 
-      await expect(request(w, 1000)).rejects.toThrow(/can't be paid out right now/);
+      await expect(request(w, 1000)).rejects.toThrow(
+        /can't be paid out right now/,
+      );
     });
 
     it("pays out a completed or ended fundraiser", async () => {
@@ -327,7 +348,9 @@ describe("requestPayout", () => {
       await request(w, 1000).catch(() => {});
 
       expect((await balanceOf(w.t, w.ids.fundraiser))?.reserved).toBe(0);
-      expect(await w.t.run((ctx) => ctx.db.query("payouts").collect())).toEqual([]);
+      expect(await w.t.run((ctx) => ctx.db.query("payouts").collect())).toEqual(
+        [],
+      );
     });
   });
 
@@ -339,7 +362,9 @@ describe("requestPayout", () => {
         /over your Level 1 limit.*up to KES 100,000 more/,
       );
       const payoutId = await request(w, 100_000);
-      expect((await payoutRow(w.t, payoutId))?.needsEnhancedApproval).toBe(false);
+      expect((await payoutRow(w.t, payoutId))?.needsEnhancedApproval).toBe(
+        false,
+      );
 
       await w.asOwner.mutation(api.payouts.cancelPayoutRequest, { payoutId });
       // Taken back, so it no longer counts.
@@ -432,7 +457,9 @@ describe("requestPayout", () => {
       expect(mine?.destination).toContain("9012");
       expect(mine?.destination).not.toContain("0123456789012");
       // Staff see the whole number, because they send the money to it.
-      const staff = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const staff = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
       expect(staff?.account?.bankAccountNumber).toBe("0123456789012");
     });
 
@@ -462,7 +489,9 @@ describe("requestPayout", () => {
 
     it("refuses someone who isn't an owner of the organization, even the creator", async () => {
       const w = await setup(0);
-      const org = await addOrganizationFundraiser(w.t, w.ids, { role: "MEMBER" });
+      const org = await addOrganizationFundraiser(w.t, w.ids, {
+        role: "MEMBER",
+      });
       await fund(w.t, org.fundraiserId, 5000);
 
       await expect(request(w, 1000, org.fundraiserId)).rejects.toThrow(
@@ -482,7 +511,9 @@ describe("requestPayout", () => {
       const org = await addOrganizationFundraiser(w.t, w.ids);
       await fund(w.t, org.fundraiserId, 5000);
       await w.t.run((ctx) =>
-        ctx.db.patch(org.organizationId, { verificationStatus: "PENDING_REVIEW" }),
+        ctx.db.patch(org.organizationId, {
+          verificationStatus: "PENDING_REVIEW",
+        }),
       );
 
       await expect(request(w, 1000, org.fundraiserId)).rejects.toThrow(
@@ -499,7 +530,9 @@ describe("cancelPayoutRequest", () => {
 
     await w.asOwner.mutation(api.payouts.cancelPayoutRequest, { payoutId });
 
-    expect(await payoutRow(w.t, payoutId)).toMatchObject({ status: "CANCELLED" });
+    expect(await payoutRow(w.t, payoutId)).toMatchObject({
+      status: "CANCELLED",
+    });
     expect((await payoutRow(w.t, payoutId))?.cancelledAt).toBeGreaterThan(0);
     expect((await figures(w.t, w.ids.fundraiser)).reserved).toBe(0);
     expect((await overview(w))?.available).toBe(10_000);
@@ -514,7 +547,9 @@ describe("cancelPayoutRequest", () => {
 
     await w.asOwner.mutation(api.payouts.cancelPayoutRequest, { payoutId });
 
-    expect(await payoutRow(w.t, payoutId)).toMatchObject({ status: "CANCELLED" });
+    expect(await payoutRow(w.t, payoutId)).toMatchObject({
+      status: "CANCELLED",
+    });
     expect((await figures(w.t, w.ids.fundraiser)).reserved).toBe(0);
   });
 
@@ -526,7 +561,10 @@ describe("cancelPayoutRequest", () => {
       w.asOwner.mutation(api.payouts.cancelPayoutRequest, { payoutId }),
     ).rejects.toThrow(/still waiting for review/);
 
-    const other = await insertPayout(w.t, w, { amount: 500, status: "CANCELLED" });
+    const other = await insertPayout(w.t, w, {
+      amount: 500,
+      status: "CANCELLED",
+    });
     await expect(
       w.asOwner.mutation(api.payouts.cancelPayoutRequest, { payoutId: other }),
     ).rejects.toThrow(/still waiting for review/);
@@ -609,7 +647,10 @@ describe("approvePayout", () => {
     const payoutId = await approved(w, 4000);
 
     await expect(approve(w, payoutId)).rejects.toThrow(/waiting for review/);
-    const rejected = await insertPayout(w.t, w, { amount: 300, status: "REJECTED" });
+    const rejected = await insertPayout(w.t, w, {
+      amount: 300,
+      status: "REJECTED",
+    });
     await expect(approve(w, rejected)).rejects.toThrow(/waiting for review/);
   });
 
@@ -659,7 +700,9 @@ describe("approvePayout", () => {
     async function enhanced() {
       const w = await setup(10_000);
       const payoutId = await request(w, 4000);
-      await w.t.run((ctx) => ctx.db.patch(payoutId, { needsEnhancedApproval: true }));
+      await w.t.run((ctx) =>
+        ctx.db.patch(payoutId, { needsEnhancedApproval: true }),
+      );
       return { w, payoutId };
     }
 
@@ -667,7 +710,9 @@ describe("approvePayout", () => {
       const { w, payoutId } = await enhanced();
 
       await expect(approve(w, payoutId)).rejects.toThrow(/Record the reason/);
-      await expect(approve(w, payoutId, "ok")).rejects.toThrow(/Record the reason/);
+      await expect(approve(w, payoutId, "ok")).rejects.toThrow(
+        /Record the reason/,
+      );
       expect((await payoutRow(w.t, payoutId))?.status).toBe("REQUESTED");
 
       await approve(w, payoutId, NOTE);
@@ -727,14 +772,18 @@ describe("rejectPayout", () => {
 
     expect((await payoutRow(w.t, payoutId))?.status).toBe("REJECTED");
     expect((await figures(w.t, w.ids.fundraiser)).reserved).toBe(0);
-    expect((await auditEntries(w.t))[1]).toMatchObject({ statusBefore: "APPROVED" });
+    expect((await auditEntries(w.t))[1]).toMatchObject({
+      statusBefore: "APPROVED",
+    });
   });
 
   it("needs a real reason", async () => {
     const w = await setup(10_000);
     const payoutId = await request(w, 4000);
 
-    await expect(reject(w, payoutId, "no")).rejects.toThrow(/reason of at least 10/);
+    await expect(reject(w, payoutId, "no")).rejects.toThrow(
+      /reason of at least 10/,
+    );
     await expect(reject(w, payoutId, "          ")).rejects.toThrow(
       /reason of at least 10/,
     );
@@ -828,7 +877,9 @@ describe("markPayoutPaid", () => {
 
     await markPaid(w, payoutId);
 
-    expect(await payoutRow(w.t, payoutId)).toMatchObject({ transferFeeAmount: 0 });
+    expect(await payoutRow(w.t, payoutId)).toMatchObject({
+      transferFeeAmount: 0,
+    });
     expect((await overview(w))?.payouts[0].received).toBe(4000);
   });
 
@@ -841,7 +892,9 @@ describe("markPayoutPaid", () => {
 
     await approve(w, payoutId);
     await markPaid(w, payoutId);
-    await expect(markPaid(w, payoutId, "ANOTHER123")).rejects.toThrow(/approved payout/);
+    await expect(markPaid(w, payoutId, "ANOTHER123")).rejects.toThrow(
+      /approved payout/,
+    );
     expect((await figures(w.t, w.ids.fundraiser)).paid).toBe(4000);
   });
 
@@ -865,8 +918,12 @@ describe("markPayoutPaid", () => {
     const w = await setup(10_000);
     const payoutId = await approved(w, 4000);
 
-    await expect(markPaid(w, payoutId, "  ab  ")).rejects.toThrow(/3 to 100 characters/);
-    await expect(markPaid(w, payoutId, "")).rejects.toThrow(/3 to 100 characters/);
+    await expect(markPaid(w, payoutId, "  ab  ")).rejects.toThrow(
+      /3 to 100 characters/,
+    );
+    await expect(markPaid(w, payoutId, "")).rejects.toThrow(
+      /3 to 100 characters/,
+    );
     await expect(markPaid(w, payoutId, "X".repeat(101))).rejects.toThrow(
       /3 to 100 characters/,
     );
@@ -970,7 +1027,10 @@ describe("markPayoutFailed", () => {
 
     for (const other of [w.asOwner, w.asModerator, w.asStranger]) {
       await expect(
-        other.mutation(api.payouts.markPayoutFailed, { payoutId, reason: FAILURE }),
+        other.mutation(api.payouts.markPayoutFailed, {
+          payoutId,
+          reason: FAILURE,
+        }),
       ).rejects.toThrow(/don't have permission/);
     }
   });
@@ -980,7 +1040,11 @@ describe("getMyPayoutOverview", () => {
   it("is for the owner only", async () => {
     const w = await setup();
 
-    expect(await w.t.query(api.payouts.getMyPayoutOverview, { fundraiserId: w.ids.fundraiser })).toBeNull();
+    expect(
+      await w.t.query(api.payouts.getMyPayoutOverview, {
+        fundraiserId: w.ids.fundraiser,
+      }),
+    ).toBeNull();
     for (const other of [w.asStranger, w.asModerator, w.asAdmin]) {
       expect(
         await other.query(api.payouts.getMyPayoutOverview, {
@@ -1033,7 +1097,9 @@ describe("getMyPayoutOverview", () => {
     expect((await overview(w))?.blockedReason).toBeNull();
 
     await placeHold(w);
-    expect((await overview(w))?.blockedReason).toBe(GENERIC_PAYOUT_BLOCKED_MESSAGE);
+    expect((await overview(w))?.blockedReason).toBe(
+      GENERIC_PAYOUT_BLOCKED_MESSAGE,
+    );
   });
 
   it("says when the pause after changing the payout account ends", async () => {
@@ -1092,10 +1158,16 @@ describe("the staff queue", () => {
     await request(w, 1000);
 
     const asked = { status: "REQUESTED" as const };
-    expect(await w.asAdmin.query(api.payouts.listPayoutsForStaff, asked)).toHaveLength(1);
-    expect(await w.asAdmin2.query(api.payouts.listPayoutsForStaff, asked)).toHaveLength(1);
+    expect(
+      await w.asAdmin.query(api.payouts.listPayoutsForStaff, asked),
+    ).toHaveLength(1);
+    expect(
+      await w.asAdmin2.query(api.payouts.listPayoutsForStaff, asked),
+    ).toHaveLength(1);
     for (const other of [w.t, w.asModerator, w.asOwner, w.asStranger]) {
-      expect(await other.query(api.payouts.listPayoutsForStaff, asked)).toEqual([]);
+      expect(await other.query(api.payouts.listPayoutsForStaff, asked)).toEqual(
+        [],
+      );
     }
   });
 
@@ -1103,15 +1175,27 @@ describe("the staff queue", () => {
     const w = await setup(0);
     const other = await addFundraiser(w.t, w.ids.owner, w.ids.payoutAccount);
     const at = (days: number) => Date.now() + days * DAY_MS;
-    const late = await insertPayout(w.t, w, { amount: 400, status: "REQUESTED", requestedAt: at(2) });
+    const late = await insertPayout(w.t, w, {
+      amount: 400,
+      status: "REQUESTED",
+      requestedAt: at(2),
+    });
     const early = await insertPayout(w.t, w, {
       fundraiserId: other,
       amount: 300,
       status: "REQUESTED",
       requestedAt: at(1),
     });
-    const paidA = await insertPayout(w.t, w, { amount: 500, status: "PAID", requestedAt: at(1) });
-    const paidB = await insertPayout(w.t, w, { amount: 600, status: "PAID", requestedAt: at(2) });
+    const paidA = await insertPayout(w.t, w, {
+      amount: 500,
+      status: "PAID",
+      requestedAt: at(1),
+    });
+    const paidB = await insertPayout(w.t, w, {
+      amount: 600,
+      status: "PAID",
+      requestedAt: at(2),
+    });
 
     const ids = async (status: "REQUESTED" | "PAID") =>
       (await w.asAdmin.query(api.payouts.listPayoutsForStaff, { status })).map(
@@ -1151,7 +1235,9 @@ describe("the staff queue", () => {
       await markPaid(w, first);
       const payoutId = await request(w, 3000);
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
       expect(detail).toMatchObject({
         amount: 3000,
@@ -1188,11 +1274,15 @@ describe("the staff queue", () => {
           verifiedVia: "STAFF_REVIEW",
           createdAt: Date.now(),
         });
-        const selection = await ctx.db.query("fundraiserPayoutAccounts").first();
+        const selection = await ctx.db
+          .query("fundraiserPayoutAccounts")
+          .first();
         await ctx.db.patch(selection!._id, { payoutAccountId: other });
       });
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
       expect(detail?.accountChanged).toBe(true);
       expect(detail?.blockers.map((b) => b.code)).toContain("ON_HOLD");
@@ -1203,7 +1293,9 @@ describe("the staff queue", () => {
       const payoutId = await request(w, 3000);
 
       expect(
-        await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId: "nope" }),
+        await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+          payoutId: "nope",
+        }),
       ).toBeNull();
       // An id from another table is not a payout either.
       expect(
@@ -1226,7 +1318,9 @@ describe("the staff queue", () => {
       );
       const payoutId = await request(w, 3000);
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
       expect(detail).toMatchObject({
         ownerName: "auth_owner",
@@ -1247,7 +1341,9 @@ describe("the staff queue", () => {
       vi.advanceTimersByTime(60_000);
       await markPaid(w, payoutId);
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
       expect(
         detail?.timeline.map((e) => [e.kind, e.actorName, e.note]),
@@ -1274,9 +1370,13 @@ describe("the staff queue", () => {
       );
       const payoutId = await request(w, 1000, org.fundraiserId);
       vi.advanceTimersByTime(60_000);
-      await w.asStranger.mutation(api.payouts.cancelPayoutRequest, { payoutId });
+      await w.asStranger.mutation(api.payouts.cancelPayoutRequest, {
+        payoutId,
+      });
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
       expect(detail?.timeline.map((e) => [e.kind, e.actorName])).toEqual([
         ["REQUESTED", "auth_owner"],
@@ -1290,14 +1390,18 @@ describe("the staff queue", () => {
       vi.advanceTimersByTime(60_000);
       await reject(w, payoutId, "The number is no longer in use.");
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
       expect(detail?.timeline.map((e) => e.kind)).toEqual([
         "REQUESTED",
         "APPROVED",
         "REJECTED",
       ]);
-      expect(detail?.timeline.at(-1)?.note).toBe("The number is no longer in use.");
+      expect(detail?.timeline.at(-1)?.note).toBe(
+        "The number is no longer in use.",
+      );
     });
 
     it("says in advance when this admin can't approve it", async () => {
@@ -1305,13 +1409,21 @@ describe("the staff queue", () => {
       await w.t.run((ctx) => ctx.db.patch(w.ids.owner, { role: "ADMIN" }));
       const payoutId = await request(w, 3000);
 
-      const mine = await w.asOwner.query(api.payouts.getPayoutForStaff, { payoutId });
-      const theirs = await w.asAdmin2.query(api.payouts.getPayoutForStaff, { payoutId });
+      const mine = await w.asOwner.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
+      const theirs = await w.asAdmin2.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
-      expect(mine?.approveBlocked).toMatch(/can't approve a payout to yourself/);
+      expect(mine?.approveBlocked).toMatch(
+        /can't approve a payout to yourself/,
+      );
       expect(theirs?.approveBlocked).toBeNull();
       await approve(w, payoutId);
-      const after = await w.asOwner.query(api.payouts.getPayoutForStaff, { payoutId });
+      const after = await w.asOwner.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
       expect(after?.approveBlocked).toBeNull();
     });
 
@@ -1321,12 +1433,17 @@ describe("the staff queue", () => {
       await fund(w.t, org.fundraiserId, 5000);
       const payoutId = await request(w, 1000, org.fundraiserId);
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
       const [row] = await w.asAdmin.query(api.payouts.listPayoutsForStaff, {
         status: "REQUESTED",
       });
 
-      expect(row).toMatchObject({ ownerName: "Kajiado Youth Trust", isOrganization: true });
+      expect(row).toMatchObject({
+        ownerName: "Kajiado Youth Trust",
+        isOrganization: true,
+      });
       expect(detail).toMatchObject({
         ownerName: "Kajiado Youth Trust",
         isOrganization: true,
@@ -1342,7 +1459,9 @@ describe("the staff queue", () => {
       const payoutId = await approved(w, 3000);
       await markPaid(w, payoutId, "SLK1A2B3C4", 28);
 
-      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, { payoutId });
+      const detail = await w.asAdmin.query(api.payouts.getPayoutForStaff, {
+        payoutId,
+      });
 
       expect(detail).toMatchObject({
         status: "PAID",
@@ -1375,7 +1494,11 @@ describe("the admin dashboard's figure for money owed", () => {
 
     // Only the first fundraiser has anything withdrawable: 1,000 less the 300
     // set aside. The PayPal money is still inside its delay.
-    expect(totals.pendingPayouts).toEqual({ count: 1, capped: false, netOwed: 700 });
+    expect(totals.pendingPayouts).toEqual({
+      count: 1,
+      capped: false,
+      netOwed: 700,
+    });
   });
 
   it("falls as payouts are paid", async () => {
@@ -1385,6 +1508,10 @@ describe("the admin dashboard's figure for money owed", () => {
 
     const totals = await w.asAdmin.query(api.admin.getPlatformTotals, {});
 
-    expect(totals.pendingPayouts).toEqual({ count: 0, capped: false, netOwed: 0 });
+    expect(totals.pendingPayouts).toEqual({
+      count: 0,
+      capped: false,
+      netOwed: 0,
+    });
   });
 });

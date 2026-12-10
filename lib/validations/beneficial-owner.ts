@@ -5,11 +5,7 @@ import {
   MAX_BENEFICIAL_OWNERS,
   ownershipProblem,
 } from "../beneficial-ownership";
-import {
-  isPlausibleIdNumber,
-  KYC_ID_TYPES,
-  normalizeIdNumber,
-} from "../kyc";
+import { isPlausibleIdNumber, KYC_ID_TYPES, normalizeIdNumber } from "../kyc";
 
 // One person on an organization's beneficial ownership register (policy 6).
 // The ID number comes out normalized, like a fundraiser's, so the same ID

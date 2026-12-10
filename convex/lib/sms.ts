@@ -69,21 +69,23 @@ const TRY_AGAIN = new Set([500, 501, 502]);
 
 // Refusals with a known cause, and what to do about each. The hint goes in the
 // log, where whoever runs GoUplift reads it.
-const KNOWN_REFUSALS: Record<number, { reason: SmsFailureReason; hint: string }> =
-  {
-    406: {
-      reason: "opted_out",
-      hint: "The number has switched off messages from businesses. A registered sender ID is the lasting fix.",
-    },
-    402: {
-      reason: "sender_not_accepted",
-      hint: "Check AFRICASTALKING_SENDER_ID: it has to be approved for this account.",
-    },
-    405: {
-      reason: "out_of_credit",
-      hint: "Top up the Africa's Talking balance.",
-    },
-  };
+const KNOWN_REFUSALS: Record<
+  number,
+  { reason: SmsFailureReason; hint: string }
+> = {
+  406: {
+    reason: "opted_out",
+    hint: "The number has switched off messages from businesses. A registered sender ID is the lasting fix.",
+  },
+  402: {
+    reason: "sender_not_accepted",
+    hint: "Check AFRICASTALKING_SENDER_ID: it has to be approved for this account.",
+  },
+  405: {
+    reason: "out_of_credit",
+    hint: "Top up the Africa's Talking balance.",
+  },
+};
 
 // What goes in the log. Short, and never the recipient's number or the code.
 function describeError(text: string, to: string, message: string): string {
@@ -206,7 +208,8 @@ function firstRecipient(text: string): Recipient | null {
   return {
     statusCode: first.statusCode,
     status: typeof first.status === "string" ? first.status : "Unknown",
-    messageId: typeof first.messageId === "string" ? first.messageId : undefined,
+    messageId:
+      typeof first.messageId === "string" ? first.messageId : undefined,
   };
 }
 

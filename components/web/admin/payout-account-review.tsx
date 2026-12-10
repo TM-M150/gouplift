@@ -37,7 +37,10 @@ type HistoryEntry = ReviewData["history"][number];
 
 const STATUS_DISPLAY: Record<
   ReviewData["status"],
-  { label: string; variant: "secondary" | "default" | "destructive" | "outline" }
+  {
+    label: string;
+    variant: "secondary" | "default" | "destructive" | "outline";
+  }
 > = {
   PENDING_REVIEW: { label: "Waiting for review", variant: "secondary" },
   VERIFIED: { label: "Verified", variant: "default" },
@@ -125,7 +128,8 @@ export function PayoutAccountReview({
   const allConfirmed = data.requiredChecks.every((check) =>
     confirmed.has(check),
   );
-  const ownerLabel = data.organization?.name ?? data.owner?.name ?? "this owner";
+  const ownerLabel =
+    data.organization?.name ?? data.owner?.name ?? "this owner";
   const accountLabel =
     data.method === "MPESA"
       ? `M-Pesa ${data.mpesaNumber ?? ""}`
@@ -200,7 +204,10 @@ export function PayoutAccountReview({
           <CardContent>
             <dl className="space-y-3">
               <Detail label="Name on the account" value={data.accountName} />
-              <Detail label="Whose account" value={PAYOUT_HOLDER_LABELS[data.holder]} />
+              <Detail
+                label="Whose account"
+                value={PAYOUT_HOLDER_LABELS[data.holder]}
+              />
               <Detail label="M-Pesa number" value={data.mpesaNumber} />
               <Detail label="Bank" value={data.bankName} />
               <Detail label="Account number" value={data.bankAccountNumber} />
@@ -245,7 +252,11 @@ export function PayoutAccountReview({
                   />
                   <Detail
                     label="Verification level"
-                    value={data.ownerTier > 0 ? `Level ${data.ownerTier}` : "Not verified"}
+                    value={
+                      data.ownerTier > 0
+                        ? `Level ${data.ownerTier}`
+                        : "Not verified"
+                    }
                   />
                 </>
               )}
@@ -276,7 +287,9 @@ export function PayoutAccountReview({
 
       {data.fundraisersUsing.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Fundraisers paid to this account</h2>
+          <h2 className="text-lg font-semibold">
+            Fundraisers paid to this account
+          </h2>
           <ul className="space-y-1 text-sm">
             {data.fundraisersUsing.map((fundraiser) => (
               <li key={fundraiser.fundraiserId}>{fundraiser.title}</li>

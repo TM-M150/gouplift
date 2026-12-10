@@ -80,7 +80,9 @@ export function TestimonialCard({
           </span>
         )}
         <span>{formatDateTime(row.createdAt)}</span>
-        {row.editedAt !== null && <span>Edited {formatDateTime(row.editedAt)}</span>}
+        {row.editedAt !== null && (
+          <span>Edited {formatDateTime(row.editedAt)}</span>
+        )}
       </div>
 
       {row.blocker && status !== "REJECTED" && (
@@ -141,7 +143,9 @@ export function TestimonialCard({
       <DecisionDialog
         open={rejectOpen}
         onOpenChange={setRejectOpen}
-        title={status === "PENDING" ? "Reject this testimonial?" : "Take it down?"}
+        title={
+          status === "PENDING" ? "Reject this testimonial?" : "Take it down?"
+        }
         description="The author isn't told your reason. It is kept in the audit log."
         confirmLabel={status === "PENDING" ? "Reject" : "Take down"}
         destructive
@@ -182,9 +186,7 @@ export function TestimonialQueue({
   return (
     <div className="space-y-3">
       {status === "PENDING" && (
-        <Badge variant="secondary">
-          {rows.length} waiting, oldest first
-        </Badge>
+        <Badge variant="secondary">{rows.length} waiting, oldest first</Badge>
       )}
       {rows.map((row) => (
         <TestimonialCard key={row._id} row={row} status={status} />

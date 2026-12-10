@@ -264,8 +264,14 @@ const addWithProof = async (
   who: Who,
   userId: Id<"users">,
   details: Partial<
-    Parameters<typeof s.asAlice.mutation<typeof api.payoutAccounts.addPayoutAccount>>[1]
-  > & { method: "MPESA" | "BANK"; holder: "OWN" | "THIRD_PARTY"; accountName: string },
+    Parameters<
+      typeof s.asAlice.mutation<typeof api.payoutAccounts.addPayoutAccount>
+    >[1]
+  > & {
+    method: "MPESA" | "BANK";
+    holder: "OWN" | "THIRD_PARTY";
+    accountName: string;
+  },
 ) =>
   who.mutation(api.payoutAccounts.addPayoutAccount, {
     ...details,
@@ -386,8 +392,12 @@ describe("addPayoutAccount: who may add what", () => {
     for (const details of [
       MPESA,
       BANK,
-      { ...MPESA, mpesaNumber: ALICE_PHONE, holder: "THIRD_PARTY" as const,
-        justification: "It is the hospital's till for the bill." },
+      {
+        ...MPESA,
+        mpesaNumber: ALICE_PHONE,
+        holder: "THIRD_PARTY" as const,
+        justification: "It is the hospital's till for the bill.",
+      },
     ]) {
       await expect(
         s.asAlice.mutation(api.payoutAccounts.addPayoutAccount, {
@@ -482,7 +492,8 @@ describe("addPayoutAccount: the details", () => {
       ...BANK,
       accountName: "Kajiado County Hospital",
       holder: "THIRD_PARTY",
-      justification: "The hospital's own account, for the invoice attached to the campaign.",
+      justification:
+        "The hospital's own account, for the invoice attached to the campaign.",
     });
     expect(await accounts(s.t)).toMatchObject([
       {
@@ -569,17 +580,29 @@ describe("addPayoutAccount: limits", () => {
 
   it("keeps the number of open accounts down, not counting closed or rejected ones", async () => {
     const s = await setup();
-    const numbers = ["0722000001", "0722000002", "0722000003", "0722000004", "0722000005"];
+    const numbers = [
+      "0722000001",
+      "0722000002",
+      "0722000003",
+      "0722000004",
+      "0722000005",
+    ];
     expect(numbers).toHaveLength(MAX_OPEN_PAYOUT_ACCOUNTS);
 
     const added = [];
     for (const mpesaNumber of numbers) {
       added.push(
-        await addWithProof(s, s.asCarol, s.ids.carol, { ...MPESA, mpesaNumber }),
+        await addWithProof(s, s.asCarol, s.ids.carol, {
+          ...MPESA,
+          mpesaNumber,
+        }),
       );
     }
     await expect(
-      addWithProof(s, s.asCarol, s.ids.carol, { ...MPESA, mpesaNumber: "0722000006" }),
+      addWithProof(s, s.asCarol, s.ids.carol, {
+        ...MPESA,
+        mpesaNumber: "0722000006",
+      }),
     ).rejects.toThrow(/up to 5 payout accounts/);
 
     // A closed account frees a place, and so does a rejected one.
@@ -590,10 +613,19 @@ describe("addPayoutAccount: limits", () => {
       payoutAccountId: added[1].payoutAccountId,
       reason: "The statement doesn't show this number.",
     });
-    await addWithProof(s, s.asCarol, s.ids.carol, { ...MPESA, mpesaNumber: "0722000006" });
-    await addWithProof(s, s.asCarol, s.ids.carol, { ...MPESA, mpesaNumber: "0722000007" });
+    await addWithProof(s, s.asCarol, s.ids.carol, {
+      ...MPESA,
+      mpesaNumber: "0722000006",
+    });
+    await addWithProof(s, s.asCarol, s.ids.carol, {
+      ...MPESA,
+      mpesaNumber: "0722000007",
+    });
     await expect(
-      addWithProof(s, s.asCarol, s.ids.carol, { ...MPESA, mpesaNumber: "0722000008" }),
+      addWithProof(s, s.asCarol, s.ids.carol, {
+        ...MPESA,
+        mpesaNumber: "0722000008",
+      }),
     ).rejects.toThrow(/up to 5 payout accounts/);
   });
 });
@@ -607,13 +639,20 @@ describe("addPayoutAccount: for an organization", () => {
 
   it("lets the organization's owner add one, to be reviewed", async () => {
     const s = await setup();
-    const result = await s.asCarol.mutation(api.payoutAccounts.addPayoutAccount, {
-      ...orgBank(s.ids.org),
-      proof: await proofFor(s.t, s.ids.carol),
-    });
+    const result = await s.asCarol.mutation(
+      api.payoutAccounts.addPayoutAccount,
+      {
+        ...orgBank(s.ids.org),
+        proof: await proofFor(s.t, s.ids.carol),
+      },
+    );
     expect(result.status).toBe("PENDING_REVIEW");
     expect(await accounts(s.t)).toMatchObject([
-      { userId: s.ids.carol, organizationId: s.ids.org, status: "PENDING_REVIEW" },
+      {
+        userId: s.ids.carol,
+        organizationId: s.ids.org,
+        status: "PENDING_REVIEW",
+      },
     ]);
   });
 
@@ -644,12 +683,16 @@ describe("addPayoutAccount: for an organization", () => {
 describe("getMyPayoutAccounts", () => {
   it("is empty for someone who isn't signed in", async () => {
     const { t } = await setup();
-    expect(await t.query(api.payoutAccounts.getMyPayoutAccounts, {})).toBeNull();
+    expect(
+      await t.query(api.payoutAccounts.getMyPayoutAccounts, {}),
+    ).toBeNull();
   });
 
   it("gives the tier and the verified number, and an empty list to start", async () => {
     const { asAlice, asBob } = await setup();
-    expect(await asAlice.query(api.payoutAccounts.getMyPayoutAccounts, {})).toEqual({
+    expect(
+      await asAlice.query(api.payoutAccounts.getMyPayoutAccounts, {}),
+    ).toEqual({
       tier: 1,
       verifiedPhone: ALICE_PHONE,
       maxOpenAccounts: MAX_OPEN_PAYOUT_ACCOUNTS,
@@ -665,9 +708,16 @@ describe("getMyPayoutAccounts", () => {
     const s = await setup();
     await addWithProof(s, s.asCarol, s.ids.carol, BANK);
 
-    const mine = await s.asCarol.query(api.payoutAccounts.getMyPayoutAccounts, {});
+    const mine = await s.asCarol.query(
+      api.payoutAccounts.getMyPayoutAccounts,
+      {},
+    );
     expect(mine?.personal).toMatchObject([
-      { bankName: "Equity Bank", bankAccountMasked: "••••••••9012", status: "PENDING_REVIEW" },
+      {
+        bankName: "Equity Bank",
+        bankAccountMasked: "••••••••9012",
+        status: "PENDING_REVIEW",
+      },
     ]);
     expect(JSON.stringify(mine)).not.toContain("0123456789012");
   });
@@ -681,14 +731,26 @@ describe("getMyPayoutAccounts", () => {
       proof: await proofFor(s.t, s.ids.carol),
     });
 
-    const owner = await s.asCarol.query(api.payoutAccounts.getMyPayoutAccounts, {});
+    const owner = await s.asCarol.query(
+      api.payoutAccounts.getMyPayoutAccounts,
+      {},
+    );
     expect(owner?.personal).toEqual([]);
-    expect(owner?.organizations.map((o) => [o.name, o.isVerified, o.accounts.length])).toEqual([
+    expect(
+      owner?.organizations.map((o) => [
+        o.name,
+        o.isVerified,
+        o.accounts.length,
+      ]),
+    ).toEqual([
       ["Kajiado Youth Trust", true, 1],
       ["Pending Trust", false, 0],
     ]);
 
-    const member = await s.asDave.query(api.payoutAccounts.getMyPayoutAccounts, {});
+    const member = await s.asDave.query(
+      api.payoutAccounts.getMyPayoutAccounts,
+      {},
+    );
     expect(member?.organizations).toEqual([]);
   });
 
@@ -704,9 +766,15 @@ describe("getMyPayoutAccounts", () => {
       payoutAccountId: closed.payoutAccountId,
     });
 
-    const mine = await s.asCarol.query(api.payoutAccounts.getMyPayoutAccounts, {});
+    const mine = await s.asCarol.query(
+      api.payoutAccounts.getMyPayoutAccounts,
+      {},
+    );
     expect(mine?.personal).toMatchObject([
-      { status: "REJECTED", rejectionReason: "The statement doesn't show this number." },
+      {
+        status: "REJECTED",
+        rejectionReason: "The statement doesn't show this number.",
+      },
     ]);
   });
 });
@@ -722,7 +790,9 @@ describe("closePayoutAccount", () => {
       { status: "CLOSED", closedAt: expect.any(Number) },
     ]);
     await expect(
-      s.asAlice.mutation(api.payoutAccounts.closePayoutAccount, { payoutAccountId }),
+      s.asAlice.mutation(api.payoutAccounts.closePayoutAccount, {
+        payoutAccountId,
+      }),
     ).rejects.toThrow(/can't be removed/);
   });
 
@@ -744,7 +814,9 @@ describe("closePayoutAccount", () => {
     const payoutAccountId = await aliceWithVerifiedAccount(s);
     for (const who of [s.asBob, s.asCarol, s.t]) {
       await expect(
-        who.mutation(api.payoutAccounts.closePayoutAccount, { payoutAccountId }),
+        who.mutation(api.payoutAccounts.closePayoutAccount, {
+          payoutAccountId,
+        }),
       ).rejects.toThrow(/not found|signed in/);
     }
     expect((await accounts(s.t))[0].status).toBe("VERIFIED");
@@ -762,7 +834,9 @@ describe("closePayoutAccount", () => {
       },
     );
     await expect(
-      s.asDave.mutation(api.payoutAccounts.closePayoutAccount, { payoutAccountId }),
+      s.asDave.mutation(api.payoutAccounts.closePayoutAccount, {
+        payoutAccountId,
+      }),
     ).rejects.toThrow(/not found/);
     await s.asCarol.mutation(api.payoutAccounts.closePayoutAccount, {
       payoutAccountId,
@@ -832,7 +906,12 @@ describe("setFundraiserPayoutAccount", () => {
 
   it("lets an account that is still waiting for review be chosen, but not paid to", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     await s.asCarol.mutation(api.payoutAccounts.setFundraiserPayoutAccount, {
       fundraiserId: s.ids.carolFundraiser,
       payoutAccountId,
@@ -879,7 +958,12 @@ describe("setFundraiserPayoutAccount", () => {
   it("only accepts the owner's own accounts", async () => {
     const s = await setup();
     const alices = await aliceWithVerifiedAccount(s);
-    const { payoutAccountId: carols } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId: carols } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
 
     // Another person's account, on a fundraiser of the right owner.
     await expect(
@@ -1005,9 +1089,7 @@ describe("changing the payout account", () => {
     expect(changes[0].note).toContain("••••9012");
     expect(changes[0].note).not.toContain("0123456789012");
 
-    vi.setSystemTime(
-      Date.now() + PAYOUT_ACCOUNT_CHANGE_HOLD_MS + 60_000,
-    );
+    vi.setSystemTime(Date.now() + PAYOUT_ACCOUNT_CHANGE_HOLD_MS + 60_000);
     expect(await eligible(s.t, s.ids.carolFundraiser)).toBe("allowed");
   });
 
@@ -1016,10 +1098,15 @@ describe("changing the payout account", () => {
     const { first } = await carolWithTwoAccounts(s);
     await choose(s, first);
 
-    const { payoutAccountId: fresh } = await addWithProof(s, s.asCarol, s.ids.carol, {
-      ...MPESA,
-      mpesaNumber: "0755 000 999",
-    });
+    const { payoutAccountId: fresh } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      {
+        ...MPESA,
+        mpesaNumber: "0755 000 999",
+      },
+    );
     await choose(s, fresh);
 
     vi.setSystemTime(Date.now() + PAYOUT_ACCOUNT_CHANGE_HOLD_MS + 60_000);
@@ -1036,10 +1123,15 @@ describe("changing the payout account", () => {
 
   it("isn't a change when the account swapped out was never verified", async () => {
     const s = await setup();
-    const { payoutAccountId: pending } = await addWithProof(s, s.asCarol, s.ids.carol, {
-      ...MPESA,
-      mpesaNumber: "0755 000 111",
-    });
+    const { payoutAccountId: pending } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      {
+        ...MPESA,
+        mpesaNumber: "0755 000 111",
+      },
+    );
     const { second } = await carolWithTwoAccounts(s);
     await choose(s, pending);
 
@@ -1047,7 +1139,9 @@ describe("changing the payout account", () => {
 
     expect((await selections(s.t))[0].changedAt).toBeUndefined();
     expect(
-      (await auditEntries(s.t)).filter((e) => e.action === "PAYOUT_ACCOUNT_CHANGED"),
+      (await auditEntries(s.t)).filter(
+        (e) => e.action === "PAYOUT_ACCOUNT_CHANGED",
+      ),
     ).toHaveLength(0);
     expect(await eligible(s.t, s.ids.carolFundraiser)).toBe("allowed");
   });
@@ -1056,7 +1150,9 @@ describe("changing the payout account", () => {
 describe("getMyPayoutDestinations", () => {
   it("is empty for someone who isn't signed in", async () => {
     const { t } = await setup();
-    expect(await t.query(api.payoutAccounts.getMyPayoutDestinations, {})).toBeNull();
+    expect(
+      await t.query(api.payoutAccounts.getMyPayoutDestinations, {}),
+    ).toBeNull();
   });
 
   it("lists the owner's fundraisers with the state of their account", async () => {
@@ -1088,11 +1184,17 @@ describe("getMyPayoutDestinations", () => {
 
   it("includes an organization's fundraisers for its owner, not the member who made them", async () => {
     const s = await setup();
-    const owner = await s.asCarol.query(api.payoutAccounts.getMyPayoutDestinations, {});
+    const owner = await s.asCarol.query(
+      api.payoutAccounts.getMyPayoutDestinations,
+      {},
+    );
     expect(owner?.map((row) => [row.title, row.organizationName])).toEqual(
       expect.arrayContaining([["Clean water", "Kajiado Youth Trust"]]),
     );
-    const member = await s.asDave.query(api.payoutAccounts.getMyPayoutDestinations, {});
+    const member = await s.asDave.query(
+      api.payoutAccounts.getMyPayoutDestinations,
+      {},
+    );
     expect(member).toEqual([]);
   });
 
@@ -1103,7 +1205,8 @@ describe("getMyPayoutDestinations", () => {
       fundraiserId: s.ids.aliceFundraiser,
       payoutAccountId,
     });
-    const reason = "Donor reported that the story is copied from another campaign.";
+    const reason =
+      "Donor reported that the story is copied from another campaign.";
     await s.asMod.mutation(api.admin.placePayoutHold, {
       fundraiserId: s.ids.aliceFundraiser,
       reason,
@@ -1120,18 +1223,29 @@ describe("getMyPayoutDestinations", () => {
 describe("who can review", () => {
   it("shows the queue and the details to staff only", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
 
     for (const outsider of [s.t, s.asAlice, s.asCarol, s.asBob]) {
       expect(
-        await outsider.query(api.payoutAccountReview.listPayoutAccountsForReview, {
-          status: "PENDING_REVIEW",
-        }),
+        await outsider.query(
+          api.payoutAccountReview.listPayoutAccountsForReview,
+          {
+            status: "PENDING_REVIEW",
+          },
+        ),
       ).toEqual([]);
       expect(
-        await outsider.query(api.payoutAccountReview.getPayoutAccountForReview, {
-          payoutAccountId,
-        }),
+        await outsider.query(
+          api.payoutAccountReview.getPayoutAccountForReview,
+          {
+            payoutAccountId,
+          },
+        ),
       ).toBeNull();
     }
     expect(
@@ -1143,7 +1257,12 @@ describe("who can review", () => {
 
   it("only lets staff decide", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     for (const outsider of [s.t, s.asAlice, s.asCarol, s.asBob]) {
       await expect(
         outsider.mutation(api.payoutAccountReview.approvePayoutAccount, {
@@ -1193,9 +1312,12 @@ describe("listPayoutAccountsForReview", () => {
     });
     expect(
       (
-        await s.asMod.query(api.payoutAccountReview.listPayoutAccountsForReview, {
-          status: "REJECTED",
-        })
+        await s.asMod.query(
+          api.payoutAccountReview.listPayoutAccountsForReview,
+          {
+            status: "REJECTED",
+          },
+        )
       ).map((row) => row._id),
     ).toEqual([a.payoutAccountId]);
   });
@@ -1214,7 +1336,12 @@ describe("listPayoutAccountsForReview", () => {
 describe("getPayoutAccountForReview", () => {
   it("gives staff the full details, a signed link to the proof and the identity on file", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, BANK);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      BANK,
+    );
 
     const review = await s.asMod.query(
       api.payoutAccountReview.getPayoutAccountForReview,
@@ -1250,7 +1377,8 @@ describe("getPayoutAccountForReview", () => {
       ...BANK,
       holder: "THIRD_PARTY",
       accountName: "Kajiado County Hospital",
-      justification: "The hospital's own account, for the invoice attached to the campaign.",
+      justification:
+        "The hospital's own account, for the invoice attached to the campaign.",
     });
     const review = await s.asMod.query(
       api.payoutAccountReview.getPayoutAccountForReview,
@@ -1315,7 +1443,12 @@ describe("getPayoutAccountForReview", () => {
 
   it("shows which fundraisers are set to be paid to it", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     await s.asCarol.mutation(api.payoutAccounts.setFundraiserPayoutAccount, {
       fundraiserId: s.ids.carolFundraiser,
       payoutAccountId,
@@ -1333,7 +1466,12 @@ describe("getPayoutAccountForReview", () => {
 describe("approvePayoutAccount", () => {
   it("verifies the account, records who confirmed what, and logs it", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
 
     await s.asMod.mutation(api.payoutAccountReview.approvePayoutAccount, {
       payoutAccountId,
@@ -1364,7 +1502,8 @@ describe("approvePayoutAccount", () => {
       ...BANK,
       holder: "THIRD_PARTY",
       accountName: "Kajiado County Hospital",
-      justification: "The hospital's own account, for the invoice attached to the campaign.",
+      justification:
+        "The hospital's own account, for the invoice attached to the campaign.",
     });
     for (const confirmedChecks of [
       [],
@@ -1390,7 +1529,12 @@ describe("approvePayoutAccount", () => {
 
   it("stores only the checks that belong to the account", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     await s.asMod.mutation(api.payoutAccountReview.approvePayoutAccount, {
       payoutAccountId,
       confirmedChecks: [...ALL_CHECKS],
@@ -1400,7 +1544,12 @@ describe("approvePayoutAccount", () => {
 
   it("refuses a decision that has already been made", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     await s.asMod.mutation(api.payoutAccountReview.approvePayoutAccount, {
       payoutAccountId,
       confirmedChecks: [...OWN_CHECKS],
@@ -1422,7 +1571,12 @@ describe("approvePayoutAccount", () => {
 
   it("won't let staff approve their own account", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asMod, s.ids.mod, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asMod,
+      s.ids.mod,
+      MPESA,
+    );
 
     const review = await s.asMod.query(
       api.payoutAccountReview.getPayoutAccountForReview,
@@ -1507,7 +1661,12 @@ describe("approvePayoutAccount", () => {
 
   it("lets a fundraiser be paid out once their chosen account is verified", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     await s.asCarol.mutation(api.payoutAccounts.setFundraiserPayoutAccount, {
       fundraiserId: s.ids.carolFundraiser,
       payoutAccountId,
@@ -1526,7 +1685,12 @@ describe("approvePayoutAccount", () => {
 describe("rejectPayoutAccount", () => {
   it("records the reason, who rejected, and logs it", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     const reason = "The statement doesn't show this number.";
 
     await s.asMod.mutation(api.payoutAccountReview.rejectPayoutAccount, {
@@ -1553,7 +1717,12 @@ describe("rejectPayoutAccount", () => {
 
   it("needs a real reason", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     for (const reason of ["", "   ", "too short"]) {
       await expect(
         s.asMod.mutation(api.payoutAccountReview.rejectPayoutAccount, {
@@ -1567,7 +1736,12 @@ describe("rejectPayoutAccount", () => {
 
   it("shows up in the review history", async () => {
     const s = await setup();
-    const { payoutAccountId } = await addWithProof(s, s.asCarol, s.ids.carol, MPESA);
+    const { payoutAccountId } = await addWithProof(
+      s,
+      s.asCarol,
+      s.ids.carol,
+      MPESA,
+    );
     await s.asMod.mutation(api.payoutAccountReview.rejectPayoutAccount, {
       payoutAccountId,
       reason: "The statement doesn't show this number.",

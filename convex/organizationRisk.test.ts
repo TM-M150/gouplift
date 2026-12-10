@@ -27,7 +27,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -36,8 +40,10 @@ vi.mock("./auth", () => ({
 const modules = import.meta.glob("./**/*.ts");
 type T = TestConvex<typeof schema>;
 
-const FUNDS = "Member contributions and a county grant, per the audited accounts.";
-const WEALTH = "Family business income, confirmed with the KRA PIN certificate.";
+const FUNDS =
+  "Member contributions and a county grant, per the audited accounts.";
+const WEALTH =
+  "Family business income, confirmed with the KRA PIN certificate.";
 
 // The documents "Other registered body" must supply, all approved.
 const REQUIRED_DOCS = [
@@ -175,7 +181,8 @@ const CLEAN = {
 function verify(
   who: Who,
   organizationId: Id<"organizations">,
-  overrides: Partial<Parameters<Who["mutation"]>[1]> & Record<string, unknown> = {},
+  overrides: Partial<Parameters<Who["mutation"]>[1]> &
+    Record<string, unknown> = {},
 ) {
   return who.mutation(api.admin.verifyOrganization, {
     organizationId,
@@ -188,7 +195,9 @@ const profileOf = (t: T, organizationId: Id<"organizations">) =>
   t.run((ctx) =>
     ctx.db
       .query("organizationRiskProfiles")
-      .withIndex("by_organizationId", (q) => q.eq("organizationId", organizationId))
+      .withIndex("by_organizationId", (q) =>
+        q.eq("organizationId", organizationId),
+      )
       .first(),
   );
 const orgOf = (t: T, id: Id<"organizations">) => t.run((ctx) => ctx.db.get(id));
@@ -196,7 +205,9 @@ const logOf = (t: T, organizationId: Id<"organizations">) =>
   t.run((ctx) =>
     ctx.db
       .query("adminAuditLog")
-      .withIndex("by_organizationId", (q) => q.eq("organizationId", organizationId))
+      .withIndex("by_organizationId", (q) =>
+        q.eq("organizationId", organizationId),
+      )
       .collect(),
   );
 
@@ -245,7 +256,9 @@ describe("verifying an organization", () => {
   it("refuses a reviewer who created the organization", async () => {
     const s = await setup();
     const org = await makeOrg(s, { createdBy: s.ids.mod });
-    await expect(verify(s.asMod, org)).rejects.toThrow(/organization you created/);
+    await expect(verify(s.asMod, org)).rejects.toThrow(
+      /organization you created/,
+    );
     // Not even the MLRO's own.
     const adminOrg = await makeOrg(s, { createdBy: s.ids.admin });
     await expect(verify(s.asAdmin, adminOrg)).rejects.toThrow(
@@ -271,7 +284,9 @@ describe("verifying an organization", () => {
     const s = await setup();
     const org = await makeOrg(s, { owners: [] });
 
-    await expect(verify(s.asMod, org)).rejects.toThrow(/senior managing official/);
+    await expect(verify(s.asMod, org)).rejects.toThrow(
+      /senior managing official/,
+    );
 
     await s.asMod.mutation(api.beneficialOwners.addBeneficialOwner, {
       organizationId: org,
@@ -313,7 +328,9 @@ describe("verifying an organization", () => {
         },
       ],
     });
-    await expect(verify(s.asMod, org)).rejects.toThrow(/only recorded when nobody/);
+    await expect(verify(s.asMod, org)).rejects.toThrow(
+      /only recorded when nobody/,
+    );
   });
 
   it("ignores an EDD record where the rating doesn't call for one", async () => {
@@ -328,10 +345,16 @@ describe("verifying an organization", () => {
   describe("needing the MLRO", () => {
     it("lets only the MLRO verify an organization registered abroad (policy 5.8)", async () => {
       const s = await setup();
-      const org = await makeOrg(s, { declaration: { registeredCountry: "GB" } });
+      const org = await makeOrg(s, {
+        declaration: { registeredCountry: "GB" },
+      });
 
-      await expect(verify(s.asMod, org)).rejects.toThrow(/needs the MLRO's approval/);
-      await expect(verify(s.asAdmin, org)).rejects.toThrow(/where the funds come from/);
+      await expect(verify(s.asMod, org)).rejects.toThrow(
+        /needs the MLRO's approval/,
+      );
+      await expect(verify(s.asAdmin, org)).rejects.toThrow(
+        /where the funds come from/,
+      );
 
       await verify(s.asAdmin, org, { edd: { sourceOfFunds: FUNDS } });
 
@@ -347,8 +370,12 @@ describe("verifying an organization", () => {
 
     it("lets only the MLRO verify one expecting more than the Level 2 limit", async () => {
       const s = await setup();
-      const org = await makeOrg(s, { declaration: { expectedAmountKes: 5_000_000 } });
-      await expect(verify(s.asMod, org)).rejects.toThrow(/needs the MLRO's approval/);
+      const org = await makeOrg(s, {
+        declaration: { expectedAmountKes: 5_000_000 },
+      });
+      await expect(verify(s.asMod, org)).rejects.toThrow(
+        /needs the MLRO's approval/,
+      );
       await verify(s.asAdmin, org, { edd: { sourceOfFunds: FUNDS } });
       expect((await profileOf(s.t, org))?.rating).toBe("HIGH");
     });
@@ -363,26 +390,37 @@ describe("verifying an organization", () => {
       await expect(verify(s.asMod, org, change)).rejects.toThrow(
         /needs the MLRO's approval/,
       );
-      await verify(s.asAdmin, org, { ...change, edd: { sourceOfFunds: FUNDS } });
+      await verify(s.asAdmin, org, {
+        ...change,
+        edd: { sourceOfFunds: FUNDS },
+      });
       expect((await profileOf(s.t, org))?.rating).toBe("HIGH");
     });
 
     it("treats an owner who declared a PEP as one, and needs their source of wealth (policy 7)", async () => {
       const s = await setup();
       const org = await makeOrg(s, {
-        declaration: { pepDeclared: true, pepDetails: "The treasurer is a county MCA" },
+        declaration: {
+          pepDeclared: true,
+          pepDetails: "The treasurer is a county MCA",
+        },
         owners: [{ ...OWNER_MAJORITY, pepDeclared: true }, OWNER_MINORITY],
       });
 
       // They can't be cleared by saying they aren't.
-      await expect(verify(s.asAdmin, org)).rejects.toThrow(/senior public position/);
+      await expect(verify(s.asAdmin, org)).rejects.toThrow(
+        /senior public position/,
+      );
       // Only the MLRO deals with a PEP.
       await expect(verify(s.asMod, org, { pepOutcome: "PEP" })).rejects.toThrow(
         /needs the MLRO's approval/,
       );
       // Funds alone aren't enough for a PEP.
       await expect(
-        verify(s.asAdmin, org, { pepOutcome: "PEP", edd: { sourceOfFunds: FUNDS } }),
+        verify(s.asAdmin, org, {
+          pepOutcome: "PEP",
+          edd: { sourceOfFunds: FUNDS },
+        }),
       ).rejects.toThrow(/source of wealth/);
 
       await verify(s.asAdmin, org, {
@@ -414,9 +452,13 @@ describe("verifying an organization", () => {
 
     it("leaves nothing behind when the MLRO's approval is refused", async () => {
       const s = await setup();
-      const org = await makeOrg(s, { declaration: { registeredCountry: "GB" } });
+      const org = await makeOrg(s, {
+        declaration: { registeredCountry: "GB" },
+      });
       await expect(verify(s.asMod, org)).rejects.toThrow();
-      expect((await orgOf(s.t, org))?.verificationStatus).toBe("PENDING_REVIEW");
+      expect((await orgOf(s.t, org))?.verificationStatus).toBe(
+        "PENDING_REVIEW",
+      );
       expect(await profileOf(s.t, org)).toBeNull();
       expect(await logOf(s.t, org)).toEqual([]);
     });
@@ -450,7 +492,9 @@ describe("passing an organization to the MLRO", () => {
 
   it("flags in the queue one that will need the MLRO from what it declared", async () => {
     const s = await setup();
-    const abroad = await makeOrg(s, { declaration: { registeredCountry: "GB" } });
+    const abroad = await makeOrg(s, {
+      declaration: { registeredCountry: "GB" },
+    });
     const ordinary = await makeOrg(s);
 
     const queue = await s.asMod.query(api.admin.listOrganizationsForReview, {
@@ -463,7 +507,10 @@ describe("passing an organization to the MLRO", () => {
   it("flags one with an owner who declared a PEP", async () => {
     const s = await setup();
     const org = await makeOrg(s, {
-      declaration: { pepDeclared: true, pepDetails: "The treasurer is a county MCA" },
+      declaration: {
+        pepDeclared: true,
+        pepDetails: "The treasurer is a county MCA",
+      },
       owners: [{ ...OWNER_MAJORITY, pepDeclared: true }, OWNER_MINORITY],
     });
     const queue = await s.asMod.query(api.admin.listOrganizationsForReview, {
@@ -531,9 +578,12 @@ describe("passing an organization to the MLRO", () => {
     expect((await orgOf(s.t, org))?.escalatedAt).toBeDefined();
 
     const slug = (await orgOf(s.t, org))!.slug;
-    const seen = await s.asAlice.query(api.organizations.getOrganizationBySlug, {
-      slug,
-    });
+    const seen = await s.asAlice.query(
+      api.organizations.getOrganizationBySlug,
+      {
+        slug,
+      },
+    );
     expect(seen?.name).toBeDefined();
     for (const field of [
       "escalatedAt",
@@ -548,11 +598,14 @@ describe("passing an organization to the MLRO", () => {
       expect(seen).not.toHaveProperty(field);
     }
 
-    const mine = await s.asAlice.query(api.organizations.getMyOrganizations, {});
-    expect(mine.find((o) => o._id === org)).not.toHaveProperty("escalatedAt");
-    expect(JSON.stringify(toMemberOrganization((await orgOf(s.t, org))!))).not.toContain(
-      "escalatedAt",
+    const mine = await s.asAlice.query(
+      api.organizations.getMyOrganizations,
+      {},
     );
+    expect(mine.find((o) => o._id === org)).not.toHaveProperty("escalatedAt");
+    expect(
+      JSON.stringify(toMemberOrganization((await orgOf(s.t, org))!)),
+    ).not.toContain("escalatedAt");
   });
 });
 
@@ -570,7 +623,10 @@ describe("what staff see when they review an organization", () => {
       expectedAmountKes: 500_000,
       pepDeclared: false,
     });
-    expect(view?.owners.map((o) => o.idNumber)).toEqual(["23456789", "34567890"]);
+    expect(view?.owners.map((o) => o.idNumber)).toEqual([
+      "23456789",
+      "34567890",
+    ]);
     expect(view?.ownersProblem).toBeNull();
     expect(view?.viewerIsMlro).toBe(false);
     expect(view?.canVerify).toBe(true);
@@ -582,10 +638,14 @@ describe("what staff see when they review an organization", () => {
     const s = await setup();
     const org = await makeOrg(s);
     expect(
-      await s.asBob.query(api.admin.getOrganizationForReview, { organizationId: org }),
+      await s.asBob.query(api.admin.getOrganizationForReview, {
+        organizationId: org,
+      }),
     ).toBeNull();
     expect(
-      await s.asAlice.query(api.admin.getOrganizationForReview, { organizationId: org }),
+      await s.asAlice.query(api.admin.getOrganizationForReview, {
+        organizationId: org,
+      }),
     ).toBeNull();
     expect(
       await s.asBob.query(api.admin.listOrganizationsForReview, {
@@ -664,9 +724,7 @@ describe("keeping the register of owners", () => {
     await s.asMod.mutation(api.beneficialOwners.removeBeneficialOwner, {
       ownerId: rows[0]._id,
     });
-    expect(
-      await s.t.run((ctx) => ctx.db.get(rows[0]._id)),
-    ).toBeNull();
+    expect(await s.t.run((ctx) => ctx.db.get(rows[0]._id))).toBeNull();
 
     const log = await logOf(s.t, org);
     expect(log.map((e) => e.action)).toEqual([
@@ -685,18 +743,18 @@ describe("keeping the register of owners", () => {
         owner: owner as never,
       });
 
-    await expect(add({ ...OWNER_MAJORITY, fullName: "W Kamau", ownershipPercent: 10 })).rejects.toThrow(
-      /already listed/,
-    );
-    await expect(add({ ...OWNER_MINORITY, ownershipPercent: 50 })).rejects.toThrow(
-      /more than 100%/,
-    );
+    await expect(
+      add({ ...OWNER_MAJORITY, fullName: "W Kamau", ownershipPercent: 10 }),
+    ).rejects.toThrow(/already listed/);
+    await expect(
+      add({ ...OWNER_MINORITY, ownershipPercent: 50 }),
+    ).rejects.toThrow(/more than 100%/);
     await expect(add({ ...OWNER_MINORITY, idNumber: "12" })).rejects.toThrow(
       /National ID number/,
     );
-    await expect(add({ ...OWNER_MINORITY, residenceCountry: "ZZ" })).rejects.toThrow(
-      /country/,
-    );
+    await expect(
+      add({ ...OWNER_MINORITY, residenceCountry: "ZZ" }),
+    ).rejects.toThrow(/country/);
     // Without that, a second owner is fine.
     await add(OWNER_MINORITY);
   });
@@ -738,7 +796,10 @@ describe("keeping the register of owners", () => {
 
     // But not once it has been rated.
     await s.t.run((ctx) =>
-      insertOrgRiskProfile(ctx, { organizationId: verified, ratedBy: s.ids.admin }),
+      insertOrgRiskProfile(ctx, {
+        organizationId: verified,
+        ratedBy: s.ids.admin,
+      }),
     );
     await expect(
       s.asAdmin.mutation(api.beneficialOwners.addBeneficialOwner, {
@@ -763,7 +824,11 @@ describe("rating an organization verified before risk was rated", () => {
     expectedAmountKes: 800_000,
     ...CLEAN,
   };
-  const rate = (who: Who, organizationId: Id<"organizations">, o: Record<string, unknown> = {}) =>
+  const rate = (
+    who: Who,
+    organizationId: Id<"organizations">,
+    o: Record<string, unknown> = {},
+  ) =>
     who.mutation(api.organizationRisk.rateOrganization, {
       organizationId,
       registeredCountry: RATE.registeredCountry,
@@ -786,8 +851,11 @@ describe("rating an organization verified before risk was rated", () => {
     const s = await setup();
     const org = await makeOrg(s, { status: "VERIFIED", declared: false });
     expect(
-      (await s.asAdmin.query(api.admin.getOrganizationForReview, { organizationId: org }))
-        ?.canRate,
+      (
+        await s.asAdmin.query(api.admin.getOrganizationForReview, {
+          organizationId: org,
+        })
+      )?.canRate,
     ).toBe(true);
 
     await rate(s.asAdmin, org);
@@ -798,24 +866,33 @@ describe("rating an organization verified before risk was rated", () => {
       residenceCountry: "KE",
       ratedBy: s.ids.admin,
     });
+    expect((await logOf(s.t, org)).some((e) => e.action === "RISK_RATED")).toBe(
+      true,
+    );
     expect(
-      (await logOf(s.t, org)).some((e) => e.action === "RISK_RATED"),
-    ).toBe(true);
-    expect(
-      (await s.asAdmin.query(api.admin.getOrganizationForReview, { organizationId: org }))
-        ?.canRate,
+      (
+        await s.asAdmin.query(api.admin.getOrganizationForReview, {
+          organizationId: org,
+        })
+      )?.canRate,
     ).toBe(false);
   });
 
   it("needs the register to be acceptable and an EDD record where the rating calls for one", async () => {
     const s = await setup();
-    const noOwners = await makeOrg(s, { status: "VERIFIED", declared: false, owners: [] });
-    await expect(rate(s.asAdmin, noOwners)).rejects.toThrow(/senior managing official/);
+    const noOwners = await makeOrg(s, {
+      status: "VERIFIED",
+      declared: false,
+      owners: [],
+    });
+    await expect(rate(s.asAdmin, noOwners)).rejects.toThrow(
+      /senior managing official/,
+    );
 
     const org = await makeOrg(s, { status: "VERIFIED", declared: false });
-    await expect(rate(s.asAdmin, org, { registeredCountry: "GB" })).rejects.toThrow(
-      /where the funds come from/,
-    );
+    await expect(
+      rate(s.asAdmin, org, { registeredCountry: "GB" }),
+    ).rejects.toThrow(/where the funds come from/);
     await rate(s.asAdmin, org, {
       registeredCountry: "GB",
       edd: { sourceOfFunds: FUNDS },
@@ -826,33 +903,53 @@ describe("rating an organization verified before risk was rated", () => {
   it("checks what it is given", async () => {
     const s = await setup();
     const org = await makeOrg(s, { status: "VERIFIED", declared: false });
-    await expect(rate(s.asAdmin, org, { registeredCountry: "ZZ" })).rejects.toThrow(/country/);
-    await expect(rate(s.asAdmin, org, { expectedAmountKes: 0 })).rejects.toThrow(/whole shillings/);
-    await expect(rate(s.asAdmin, org, { expectedAmountKes: 1.5 })).rejects.toThrow(/whole shillings/);
+    await expect(
+      rate(s.asAdmin, org, { registeredCountry: "ZZ" }),
+    ).rejects.toThrow(/country/);
+    await expect(
+      rate(s.asAdmin, org, { expectedAmountKes: 0 }),
+    ).rejects.toThrow(/whole shillings/);
+    await expect(
+      rate(s.asAdmin, org, { expectedAmountKes: 1.5 }),
+    ).rejects.toThrow(/whole shillings/);
   });
 
   it("only rates a verified organization, once, and not the MLRO's own", async () => {
     const s = await setup();
     const pending = await makeOrg(s, { declared: false });
-    await expect(rate(s.asAdmin, pending)).rejects.toThrow(/Only a verified organization/);
+    await expect(rate(s.asAdmin, pending)).rejects.toThrow(
+      /Only a verified organization/,
+    );
 
     const org = await makeOrg(s, { status: "VERIFIED", declared: false });
     await rate(s.asAdmin, org);
     await expect(rate(s.asAdmin, org)).rejects.toThrow(/already been rated/);
 
-    const own = await makeOrg(s, { status: "VERIFIED", declared: false, createdBy: s.ids.admin });
-    await expect(rate(s.asAdmin, own)).rejects.toThrow(/organization you created/);
+    const own = await makeOrg(s, {
+      status: "VERIFIED",
+      declared: false,
+      createdBy: s.ids.admin,
+    });
+    await expect(rate(s.asAdmin, own)).rejects.toThrow(
+      /organization you created/,
+    );
   });
 });
 
 describe("the MLRO's changes to an organization's rating", () => {
   async function rated(
     s: Setup,
-    change: Parameters<typeof insertOrgRiskProfile>[1] extends infer I ? Partial<I> : never = {},
+    change: Parameters<typeof insertOrgRiskProfile>[1] extends infer I
+      ? Partial<I>
+      : never = {},
   ) {
     const org = await makeOrg(s, { status: "VERIFIED" });
     const profileId = await s.t.run((ctx) =>
-      insertOrgRiskProfile(ctx, { organizationId: org, ratedBy: s.ids.mod, ...change } as never),
+      insertOrgRiskProfile(ctx, {
+        organizationId: org,
+        ratedBy: s.ids.mod,
+        ...change,
+      } as never),
     );
     return { org, profileId };
   }
@@ -881,26 +978,37 @@ describe("the MLRO's changes to an organization's rating", () => {
       expect(profile!.nextReviewDue - profile!.ratedAt).toBe(365 * DAY_MS);
       expect(profile?.eddCompletedAt).toBeUndefined();
 
-      const entry = (await logOf(s.t, org)).find((e) => e.action === "RISK_OVERRIDDEN");
-      expect(entry).toMatchObject({ statusBefore: "MEDIUM", statusAfter: "HIGH" });
+      const entry = (await logOf(s.t, org)).find(
+        (e) => e.action === "RISK_OVERRIDDEN",
+      );
+      expect(entry).toMatchObject({
+        statusBefore: "MEDIUM",
+        statusAfter: "HIGH",
+      });
     });
 
     it("needs a reason, a real change, and the MLRO", async () => {
       const s = await setup();
       const { org } = await rated(s);
-      const override = (who: Who, rating: "LOW" | "MEDIUM" | "HIGH", reason: string) =>
+      const override = (
+        who: Who,
+        rating: "LOW" | "MEDIUM" | "HIGH",
+        reason: string,
+      ) =>
         who.mutation(api.organizationRisk.overrideOrganizationRisk, {
           organizationId: org,
           rating,
           reason,
         });
-      await expect(override(s.asAdmin, "HIGH", "too short")).rejects.toThrow(/at least 10 characters/);
-      await expect(override(s.asAdmin, "MEDIUM", "It is already Medium.")).rejects.toThrow(
-        /already rated/,
+      await expect(override(s.asAdmin, "HIGH", "too short")).rejects.toThrow(
+        /at least 10 characters/,
       );
-      await expect(override(s.asMod, "HIGH", "I am not the MLRO.")).rejects.toThrow(
-        /Only the MLRO/,
-      );
+      await expect(
+        override(s.asAdmin, "MEDIUM", "It is already Medium."),
+      ).rejects.toThrow(/already rated/);
+      await expect(
+        override(s.asMod, "HIGH", "I am not the MLRO."),
+      ).rejects.toThrow(/Only the MLRO/);
     });
 
     it("never takes a PEP below High (policy 7.2)", async () => {
@@ -954,7 +1062,9 @@ describe("the MLRO's changes to an organization's rating", () => {
             updatedAt: Date.now(),
           });
           const fundraiser = await ctx.db.get(fundraiserId);
-          return (await getPayoutBlockers(ctx, fundraiser!, Date.now())).map((b) => b.code);
+          return (await getPayoutBlockers(ctx, fundraiser!, Date.now())).map(
+            (b) => b.code,
+          );
         });
       // Nothing about risk stands in its way. (It has no payout account here.)
       expect(await blockers()).not.toContain("EDD_REQUIRED");
@@ -966,7 +1076,10 @@ describe("the MLRO's changes to an organization's rating", () => {
       });
 
       const profile = await profileOf(s.t, org);
-      expect(profile).toMatchObject({ mlroFlagged: true, eddReasons: ["MLRO_FLAGGED"] });
+      expect(profile).toMatchObject({
+        mlroFlagged: true,
+        eddReasons: ["MLRO_FLAGGED"],
+      });
       expect(await blockers()).toContain("EDD_REQUIRED");
 
       await s.asAdmin.mutation(api.organizationRisk.recordOrganizationEdd, {
@@ -984,12 +1097,16 @@ describe("the MLRO's changes to an organization's rating", () => {
           organizationId: org,
           reason,
         });
-      await expect(flag(s.asAdmin, "no")).rejects.toThrow(/at least 10 characters/);
-      await expect(flag(s.asMod, "Looks wrong to me.")).rejects.toThrow(/Only the MLRO/);
-      await flag(s.asAdmin, "A donor says the chair is not who they claim.");
-      await expect(flag(s.asAdmin, "Flagging it a second time.")).rejects.toThrow(
-        /already flagged/,
+      await expect(flag(s.asAdmin, "no")).rejects.toThrow(
+        /at least 10 characters/,
       );
+      await expect(flag(s.asMod, "Looks wrong to me.")).rejects.toThrow(
+        /Only the MLRO/,
+      );
+      await flag(s.asAdmin, "A donor says the chair is not who they claim.");
+      await expect(
+        flag(s.asAdmin, "Flagging it a second time."),
+      ).rejects.toThrow(/already flagged/);
     });
 
     it("reopens EDD that was done for another reason", async () => {
@@ -1013,7 +1130,10 @@ describe("the MLRO's changes to an organization's rating", () => {
       const s = await setup();
       const { org, profileId } = await rated(s, { pepOutcome: "PEP" });
       await s.t.run((ctx) =>
-        ctx.db.patch(profileId, { eddCompletedAt: undefined, eddCompletedBy: undefined }),
+        ctx.db.patch(profileId, {
+          eddCompletedAt: undefined,
+          eddCompletedBy: undefined,
+        }),
       );
       const record = (who: Who, edd: Record<string, string>) =>
         who.mutation(api.organizationRisk.recordOrganizationEdd, {
@@ -1021,15 +1141,15 @@ describe("the MLRO's changes to an organization's rating", () => {
           edd: edd as never,
         });
 
-      await expect(record(s.asAdmin, { sourceOfFunds: "short" })).rejects.toThrow(
-        /where the funds come from/,
-      );
+      await expect(
+        record(s.asAdmin, { sourceOfFunds: "short" }),
+      ).rejects.toThrow(/where the funds come from/);
       await expect(record(s.asAdmin, { sourceOfFunds: FUNDS })).rejects.toThrow(
         /source of wealth/,
       );
-      await expect(record(s.asMod, { sourceOfFunds: FUNDS, sourceOfWealth: WEALTH })).rejects.toThrow(
-        /Only the MLRO/,
-      );
+      await expect(
+        record(s.asMod, { sourceOfFunds: FUNDS, sourceOfWealth: WEALTH }),
+      ).rejects.toThrow(/Only the MLRO/);
 
       await record(s.asAdmin, {
         sourceOfFunds: FUNDS,
@@ -1062,7 +1182,10 @@ describe("the MLRO's changes to an organization's rating", () => {
 
   it("can't be done by the MLRO to an organization they created", async () => {
     const s = await setup();
-    const org = await makeOrg(s, { status: "VERIFIED", createdBy: s.ids.admin });
+    const org = await makeOrg(s, {
+      status: "VERIFIED",
+      createdBy: s.ids.admin,
+    });
     await s.t.run((ctx) =>
       insertOrgRiskProfile(ctx, { organizationId: org, ratedBy: s.ids.mod }),
     );

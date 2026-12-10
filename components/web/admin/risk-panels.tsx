@@ -287,7 +287,13 @@ export function EddFields({
 
 // ---- After approving: the profile and the MLRO's tools ----------------------
 
-export function Detail({ label, value }: { label: string; value: React.ReactNode }) {
+export function Detail({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
   if (value === null || value === undefined || value === "") return null;
   return (
     <div className="space-y-0.5">

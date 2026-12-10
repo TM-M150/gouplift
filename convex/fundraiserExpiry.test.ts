@@ -31,7 +31,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -61,8 +65,12 @@ describe("Nairobi dates", () => {
   it("names the calendar day in Nairobi, not in UTC", () => {
     // 22:30 UTC on the 9th is already 01:30 on the 10th in Nairobi.
     expect(nairobiDateString(Date.UTC(2026, 10, 9, 22, 30))).toBe("2026-11-10");
-    expect(nairobiDateString(Date.UTC(2026, 10, 9, 20, 59, 59))).toBe("2026-11-09");
-    expect(nairobiDateString(Date.UTC(2026, 10, 9, 21, 0, 0))).toBe("2026-11-10");
+    expect(nairobiDateString(Date.UTC(2026, 10, 9, 20, 59, 59))).toBe(
+      "2026-11-09",
+    );
+    expect(nairobiDateString(Date.UTC(2026, 10, 9, 21, 0, 0))).toBe(
+      "2026-11-10",
+    );
   });
 
   it("an end date is the last millisecond of that day in Nairobi", () => {
@@ -73,7 +81,14 @@ describe("Nairobi dates", () => {
   });
 
   it("rejects text that isn't a real date", () => {
-    for (const bad of ["", "tomorrow", "2026-13-01", "2026-02-31", "2026-1-5", "26-11-09"]) {
+    for (const bad of [
+      "",
+      "tomorrow",
+      "2026-13-01",
+      "2026-02-31",
+      "2026-1-5",
+      "26-11-09",
+    ]) {
       expect(endOfNairobiDay(bad)).toBeNull();
     }
   });
@@ -125,7 +140,9 @@ describe("the allowed range", () => {
   });
 
   it("checks a stored timestamp the same way", () => {
-    expect(endDateProblem(NOW, NOW)).toBe("The end date must be in the future.");
+    expect(endDateProblem(NOW, NOW)).toBe(
+      "The end date must be in the future.",
+    );
     expect(endDateProblem(NOW + 1, NOW)).toBeNull();
     expect(endDateProblem(NOW + 400 * DAY, NOW)).toMatch(/up to 365 days/);
     expect(endDateProblem(Number.NaN, NOW)).toBe("Choose a valid end date.");
@@ -206,7 +223,9 @@ describe("the create form's end date", () => {
 
   it("turns away a missing, past or too-distant date with a plain message", () => {
     expect(messageFor("")).toBe("Choose an end date.");
-    expect(messageFor("2026-11-08")).toBe("The end date must be in the future.");
+    expect(messageFor("2026-11-08")).toBe(
+      "The end date must be in the future.",
+    );
     expect(messageFor("2028-01-01")).toMatch(/up to 365 days/);
   });
 });
@@ -334,7 +353,9 @@ describe("the expiry sweep", () => {
   it("doesn't touch money or counts", async () => {
     const { t, creator } = await setup();
     const id = await makeFundraiser(t, creator, "ACTIVE", NOW - HOUR);
-    await t.run((ctx) => ctx.db.patch(id, { amountRaised: 42000, donorCount: 9 }));
+    await t.run((ctx) =>
+      ctx.db.patch(id, { amountRaised: 42000, donorCount: 9 }),
+    );
 
     await sweep(t);
 
@@ -388,10 +409,11 @@ describe("the expiry sweep", () => {
 
     // One run does one batch and queues the rest.
     await sweep(t);
-    const afterOne = await t.run(async (ctx) =>
-      (await ctx.db.query("fundraisers").collect()).filter(
-        (f) => f.status === "EXPIRED",
-      ).length,
+    const afterOne = await t.run(
+      async (ctx) =>
+        (await ctx.db.query("fundraisers").collect()).filter(
+          (f) => f.status === "EXPIRED",
+        ).length,
     );
     expect(afterOne).toBe(100);
 
@@ -499,7 +521,10 @@ describe("extending an end date", () => {
 
     await extend(asCreator, id, later);
 
-    expect(await get(t, id)).toMatchObject({ endDate: later, status: "ACTIVE" });
+    expect(await get(t, id)).toMatchObject({
+      endDate: later,
+      status: "ACTIVE",
+    });
   });
 
   it("lets an admin extend someone else's fundraiser, like editing it", async () => {

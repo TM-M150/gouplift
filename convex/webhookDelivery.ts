@@ -194,7 +194,8 @@ export const recordAttempt = internalMutation({
     }
 
     const giveUp =
-      outcome.error === "endpoint_disabled" || attempts >= MAX_DELIVERY_ATTEMPTS;
+      outcome.error === "endpoint_disabled" ||
+      attempts >= MAX_DELIVERY_ATTEMPTS;
     if (giveUp) {
       await ctx.db.patch(args.deliveryId, {
         status: "FAILED",
@@ -238,9 +239,13 @@ export const purgeDeliveries = internalMutation({
     }
 
     if (batch.length === PURGE_BATCH) {
-      await ctx.scheduler.runAfter(0, internal.webhookDelivery.purgeDeliveries, {
-        endpointId: args.endpointId,
-      });
+      await ctx.scheduler.runAfter(
+        0,
+        internal.webhookDelivery.purgeDeliveries,
+        {
+          endpointId: args.endpointId,
+        },
+      );
     }
     return null;
   },

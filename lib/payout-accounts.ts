@@ -24,10 +24,7 @@ export const PAYOUT_HOLDER_LABELS: Record<PayoutHolder, string> = {
 };
 
 export type PayoutAccountStatus =
-  | "PENDING_REVIEW"
-  | "VERIFIED"
-  | "REJECTED"
-  | "CLOSED";
+  "PENDING_REVIEW" | "VERIFIED" | "REJECTED" | "CLOSED";
 
 /** How an account became verified. */
 export type PayoutVerifiedVia = "KYC_PHONE" | "STAFF_REVIEW";

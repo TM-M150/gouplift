@@ -203,8 +203,12 @@ export function OrganizationReview({
   const slots = data.organizationType
     ? getDocumentSlots(data.organizationType)
     : [];
-  const slotOrder = new Map(slots.map((slot, index) => [slot.documentType, index]));
-  const slotLabels = new Map(slots.map((slot) => [slot.documentType, slot.label]));
+  const slotOrder = new Map(
+    slots.map((slot, index) => [slot.documentType, index]),
+  );
+  const slotLabels = new Map(
+    slots.map((slot) => [slot.documentType, slot.label]),
+  );
   const labelFor = (documentType: string) =>
     slotLabels.get(documentType as (typeof slots)[number]["documentType"]) ??
     documentType.replaceAll("_", " ").toLowerCase();
@@ -215,7 +219,10 @@ export function OrganizationReview({
       (slotOrder.get(b.documentType) ?? 99),
   );
   const documentLabels = new Map(
-    data.documents.map((doc) => [doc._id as string, labelFor(doc.documentType)]),
+    data.documents.map((doc) => [
+      doc._id as string,
+      labelFor(doc.documentType),
+    ]),
   );
 
   const isPending = data.verificationStatus === "PENDING_REVIEW";
@@ -428,14 +435,16 @@ export function OrganizationReview({
                 <Detail label="Who and what role" value={declared.pepDetails} />
                 <Detail
                   label="Confirmed its purpose isn't a prohibited one"
-                  value={declared.prohibitedActivitiesAcknowledged ? "Yes" : "No"}
+                  value={
+                    declared.prohibitedActivitiesAcknowledged ? "Yes" : "No"
+                  }
                 />
               </dl>
               {data.anyPepDeclared && (
                 <p role="alert" className="text-destructive">
-                  Someone who runs, owns or controls this organization says
-                  they hold a senior public position, so it is rated High and
-                  the MLRO has to approve it.
+                  Someone who runs, owns or controls this organization says they
+                  hold a senior public position, so it is rated High and the
+                  MLRO has to approve it.
                 </p>
               )}
             </>
@@ -486,9 +495,9 @@ export function OrganizationReview({
           <CardHeader>
             <CardTitle>Risk check</CardTitle>
             <CardDescription>
-              Screen the organization and the people listed above, then say
-              what you found. The rating comes from this and from what it
-              declared. Staff only: never tell the organization about it.
+              Screen the organization and the people listed above, then say what
+              you found. The rating comes from this and from what it declared.
+              Staff only: never tell the organization about it.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">

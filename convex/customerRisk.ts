@@ -45,7 +45,9 @@ async function loadSubject(
   const submission = await ctx.db.get(submissionId);
   if (!submission) throw new ConvexError("Verification not found.");
   if (submission.userId === mlro._id) {
-    throw new ConvexError("You can't change the risk rating on your own record.");
+    throw new ConvexError(
+      "You can't change the risk rating on your own record.",
+    );
   }
   return submission;
 }
@@ -86,7 +88,9 @@ export const rateCustomer = mutation({
     const submission = await loadSubject(ctx, mlro, args.submissionId);
 
     if (submission.requestedTier !== 1 || submission.status !== "APPROVED") {
-      throw new ConvexError("Only an approved Level 1 verification can be rated.");
+      throw new ConvexError(
+        "Only an approved Level 1 verification can be rated.",
+      );
     }
     if (await getRiskProfile(ctx, submission.userId)) {
       throw new ConvexError("This person has already been rated.");
@@ -101,7 +105,9 @@ export const rateCustomer = mutation({
       args.expectedAmountKes < 1 ||
       args.expectedAmountKes > MAX_EXPECTED_AMOUNT_KES
     ) {
-      throw new ConvexError("Enter the amount they expect to raise, in whole shillings.");
+      throw new ConvexError(
+        "Enter the amount they expect to raise, in whole shillings.",
+      );
     }
 
     await createRiskProfile(ctx, {
@@ -134,13 +140,18 @@ export const overrideRiskRating = mutation({
       mlro,
       args.submissionId,
     );
-    const reason = requireReason(args.reason, "Say why you are changing the rating");
+    const reason = requireReason(
+      args.reason,
+      "Say why you are changing the rating",
+    );
 
     if (profile.pepOutcome === "PEP" && args.rating !== "HIGH") {
       throw new ConvexError("A PEP is always High risk.");
     }
     if (args.rating === profile.rating) {
-      throw new ConvexError(`They are already rated ${RISK_LEVEL_LABELS[args.rating]}.`);
+      throw new ConvexError(
+        `They are already rated ${RISK_LEVEL_LABELS[args.rating]}.`,
+      );
     }
 
     const tier = await getKycTier(ctx, submission.userId);
@@ -178,10 +189,15 @@ export const flagForEdd = mutation({
       mlro,
       args.submissionId,
     );
-    const reason = requireReason(args.reason, "Say why they need enhanced due diligence");
+    const reason = requireReason(
+      args.reason,
+      "Say why they need enhanced due diligence",
+    );
 
     if (profile.mlroFlagged) {
-      throw new ConvexError("They are already flagged for enhanced due diligence.");
+      throw new ConvexError(
+        "They are already flagged for enhanced due diligence.",
+      );
     }
 
     const tier = await getKycTier(ctx, submission.userId);
@@ -219,7 +235,9 @@ export const recordEdd = mutation({
     );
 
     if (!isEddOutstanding(profile)) {
-      throw new ConvexError("There is no enhanced due diligence waiting to be recorded.");
+      throw new ConvexError(
+        "There is no enhanced due diligence waiting to be recorded.",
+      );
     }
 
     const isPep = profile.pepOutcome === "PEP";

@@ -166,7 +166,11 @@ describe("signing up", () => {
     // A number is saved only once its code has been checked. better-auth refuses
     // to save one that hasn't been, so the number is dropped before it gets there.
     const world = makeAuth();
-    for (const phoneNumber of ["0712 345 678", "+254712345678", "+14155550123"]) {
+    for (const phoneNumber of [
+      "0712 345 678",
+      "+254712345678",
+      "+14155550123",
+    ]) {
       const res = await signUp(world.auth, { phoneNumber });
       expect(res.status, phoneNumber).toBe(200);
     }
@@ -177,8 +181,12 @@ describe("signing up", () => {
 
   it("lets two people sign up with the same number typed in, since neither has it yet", async () => {
     const world = makeAuth();
-    expect((await signUp(world.auth, { phoneNumber: "0712345678" })).status).toBe(200);
-    expect((await signUp(world.auth, { phoneNumber: "0712345678" })).status).toBe(200);
+    expect(
+      (await signUp(world.auth, { phoneNumber: "0712345678" })).status,
+    ).toBe(200);
+    expect(
+      (await signUp(world.auth, { phoneNumber: "0712345678" })).status,
+    ).toBe(200);
   });
 });
 
@@ -254,7 +262,9 @@ describe("confirming a number", () => {
     const right = world.texts[0].code;
     const wrong = right === "000000" ? "111111" : "000000";
     for (let i = 0; i < CODE_ATTEMPTS; i++) {
-      expect((await checkCode(world.auth, "0712345678", wrong, cookie)).status).toBe(400);
+      expect(
+        (await checkCode(world.auth, "0712345678", wrong, cookie)).status,
+      ).toBe(400);
     }
     const res = await checkCode(world.auth, "0712345678", right, cookie);
     expect(res.status).toBeGreaterThanOrEqual(400);
@@ -265,7 +275,12 @@ describe("confirming a number", () => {
     const world = makeAuth();
     const { cookie } = await signedUp(world);
     await askForCode(world.auth, "0712345678", cookie);
-    const res = await checkCode(world.auth, "0722000111", world.texts[0].code, cookie);
+    const res = await checkCode(
+      world.auth,
+      "0722000111",
+      world.texts[0].code,
+      cookie,
+    );
     expect(res.status).toBe(400);
     expect(storedNumbers(world.db)).toEqual([null]);
   });
@@ -275,8 +290,12 @@ describe("confirming a number", () => {
     const { cookie } = await signedUp(world);
     await askForCode(world.auth, "0712345678", cookie);
     const code = world.texts[0].code;
-    expect((await checkCode(world.auth, "0712345678", code, cookie)).status).toBe(200);
-    expect((await checkCode(world.auth, "0712345678", code, cookie)).status).toBe(400);
+    expect(
+      (await checkCode(world.auth, "0712345678", code, cookie)).status,
+    ).toBe(200);
+    expect(
+      (await checkCode(world.auth, "0712345678", code, cookie)).status,
+    ).toBe(400);
   });
 
   it("stops accepting a code after five minutes", async () => {
@@ -285,7 +304,12 @@ describe("confirming a number", () => {
     const { cookie } = await signedUp(world);
     await askForCode(world.auth, "0712345678", cookie);
     vi.setSystemTime(Date.now() + 5 * 60 * 1000 + 1000);
-    const res = await checkCode(world.auth, "0712345678", world.texts[0].code, cookie);
+    const res = await checkCode(
+      world.auth,
+      "0712345678",
+      world.texts[0].code,
+      cookie,
+    );
     expect(res.status).toBe(400);
     expect(storedNumbers(world.db)).toEqual([null]);
   });
@@ -304,13 +328,20 @@ describe("confirming a number", () => {
       const asked = await askForCode(world.auth, phoneNumber, cookie);
       expect(asked.status, phoneNumber).toBe(400);
       expect(asked.json?.message, phoneNumber).toBe(KENYAN_MOBILE_MESSAGE);
-      const checked = await checkCode(world.auth, phoneNumber, "123456", cookie);
+      const checked = await checkCode(
+        world.auth,
+        phoneNumber,
+        "123456",
+        cookie,
+      );
       expect(checked.status, phoneNumber).toBe(400);
       expect(checked.json?.message, phoneNumber).toBe(KENYAN_MOBILE_MESSAGE);
     }
     expect(world.texts).toEqual([]);
     // Those refusals didn't use up the person's one-a-minute.
-    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(200);
+    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(
+      200,
+    );
   });
 
   it("refuses a number another account has confirmed, whichever way it is typed, without sending anything", async () => {
@@ -392,7 +423,12 @@ describe("confirming a number", () => {
   it("keeps problems on our side out of what the person reads", async () => {
     for (const reason of ["sender_not_accepted", "out_of_credit"] as const) {
       const world = makeAuth({
-        outcome: () => ({ kind: "failed", retryable: false, reason, error: "x" }),
+        outcome: () => ({
+          kind: "failed",
+          retryable: false,
+          reason,
+          error: "x",
+        }),
       });
       const { cookie } = await signedUp(world);
       const res = await askForCode(world.auth, "0712345678", cookie);
@@ -408,14 +444,18 @@ describe("the limits on codes", () => {
   it("lets a person ask for one code a minute", async () => {
     const world = makeAuth();
     const { cookie } = await signedUp(world);
-    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(200);
+    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(
+      200,
+    );
     const again = await askForCode(world.auth, "0712345678", cookie);
     expect(again.status).toBe(429);
     expect(again.json?.message).toMatch(/wait a minute/i);
     expect(world.texts).toHaveLength(1);
 
     world.clock.now += LIMITS.cooldown.windowMs + 1000;
-    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(200);
+    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(
+      200,
+    );
     expect(world.texts).toHaveLength(2);
   });
 
@@ -423,7 +463,9 @@ describe("the limits on codes", () => {
     const world = makeAuth();
     for (let i = 0; i < LIMITS.perNumber.max; i++) {
       const { cookie } = await signedUp(world);
-      expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(200);
+      expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(
+        200,
+      );
     }
     const { cookie } = await signedUp(world);
     const res = await askForCode(world.auth, "0712345678", cookie);
@@ -432,14 +474,19 @@ describe("the limits on codes", () => {
     expect(world.texts).toHaveLength(LIMITS.perNumber.max);
 
     world.clock.now += LIMITS.perNumber.windowMs + 1000;
-    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(200);
+    expect((await askForCode(world.auth, "0712345678", cookie)).status).toBe(
+      200,
+    );
   });
 
   it("limits how many codes one person can ask for in a day, whichever numbers they try", async () => {
     const world = makeAuth();
     const { cookie } = await signedUp(world);
     for (let i = 0; i < LIMITS.perPerson.max; i++) {
-      expect((await askForCode(world.auth, nextNumber(i), cookie)).status, String(i)).toBe(200);
+      expect(
+        (await askForCode(world.auth, nextNumber(i), cookie)).status,
+        String(i),
+      ).toBe(200);
       world.clock.now += LIMITS.cooldown.windowMs + 1000;
     }
     const res = await askForCode(world.auth, nextNumber(99), cookie);
@@ -469,7 +516,12 @@ describe("the limits on codes", () => {
       const res = await checkCode(world.auth, "0712345678", wrong, cookie);
       expect(res.status, String(i)).not.toBe(429);
     }
-    const res = await checkCode(world.auth, "0712345678", world.texts[0].code, cookie);
+    const res = await checkCode(
+      world.auth,
+      "0712345678",
+      world.texts[0].code,
+      cookie,
+    );
     expect(res.status).toBe(429);
     expect(storedNumbers(world.db)).toEqual([null]);
   });
@@ -487,7 +539,11 @@ describe("what the phone plugin leaves shut", () => {
         const res = await send(
           world.auth,
           path,
-          { phoneNumber: "0712345678", otp: "123456", newPassword: "Br4nd-new-pw" },
+          {
+            phoneNumber: "0712345678",
+            otp: "123456",
+            newPassword: "Br4nd-new-pw",
+          },
           who,
         );
         expect(res.status, path).toBe(404);
@@ -541,7 +597,12 @@ describe("what the phone plugin leaves shut", () => {
     const world = makeAuth();
     const { cookie } = await signedUpAndConfirmed(world, "0712345678");
     for (const phoneNumber of ["0722 000 111", "+14155550123", ""]) {
-      const res = await send(world.auth, "/update-user", { phoneNumber }, cookie);
+      const res = await send(
+        world.auth,
+        "/update-user",
+        { phoneNumber },
+        cookie,
+      );
       expect(res.status, phoneNumber).toBe(400);
     }
     expect(storedNumbers(world.db)).toEqual(["+254712345678"]);
@@ -569,7 +630,11 @@ describe("signing in by phone", () => {
   it("still needs the right password", async () => {
     const world = makeAuth();
     await signedUpAndConfirmed(world);
-    const res = await signInByPhone(world.auth, "0712345678", "wrong-Password-1");
+    const res = await signInByPhone(
+      world.auth,
+      "0712345678",
+      "wrong-Password-1",
+    );
     expect(res.status).toBe(401);
     expect(res.cookie).toBe("");
   });
@@ -585,8 +650,16 @@ describe("signing in by phone", () => {
   it("says nothing about whether a Kenyan number has an account", async () => {
     const world = makeAuth();
     await signedUpAndConfirmed(world);
-    const wrongPassword = await signInByPhone(world.auth, "0712345678", "nope-nope-1");
-    const noSuchNumber = await signInByPhone(world.auth, "0799999999", "nope-nope-1");
+    const wrongPassword = await signInByPhone(
+      world.auth,
+      "0712345678",
+      "nope-nope-1",
+    );
+    const noSuchNumber = await signInByPhone(
+      world.auth,
+      "0799999999",
+      "nope-nope-1",
+    );
     expect(noSuchNumber.status).toBe(wrongPassword.status);
     expect(noSuchNumber.json?.message).toBe(wrongPassword.json?.message);
   });
@@ -903,7 +976,6 @@ describe("the rule when an account's details are changed", () => {
     }
   });
 });
-
 
 describe("the real sign-in setup", () => {
   // These tests build their own better-auth from `createSignInRules`. That only

@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  confirmationCodeMessage,
-  readSmsConfig,
-  sendSms,
-} from "./lib/sms";
+import { confirmationCodeMessage, readSmsConfig, sendSms } from "./lib/sms";
 
 const fetchMock = vi.fn();
 
@@ -137,13 +133,19 @@ describe("sendSms", () => {
   it("names the sender ID and the balance as causes we can fix", async () => {
     fetchMock.mockResolvedValueOnce(answer(402, "InvalidSenderId"));
     const sender = await sendSms(input, config);
-    expect(sender).toMatchObject({ reason: "sender_not_accepted", retryable: false });
+    expect(sender).toMatchObject({
+      reason: "sender_not_accepted",
+      retryable: false,
+    });
     if (sender.kind !== "failed") throw new Error("expected a failure");
     expect(sender.error).toContain("AFRICASTALKING_SENDER_ID");
 
     fetchMock.mockResolvedValueOnce(answer(405, "InsufficientBalance"));
     const balance = await sendSms(input, config);
-    expect(balance).toMatchObject({ reason: "out_of_credit", retryable: false });
+    expect(balance).toMatchObject({
+      reason: "out_of_credit",
+      retryable: false,
+    });
     if (balance.kind !== "failed") throw new Error("expected a failure");
     expect(balance.error).toMatch(/balance/i);
   });
@@ -182,7 +184,9 @@ describe("sendSms", () => {
   });
 
   it("reports an answer it can't read instead of calling it sent", async () => {
-    fetchMock.mockResolvedValue(new Response("<html>oops</html>", { status: 200 }));
+    fetchMock.mockResolvedValue(
+      new Response("<html>oops</html>", { status: 200 }),
+    );
     expect(await sendSms(input, config)).toMatchObject({
       kind: "failed",
       retryable: false,
