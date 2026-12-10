@@ -1,28 +1,22 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm, UseFormRegisterReturn } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FaGoogle } from "react-icons/fa6";
-import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { Turnstile } from "@marsidev/react-turnstile";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+
 import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
+  AuthHeading,
+  AuthNotice,
+  FormPasswordField,
+  FormTextField,
+  GoogleButton,
+  OrDivider,
+  SubmitButton,
+} from "@/components/web/auth/auth-form-parts";
 import { signUpSchema, SignUpValues } from "@/lib/validations/auth";
 import { authClient } from "@/lib/auth-client";
 import { confirmationCallbackURL } from "@/lib/email-confirmation";
@@ -33,81 +27,6 @@ import {
 } from "@/lib/safe-redirect";
 import { FORM_PATH } from "@/lib/fundraiser-draft";
 import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
-
-// Local Input Helper
-interface BaseFieldProps {
-  id: string;
-  label: string;
-  registration: UseFormRegisterReturn;
-  error?: string;
-  placeholder?: string;
-  type?: string;
-  autoComplete?: string;
-}
-
-// General Input Function
-function FormTextField({
-  id,
-  label,
-  registration,
-  error,
-  placeholder,
-  type = "text",
-  autoComplete,
-}: BaseFieldProps) {
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input
-        id={id}
-        type={type}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        aria-invalid={!!error}
-        {...registration}
-      />
-      {error && <p className="text-xs text-destructive">{error}</p>}
-    </Field>
-  );
-}
-
-// Self-Contained Password Input Function
-function FormPasswordField({
-  id,
-  label,
-  registration,
-  error,
-  placeholder = "........",
-  autoComplete = "new-password",
-}: BaseFieldProps) {
-  const [show, setShow] = useState(false);
-
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <div className="relative flex items-center">
-        <Input
-          id={id}
-          type={show ? "text" : "password"}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          className="pr-10"
-          aria-invalid={!!error}
-          {...registration}
-        />
-        <button
-          type="button"
-          onClick={() => setShow((prev) => !prev)}
-          className="absolute right-3 text-muted-foreground hover:text-foreground focus:outline-none"
-          aria-label={show ? `Hide ${label}` : `Show ${label}`}
-        >
-          {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-        </button>
-      </div>
-      {error && <p className="text-xs text-destructive">{error}</p>}
-    </Field>
-  );
-}
 
 // Helper to format names
 function toProperCase(str: string): string {
@@ -184,162 +103,119 @@ function SignupForm() {
   };
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-4xl">
-        <div className="flex flex-col gap-6">
-          <Card className="overflow-hidden p-0">
-            <CardContent className="grid p-0 md:grid-cols-2">
-              <form onSubmit={handleSubmit(onSubmit)} className="p-6 md:p-8">
-                <FieldGroup>
-                  <FieldSet>
-                    <div className="flex flex-col items-center gap-2 text-center">
-                      <FieldLegend>
-                        <h1 className="text-2xl font-bold">
-                          Create your Account
-                        </h1>
-                      </FieldLegend>
-                      <FieldDescription>
-                        <span className="text-balance text-muted-foreground">
-                          {publishing
-                            ? "Last step: create your free account to publish your fundraiser. Your answers are waiting for you."
-                            : "Set up an account in a few simple steps"}
-                        </span>
-                      </FieldDescription>
-                    </div>
+    <div className="flex flex-col gap-8">
+      <AuthHeading title="Create your account">
+        {publishing
+          ? "Last step: create your free account to publish your fundraiser. Your answers are waiting for you."
+          : "We'll email you a link to confirm your address."}
+      </AuthHeading>
 
-                    {serverError && (
-                      <div className="rounded-md bg-destructive/15 p-3 text-center text-xs font-medium text-destructive">
-                        {serverError}
-                      </div>
-                    )}
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-5"
+      >
+        {serverError && <AuthNotice>{serverError}</AuthNotice>}
 
-                    <FieldGroup>
-                      <FormTextField
-                        id="firstName"
-                        label="First Name"
-                        placeholder="e.g., John"
-                        autoComplete="given-name"
-                        registration={register("firstName")}
-                        error={errors.firstName?.message}
-                      />
-
-                      <FormTextField
-                        id="middleName"
-                        label="Middle Name"
-                        placeholder="Optional"
-                        autoComplete="additional-name"
-                        registration={register("middleName")}
-                        error={errors.middleName?.message}
-                      />
-
-                      <FormTextField
-                        id="lastName"
-                        label="Last Name"
-                        placeholder="e.g., Doe"
-                        autoComplete="family-name"
-                        registration={register("lastName")}
-                        error={errors.lastName?.message}
-                      />
-
-                      <FormTextField
-                        id="email"
-                        type="email"
-                        label="Email"
-                        placeholder="e.g., johndoe@gmail.com"
-                        autoComplete="email"
-                        registration={register("email")}
-                        error={errors.email?.message}
-                      />
-
-                      <FormPasswordField
-                        id="password"
-                        label="Password"
-                        registration={register("password")}
-                        error={errors.password?.message}
-                      />
-
-                      <FormPasswordField
-                        id="confirmPassword"
-                        label="Confirm Password"
-                        registration={register("confirmPassword")}
-                        error={errors.confirmPassword?.message}
-                      />
-                    </FieldGroup>
-                  </FieldSet>
-
-                  <div className="flex justify-center py-2">
-                    <Turnstile
-                      siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-                      onSuccess={setTurnstileToken}
-                      onExpire={() => setTurnstileToken(null)}
-                    />
-                  </div>
-
-                  <Field>
-                    <Button
-                      type="submit"
-                      className="w-full"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Spinner className="mr-2" />
-                          Creating account...
-                        </>
-                      ) : (
-                        "Sign Up"
-                      )}
-                    </Button>
-                  </Field>
-
-                  <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                    Or continue with
-                  </FieldSeparator>
-
-                  <Field className="grid grid-cols-2 gap-4">
-                    <Button
-                      variant="outline"
-                      type="button"
-                      aria-label="Continue with Google"
-                      onClick={() =>
-                        authClient.signIn.social({
-                          provider: "google",
-                          callbackURL: next,
-                          // Google errors are explained on the sign-in page.
-                          errorCallbackURL: signInHref(requestedNext),
-                        })
-                      }
-                    >
-                      <FaGoogle className="size-5 text-[#EA4335]" />
-                    </Button>
-                  </Field>
-
-                  <FieldDescription className="text-center">
-                    Already have an account?{" "}
-                    <Link href={signInHref(requestedNext)}>Sign in</Link>
-                  </FieldDescription>
-                </FieldGroup>
-              </form>
-
-              <div className="relative hidden bg-muted md:block">
-                <Image
-                  src="https://images.unsplash.com/photo-1578357078586-491adf1aa5ba?q=80&w=464&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                  alt="Sign up Image"
-                  fill
-                  priority
-                  className="object-cover dark:brightness-[0.8] dark:grayscale"
-                />
-              </div>
-            </CardContent>
-          </Card>
-          <FieldDescription className="px-6 text-center">
-            By clicking continue, you agree to our{" "}
-            <Link href="/terms">Terms of Use</Link> and{" "}
-            <Link href="/privacy">Privacy Policy</Link>.
-          </FieldDescription>
+        <div className="grid grid-cols-2 gap-4">
+          <FormTextField
+            id="firstName"
+            label="First name"
+            placeholder="Wanjiru"
+            autoComplete="given-name"
+            registration={register("firstName")}
+            error={errors.firstName?.message}
+          />
+          <FormTextField
+            id="lastName"
+            label="Last name"
+            placeholder="Kamau"
+            autoComplete="family-name"
+            registration={register("lastName")}
+            error={errors.lastName?.message}
+          />
         </div>
+
+        <FormTextField
+          id="middleName"
+          label="Middle name (optional)"
+          autoComplete="additional-name"
+          registration={register("middleName")}
+          error={errors.middleName?.message}
+        />
+
+        <FormTextField
+          id="email"
+          type="email"
+          label="Email"
+          placeholder="you@example.com"
+          autoComplete="email"
+          registration={register("email")}
+          error={errors.email?.message}
+        />
+
+        <FormPasswordField
+          id="password"
+          label="Password"
+          hint="At least 8 characters, with a capital letter and a number."
+          registration={register("password")}
+          error={errors.password?.message}
+        />
+
+        <FormPasswordField
+          id="confirmPassword"
+          label="Confirm password"
+          registration={register("confirmPassword")}
+          error={errors.confirmPassword?.message}
+        />
+
+        <Turnstile
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+          onSuccess={setTurnstileToken}
+          onExpire={() => setTurnstileToken(null)}
+        />
+
+        <SubmitButton pending={isSubmitting} pendingLabel="Creating account...">
+          Create account
+        </SubmitButton>
+      </form>
+
+      <OrDivider />
+
+      <GoogleButton
+        onClick={() =>
+          authClient.signIn.social({
+            provider: "google",
+            callbackURL: next,
+            // Google errors are explained on the sign-in page.
+            errorCallbackURL: signInHref(requestedNext),
+          })
+        }
+      />
+
+      <div className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
+        <p>
+          Already have an account?{" "}
+          <Link
+            href={signInHref(requestedNext)}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Sign in
+          </Link>
+        </p>
+        <p className="text-xs">
+          By continuing, you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-4">
+            Terms of Use
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
-    </main>
+    </div>
   );
 }
 

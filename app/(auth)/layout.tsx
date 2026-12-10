@@ -1,36 +1,53 @@
 import Link from "next/link";
-import Logo from "@/components/icons/logo";
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import Logo from "@/components/icons/logo";
+import { AuthBrandPanel } from "@/components/web/auth/auth-brand-panel";
+import { ContourLines } from "@/components/web/auth/contour-lines";
+import { SITE_NAME } from "@/lib/site";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
+// Shared by every page in this group (sign in, sign up, forgot and reset
+// password, email and phone confirmation). Wide screens get the green brand
+// panel beside the form; phones get a slim green bar above it.
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <header className="w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-            <Link href="/" aria-label="Home" className="flex items-center gap-2">
-                <Logo size={40} className="w-10 h-10 my-auto" />
-            </Link>
-            <Link
+    <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <AuthBrandPanel className="hidden lg:sticky lg:top-0 lg:flex lg:h-svh" />
+
+      <div className="flex min-w-0 flex-col">
+        <header className="relative isolate flex items-center justify-between overflow-hidden bg-sidebar px-6 py-3 text-sidebar-foreground lg:justify-end lg:bg-transparent lg:px-10 lg:py-6 lg:text-foreground">
+          <ContourLines className="absolute inset-0 -z-10 size-full text-sidebar-primary opacity-60 lg:hidden" />
+          <Link
+            href="/"
+            aria-label={`${SITE_NAME} home`}
+            className="flex items-center gap-2.5 lg:hidden"
+          >
+            <Logo size={36} />
+            <span className="text-lg font-semibold tracking-tight">
+              {SITE_NAME}
+            </span>
+          </Link>
+          <Link
             href="/"
             className={cn(
               buttonVariants({ variant: "ghost" }),
-              "gap-2 text-muted-foreground hover:text-foreground"
+              "gap-2 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground lg:text-muted-foreground lg:hover:bg-muted lg:hover:text-foreground",
             )}
           >
-            <ArrowLeft className="size-4" />
-            <span>Go to home</span>
+            <ArrowLeft className="size-4" aria-hidden />
+            Home
           </Link>
-        </div>
-      </header>
-      <main>
-        {children}
-      </main>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-start px-6 py-8 sm:py-12 lg:justify-center lg:px-10">
+          <div className="w-full max-w-md">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

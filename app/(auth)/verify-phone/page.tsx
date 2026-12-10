@@ -4,17 +4,14 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@/components/ui/field";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  AuthHeading,
+  AuthNotice,
+  SubmitButton,
+} from "@/components/web/auth/auth-form-parts";
 import { authClient } from "@/lib/auth-client";
 import {
   KENYAN_MOBILE_MESSAGE,
@@ -210,189 +207,143 @@ function VerifyPhoneForm() {
   }
 
   if (isPending || !user || confirmed) {
+    // The layout around this page already provides <main>.
     return (
-      <main className="flex min-h-svh flex-col items-center justify-center bg-muted p-6">
+      <div className="flex justify-center py-10">
         <Spinner className="size-6" />
-      </main>
+      </div>
     );
   }
 
   const checking = busy === "check" || done;
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-md">
-        <div className="flex flex-col gap-6">
-          <Card className="overflow-hidden p-0">
-            <CardContent className="p-6 md:p-8">
-              {sentTo === null ? (
-                <form onSubmit={onSendCode} noValidate>
-                  <FieldGroup>
-                    <FieldSet>
-                      <div className="flex flex-col items-center gap-2 text-center">
-                        <FieldLegend>
-                          <h1 className="text-2xl font-bold">
-                            Confirm your phone number
-                          </h1>
-                        </FieldLegend>
-                        <FieldDescription>
-                          <span className="text-balance text-muted-foreground">
-                            We&apos;ll text you a {PHONE_CODE_LENGTH}-digit code
-                            to check the number is yours. You need a confirmed
-                            number to start a fundraiser, and you can use it to
-                            sign in.
-                          </span>
-                        </FieldDescription>
-                      </div>
+    <div className="flex flex-col gap-8">
+      {sentTo === null ? (
+        <>
+          <AuthHeading title="Confirm your phone number">
+            We&apos;ll text you a {PHONE_CODE_LENGTH}-digit code to check the
+            number is yours. You need a confirmed number to start a fundraiser,
+            and you can use it to sign in.
+          </AuthHeading>
 
-                      {error && (
-                        <div
-                          role="alert"
-                          className="rounded-md bg-destructive/15 p-3 text-center text-xs font-medium text-destructive"
-                        >
-                          {error}
-                        </div>
-                      )}
+          <form
+            onSubmit={onSendCode}
+            noValidate
+            className="flex flex-col gap-5"
+          >
+            {error && <AuthNotice>{error}</AuthNotice>}
 
-                      <Field>
-                        <FieldLabel htmlFor="phoneNumber">
-                          Phone number
-                        </FieldLabel>
-                        <Input
-                          id="phoneNumber"
-                          type="tel"
-                          inputMode="tel"
-                          autoComplete="tel"
-                          placeholder="e.g., 0712 345 678"
-                          value={phone}
-                          onChange={(event) => setPhone(event.target.value)}
-                          aria-invalid={!!error}
-                          autoFocus
-                        />
-                      </Field>
-                    </FieldSet>
+            <Field>
+              <FieldLabel htmlFor="phoneNumber">Phone number</FieldLabel>
+              <Input
+                id="phoneNumber"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="0712 345 678"
+                className="h-11 px-3.5"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                aria-invalid={!!error}
+                autoFocus
+              />
+            </Field>
 
-                    <Field>
-                      <Button type="submit" className="w-full" disabled={busy !== null}>
-                        {busy === "send" ? (
-                          <>
-                            <Spinner className="mr-2" />
-                            Sending code...
-                          </>
-                        ) : (
-                          "Send code"
-                        )}
-                      </Button>
-                    </Field>
-                  </FieldGroup>
-                </form>
-              ) : (
-                <form onSubmit={onCheckCode} noValidate>
-                  <FieldGroup>
-                    <FieldSet>
-                      <div className="flex flex-col items-center gap-2 text-center">
-                        <FieldLegend>
-                          <h1 className="text-2xl font-bold">Enter your code</h1>
-                        </FieldLegend>
-                        <FieldDescription>
-                          <span className="text-balance text-muted-foreground">
-                            We texted a {PHONE_CODE_LENGTH}-digit code to{" "}
-                            <span className="font-medium text-foreground">
-                              {formatKenyanMobile(sentTo)}
-                            </span>
-                            . It works for {PHONE_CODE_MINUTES} minutes.
-                          </span>
-                        </FieldDescription>
-                      </div>
-
-                      {error && (
-                        <div
-                          role="alert"
-                          className="rounded-md bg-destructive/15 p-3 text-center text-xs font-medium text-destructive"
-                        >
-                          {error}
-                        </div>
-                      )}
-
-                      <Field>
-                        <FieldLabel htmlFor="code">Code</FieldLabel>
-                        <Input
-                          id="code"
-                          type="text"
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          pattern="[0-9]*"
-                          maxLength={PHONE_CODE_LENGTH}
-                          placeholder={"0".repeat(PHONE_CODE_LENGTH)}
-                          className="text-center font-mono text-lg tracking-[0.4em]"
-                          value={code}
-                          onChange={(event) =>
-                            setCode(
-                              event.target.value
-                                .replace(/\D/g, "")
-                                .slice(0, PHONE_CODE_LENGTH),
-                            )
-                          }
-                          aria-invalid={!!error}
-                          disabled={checking}
-                          autoFocus
-                        />
-                      </Field>
-                    </FieldSet>
-
-                    <Field>
-                      <Button type="submit" className="w-full" disabled={checking}>
-                        {checking ? (
-                          <>
-                            <Spinner className="mr-2" />
-                            Checking...
-                          </>
-                        ) : (
-                          "Confirm number"
-                        )}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full"
-                        disabled={busy !== null || done || secondsLeft > 0}
-                        onClick={() => sendCode(sentTo)}
-                      >
-                        {busy === "send"
-                          ? "Sending code..."
-                          : secondsLeft > 0
-                            ? `Send a new code in ${secondsLeft}s`
-                            : "Send a new code"}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="w-full"
-                        disabled={checking}
-                        onClick={useDifferentNumber}
-                      >
-                        Use a different number
-                      </Button>
-                    </Field>
-                  </FieldGroup>
-                </form>
-              )}
-            </CardContent>
-          </Card>
-
-          <FieldDescription className="px-6 text-center">
-            Signed in as {user.email}.{" "}
-            <button
-              type="button"
-              onClick={signOut}
-              className="underline underline-offset-4 hover:text-foreground"
+            <SubmitButton
+              pending={busy === "send"}
+              pendingLabel="Sending code..."
             >
-              Sign out
-            </button>
-          </FieldDescription>
-        </div>
-      </div>
-    </main>
+              Send code
+            </SubmitButton>
+          </form>
+        </>
+      ) : (
+        <>
+          <AuthHeading title="Enter your code">
+            We texted a {PHONE_CODE_LENGTH}-digit code to{" "}
+            <span className="font-medium text-foreground">
+              {formatKenyanMobile(sentTo)}
+            </span>
+            . It works for {PHONE_CODE_MINUTES} minutes.
+          </AuthHeading>
+
+          <form
+            onSubmit={onCheckCode}
+            noValidate
+            className="flex flex-col gap-5"
+          >
+            {error && <AuthNotice>{error}</AuthNotice>}
+
+            <Field>
+              <FieldLabel htmlFor="code">Code</FieldLabel>
+              <Input
+                id="code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={PHONE_CODE_LENGTH}
+                placeholder={"0".repeat(PHONE_CODE_LENGTH)}
+                className="h-12 text-center font-mono text-xl tracking-[0.4em]"
+                value={code}
+                onChange={(event) =>
+                  setCode(
+                    event.target.value
+                      .replace(/\D/g, "")
+                      .slice(0, PHONE_CODE_LENGTH),
+                  )
+                }
+                aria-invalid={!!error}
+                disabled={checking}
+                autoFocus
+              />
+            </Field>
+
+            <div className="flex flex-col gap-2">
+              <SubmitButton pending={checking} pendingLabel="Checking...">
+                Confirm number
+              </SubmitButton>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="h-11 w-full"
+                disabled={busy !== null || done || secondsLeft > 0}
+                onClick={() => sendCode(sentTo)}
+              >
+                {busy === "send"
+                  ? "Sending code..."
+                  : secondsLeft > 0
+                    ? `Send a new code in ${secondsLeft}s`
+                    : "Send a new code"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="lg"
+                className="h-11 w-full"
+                disabled={checking}
+                onClick={useDifferentNumber}
+              >
+                Use a different number
+              </Button>
+            </div>
+          </form>
+        </>
+      )}
+
+      <p className="text-center text-sm text-muted-foreground">
+        Signed in as {user.email}.{" "}
+        <button
+          type="button"
+          onClick={signOut}
+          className="underline underline-offset-4 hover:text-foreground"
+        >
+          Sign out
+        </button>
+      </p>
+    </div>
   );
 }
 

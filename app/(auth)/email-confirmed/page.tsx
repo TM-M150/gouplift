@@ -6,8 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { MailCheck, MailWarning } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { AuthHeading } from "@/components/web/auth/auth-form-parts";
 import {
   resendButtonLabel,
   useResendConfirmation,
@@ -47,19 +47,24 @@ function EmailConfirmedContent() {
   const Icon = confirmed ? MailCheck : MailWarning;
 
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <div
-        className={cn(
-          "flex size-12 items-center justify-center rounded-full",
-          confirmed
-            ? "bg-primary/10 text-primary"
-            : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-        )}
+    <div className="flex flex-col gap-8">
+      <AuthHeading
+        title={result.title}
+        icon={
+          <div
+            className={cn(
+              "flex size-12 items-center justify-center rounded-full",
+              confirmed
+                ? "bg-mint text-primary"
+                : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+            )}
+          >
+            <Icon className="size-6" aria-hidden="true" />
+          </div>
+        }
       >
-        <Icon className="size-6" aria-hidden="true" />
-      </div>
-      <h1 className="text-2xl font-bold">{result.title}</h1>
-      <p className="text-sm text-muted-foreground">{result.message}</p>
+        {result.message}
+      </AuthHeading>
 
       {!isPending && !signedIn && !confirmed && result.canResend && (
         <p className="text-sm text-muted-foreground">
@@ -68,13 +73,13 @@ function EmailConfirmedContent() {
         </p>
       )}
 
-      <div className="mt-2 flex w-full flex-col gap-2">
+      <div className="flex w-full flex-col gap-2">
         {isPending ? (
           <Spinner className="mx-auto" />
         ) : confirmed ? (
           <Link
             href={signedIn ? next : signInHref(nextParam)}
-            className={cn(buttonVariants({ size: "lg" }), "w-full")}
+            className={cn(buttonVariants({ size: "lg" }), "h-11 w-full")}
           >
             {signedIn ? "Continue" : "Sign in"}
           </Link>
@@ -82,7 +87,7 @@ function EmailConfirmedContent() {
           <Button
             type="button"
             size="lg"
-            className="w-full"
+            className="h-11 w-full"
             onClick={resend}
             disabled={sending || secondsLeft > 0}
           >
@@ -100,7 +105,7 @@ function EmailConfirmedContent() {
         ) : (
           <Link
             href={signInHref(nextParam)}
-            className={cn(buttonVariants({ size: "lg" }), "w-full")}
+            className={cn(buttonVariants({ size: "lg" }), "h-11 w-full")}
           >
             Sign in
           </Link>
@@ -111,18 +116,10 @@ function EmailConfirmedContent() {
 }
 
 export default function EmailConfirmedPage() {
+  // The layout around this page already provides <main>.
   return (
-    // The layout around this page already provides <main>.
-    <div className="flex flex-col items-center justify-center bg-muted p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <Card className="overflow-hidden p-0">
-          <CardContent className="p-6 md:p-8">
-            <Suspense fallback={<Spinner className="mx-auto" />}>
-              <EmailConfirmedContent />
-            </Suspense>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    <Suspense fallback={<Spinner className="mx-auto" />}>
+      <EmailConfirmedContent />
+    </Suspense>
   );
 }
