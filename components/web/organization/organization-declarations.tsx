@@ -29,11 +29,7 @@ import {
   type BeneficialOwnerBasis,
 } from "@/lib/beneficial-ownership";
 import { HOME_COUNTRY, countryOptions } from "@/lib/countries";
-import {
-  KYC_ID_TYPES,
-  KYC_ID_TYPE_LABELS,
-  type KycIdType,
-} from "@/lib/kyc";
+import { KYC_ID_TYPES, KYC_ID_TYPE_LABELS, type KycIdType } from "@/lib/kyc";
 import {
   EXPECTED_TIMELINES,
   EXPECTED_TIMELINE_LABELS,
@@ -70,7 +66,8 @@ function isIdType(value: string | null): value is KycIdType {
 }
 function isBasis(value: string | null): value is BeneficialOwnerBasis {
   return (
-    value !== null && (BENEFICIAL_OWNER_BASES as readonly string[]).includes(value)
+    value !== null &&
+    (BENEFICIAL_OWNER_BASES as readonly string[]).includes(value)
   );
 }
 
@@ -117,7 +114,9 @@ export function DeclarationsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">About the organization and the money</CardTitle>
+        <CardTitle className="text-xl">
+          About the organization and the money
+        </CardTitle>
         <CardDescription>
           The law asks us to know who we pay and roughly how much. We use this
           to decide how closely to check, never to judge your cause.
@@ -202,9 +201,9 @@ export function DeclarationsCard({
 
         <fieldset className="min-w-0 space-y-3">
           <legend className="text-sm font-medium">
-            Does anyone who runs, owns or controls the organization hold, or
-            has held, a senior public position, or is a close relative or
-            associate of someone who does?
+            Does anyone who runs, owns or controls the organization hold, or has
+            held, a senior public position, or is a close relative or associate
+            of someone who does?
           </legend>
           <p className="text-xs text-muted-foreground">
             For example a minister, MP, county governor or assembly member, a
@@ -253,10 +252,7 @@ export function DeclarationsCard({
             onCheckedChange={(checked) => set("acknowledged", checked)}
             className="mt-0.5"
           />
-          <Label
-            htmlFor="org-acknowledge"
-            className="font-normal leading-snug"
-          >
+          <Label htmlFor="org-acknowledge" className="font-normal leading-snug">
             I confirm the organization&apos;s money is not for violence,
             terrorism, hate, human trafficking, illegal weapons or drugs,
             illegal gambling, a pyramid or Ponzi scheme, or anything else
@@ -287,7 +283,9 @@ export interface OwnerDraft {
  * from a counter, so the server and the browser agree on it when the page is
  * first drawn.
  */
-export function newOwnerDraft(existing: readonly OwnerDraft[] = []): OwnerDraft {
+export function newOwnerDraft(
+  existing: readonly OwnerDraft[] = [],
+): OwnerDraft {
   const highest = existing.reduce(
     (max, owner) => Math.max(max, Number(owner.key.replace("owner-", "")) || 0),
     0,
@@ -427,7 +425,9 @@ export function OwnerFields({
           <Select
             items={ID_TYPE_ITEMS}
             value={owner.idType}
-            onValueChange={(value) => isIdType(value) && onChange({ idType: value })}
+            onValueChange={(value) =>
+              isIdType(value) && onChange({ idType: value })
+            }
             disabled={disabled}
           >
             <SelectTrigger id={id("id-type")} className="w-full">
@@ -522,8 +522,7 @@ export function OwnerFields({
         )}
         <div className="space-y-2">
           <Label htmlFor={id("role")}>
-            Their role{" "}
-            <span className="text-muted-foreground">(optional)</span>
+            Their role <span className="text-muted-foreground">(optional)</span>
           </Label>
           <Input
             id={id("role")}
@@ -540,7 +539,9 @@ export function OwnerFields({
         <Select
           items={COUNTRY_ITEMS}
           value={owner.residenceCountry}
-          onValueChange={(value) => value && onChange({ residenceCountry: value })}
+          onValueChange={(value) =>
+            value && onChange({ residenceCountry: value })
+          }
           disabled={disabled}
         >
           <SelectTrigger id={id("country")} className="w-full">

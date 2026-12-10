@@ -88,7 +88,10 @@ describe("working out what to clear", () => {
 
 describe("against the real sign-in code", () => {
   /** An account saved the way every account was before numbers were confirmed. */
-  async function legacyAccount(world: ReturnType<typeof makeAuth>, phone: string) {
+  async function legacyAccount(
+    world: ReturnType<typeof makeAuth>,
+    phone: string,
+  ) {
     const made = await signUp(world.auth);
     const row = world.db.user.find((user) => user.id === made.json!.user!.id)!;
     row.phoneNumber = phone;
@@ -125,7 +128,12 @@ describe("against the real sign-in code", () => {
     expect(blocked.json?.message).toBe(PHONE_TAKEN_MESSAGE);
 
     const summary = await release(world);
-    expect(summary).toMatchObject({ checked: 1, confirmed: 0, released: 1, failed: [] });
+    expect(summary).toMatchObject({
+      checked: 1,
+      confirmed: 0,
+      released: 1,
+      failed: [],
+    });
     expect(storedNumbers(world.db)).toEqual([null, null]);
     expect(world.db.user[0].phoneNumberVerified).toBe(false);
 
@@ -133,7 +141,9 @@ describe("against the real sign-in code", () => {
     const asked = await askForCode(world.auth, "0712 345 678", owner.cookie);
     expect(asked.status).toBe(200);
     const code = world.texts[world.texts.length - 1].code;
-    expect((await checkCode(world.auth, "0712 345 678", code, owner.cookie)).status).toBe(200);
+    expect(
+      (await checkCode(world.auth, "0712 345 678", code, owner.cookie)).status,
+    ).toBe(200);
     expect(storedNumbers(world.db)).toEqual([null, "+254712345678"]);
   });
 
@@ -162,7 +172,11 @@ describe("against the real sign-in code", () => {
     const world = makeAuth();
     await legacyAccount(world, "+254712345678");
     const summary = await release(world, false);
-    expect(summary).toMatchObject({ applied: false, toRelease: 1, released: 0 });
+    expect(summary).toMatchObject({
+      applied: false,
+      toRelease: 1,
+      released: 0,
+    });
     expect(storedNumbers(world.db)).toEqual(["+254712345678"]);
   });
 

@@ -32,7 +32,13 @@ describe("where to go once the number is confirmed", () => {
   });
 
   it("goes to the profile when there is nowhere safe to go back to", () => {
-    for (const next of [null, "", "https://evil.example", "//evil", "/verify-phone"]) {
+    for (const next of [
+      null,
+      "",
+      "https://evil.example",
+      "//evil",
+      "/verify-phone",
+    ]) {
       expect(afterConfirmationPath(next)).toBe("/profile");
     }
     expect(safeNextPath("/verify-phone")).toBe("/profile");
@@ -55,11 +61,16 @@ describe("the number kept between sign-up and the code page", () => {
   it("reads back what was kept", () => {
     expect(
       parsePendingPhone(
-        JSON.stringify({ phoneNumber: "+254712345678", sentAt: 1_700_000_000_000 }),
+        JSON.stringify({
+          phoneNumber: "+254712345678",
+          sentAt: 1_700_000_000_000,
+        }),
       ),
     ).toEqual({ phoneNumber: "+254712345678", sentAt: 1_700_000_000_000 });
     expect(
-      parsePendingPhone(JSON.stringify({ phoneNumber: "0712345678", sentAt: null })),
+      parsePendingPhone(
+        JSON.stringify({ phoneNumber: "0712345678", sentAt: null }),
+      ),
     ).toEqual({ phoneNumber: "0712345678", sentAt: null });
   });
 
@@ -79,33 +90,47 @@ describe("the number kept between sign-up and the code page", () => {
 
   it("treats a send time that isn't a number as no code sent", () => {
     expect(
-      parsePendingPhone(JSON.stringify({ phoneNumber: "+254712345678", sentAt: "now" })),
+      parsePendingPhone(
+        JSON.stringify({ phoneNumber: "+254712345678", sentAt: "now" }),
+      ),
     ).toEqual({ phoneNumber: "+254712345678", sentAt: null });
   });
 });
 
 describe("telling someone their code was turned down", () => {
   it("says what happened for the codes that can go wrong", () => {
-    expect(codeFailureMessage({ code: "INVALID_OTP", message: "Invalid OTP" })).toMatch(
-      /isn't right/,
-    );
+    expect(
+      codeFailureMessage({ code: "INVALID_OTP", message: "Invalid OTP" }),
+    ).toMatch(/isn't right/);
     for (const code of ["OTP_EXPIRED", "OTP_NOT_FOUND"]) {
-      expect(codeFailureMessage({ code, message: "OTP expired" })).toMatch(/run out/);
+      expect(codeFailureMessage({ code, message: "OTP expired" })).toMatch(
+        /run out/,
+      );
     }
     expect(
-      codeFailureMessage({ code: "TOO_MANY_ATTEMPTS", message: "Too many attempts" }),
+      codeFailureMessage({
+        code: "TOO_MANY_ATTEMPTS",
+        message: "Too many attempts",
+      }),
     ).toMatch(/Too many wrong tries/);
   });
 
   it("keeps the message it came with for anything else", () => {
     expect(
-      codeFailureMessage({ code: "TOO_MANY_REQUESTS", message: "Too many tries. Please try again in 5 minutes." }),
+      codeFailureMessage({
+        code: "TOO_MANY_REQUESTS",
+        message: "Too many tries. Please try again in 5 minutes.",
+      }),
     ).toBe("Too many tries. Please try again in 5 minutes.");
   });
 
   it("never shows better-auth's own wording for a wrong code", () => {
-    expect(codeFailureMessage({ code: "INVALID_OTP", message: "Invalid OTP" })).not.toMatch(/OTP/);
-    expect(codeFailureMessage({ code: "OTP_EXPIRED", message: "OTP expired" })).not.toMatch(/OTP/);
+    expect(
+      codeFailureMessage({ code: "INVALID_OTP", message: "Invalid OTP" }),
+    ).not.toMatch(/OTP/);
+    expect(
+      codeFailureMessage({ code: "OTP_EXPIRED", message: "OTP expired" }),
+    ).not.toMatch(/OTP/);
   });
 
   it("has something to say even with nothing to go on", () => {

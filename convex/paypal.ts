@@ -19,11 +19,7 @@ import {
 } from "./lib/donationSource";
 import { creditCompletedDonation } from "./lib/fundraiserTotals";
 import { recordCompletedDonation } from "./lib/payoutBalance";
-import {
-  describeError,
-  recordAlert,
-  reportProblem,
-} from "./lib/systemAlerts";
+import { describeError, recordAlert, reportProblem } from "./lib/systemAlerts";
 import { normalizeDonorName } from "../lib/donation-activity";
 
 const PAYPAL_BASE_URL = "https://api-m.sandbox.paypal.com"; // Switch to https://api-m.paypal.com for production
@@ -245,7 +241,8 @@ export const startPayPalCheckout = action({
     const links = orderData.links ?? [];
 
     const approveLinkObj = links.find(
-      (link: PayPalOrderResponse["links"][number]) => link.rel === "payer-action" || link.rel === "approve",
+      (link: PayPalOrderResponse["links"][number]) =>
+        link.rel === "payer-action" || link.rel === "approve",
     );
 
     if (!approveLinkObj?.href) {
@@ -739,10 +736,13 @@ async function handlePayPalEvent(
     case "PAYMENT.CAPTURE.REVERSED":
     case "PAYMENT.SALE.REFUNDED":
     case "PAYMENT.SALE.REVERSED": {
-      const outcome = await ctx.runMutation(internal.refunds.applyPayPalRefund, {
-        eventType: event.event_type,
-        resource: event.resource,
-      });
+      const outcome = await ctx.runMutation(
+        internal.refunds.applyPayPalRefund,
+        {
+          eventType: event.event_type,
+          resource: event.resource,
+        },
+      );
       // An error makes PayPal send it again later: the refund can arrive
       // before the payment's own notification, and one that can't be matched
       // should show in PayPal's failed deliveries rather than vanish.

@@ -80,4 +80,3 @@ export function codeFailureMessage(
 /** What the server says when someone without a confirmed number starts a fundraiser. */
 export const FUNDRAISER_NEEDS_PHONE_MESSAGE =
   "Confirm your phone number first. We'll text you a code, then you can publish your fundraiser.";
-

@@ -47,7 +47,10 @@ import { organizationDetailsSchema } from "@/lib/validations/organization";
 
 // Lets <SelectValue> show the friendly label rather than the raw enum value.
 const TYPE_ITEMS: Record<string, string> = Object.fromEntries(
-  ORGANIZATION_TYPES.map((type) => [type, ORGANIZATION_REQUIREMENTS[type].label]),
+  ORGANIZATION_TYPES.map((type) => [
+    type,
+    ORGANIZATION_REQUIREMENTS[type].label,
+  ]),
 );
 
 function isOrganizationType(value: string | null): value is OrganizationType {
@@ -186,7 +189,9 @@ export function OrganizationForm() {
       expectedAmountKes: parseAmount(declarations.expectedAmount),
       expectedTimeline: declarations.expectedTimeline || undefined,
       pepDeclared: declarations.pepDeclared ?? undefined,
-      pepDetails: declarations.pepDeclared ? declarations.pepDetails : undefined,
+      pepDetails: declarations.pepDeclared
+        ? declarations.pepDetails
+        : undefined,
       prohibitedActivitiesAcknowledged: declarations.acknowledged || undefined,
       beneficialOwners: ownersToInput(owners),
     });
@@ -194,7 +199,8 @@ export function OrganizationForm() {
       const issue = parsed.error.issues[0];
       // Say which person a problem is about.
       const person =
-        issue?.path[0] === "beneficialOwners" && typeof issue.path[1] === "number"
+        issue?.path[0] === "beneficialOwners" &&
+        typeof issue.path[1] === "number"
           ? `Person ${issue.path[1] + 1}: `
           : "";
       setError(
@@ -244,7 +250,8 @@ export function OrganizationForm() {
         beneficialOwners: details.beneficialOwners,
         pepDeclared: details.pepDeclared,
         pepDetails: details.pepDetails,
-        prohibitedActivitiesAcknowledged: details.prohibitedActivitiesAcknowledged,
+        prohibitedActivitiesAcknowledged:
+          details.prohibitedActivitiesAcknowledged,
         documents,
       });
 
@@ -325,7 +332,9 @@ export function OrganizationForm() {
                 <Input
                   id="org-registration-number"
                   value={registrationNumber}
-                  onChange={(event) => setRegistrationNumber(event.target.value)}
+                  onChange={(event) =>
+                    setRegistrationNumber(event.target.value)
+                  }
                   placeholder="As shown on your certificate"
                   required
                 />
@@ -402,7 +411,11 @@ export function OrganizationForm() {
           disabled={submitting}
         />
 
-        <OwnersCard owners={owners} onChange={setOwners} disabled={submitting} />
+        <OwnersCard
+          owners={owners}
+          onChange={setOwners}
+          disabled={submitting}
+        />
 
         <Card>
           <CardHeader>
@@ -416,8 +429,8 @@ export function OrganizationForm() {
           <CardContent className="space-y-4">
             {slots.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Choose your type of organization above to see which documents
-                to upload.
+                Choose your type of organization above to see which documents to
+                upload.
               </p>
             ) : (
               slots.map((slot) => (
@@ -425,7 +438,9 @@ export function OrganizationForm() {
                   key={slot.documentType}
                   slot={slot}
                   files={files[slot.documentType] ?? []}
-                  onChange={(next) => handleFilesChange(slot.documentType, next)}
+                  onChange={(next) =>
+                    handleFilesChange(slot.documentType, next)
+                  }
                   disabled={submitting}
                   invalid={missing.has(slot.documentType)}
                 />

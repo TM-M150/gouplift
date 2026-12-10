@@ -25,7 +25,9 @@ export interface NormalizedPayoutAccountDetails {
 // normalized, so the same number or account always compares equal.
 export const payoutAccountDetailsSchema = z
   .object({
-    method: z.enum(PAYOUT_METHODS, { error: "Choose how the money should be sent" }),
+    method: z.enum(PAYOUT_METHODS, {
+      error: "Choose how the money should be sent",
+    }),
     holder: z.enum(PAYOUT_HOLDERS, { error: "Say whose account this is" }),
     accountName: z
       .string()
@@ -35,7 +37,11 @@ export const payoutAccountDetailsSchema = z
     mpesaNumber: z.string().trim().max(30).optional(),
     bankName: z.string().trim().max(60).optional(),
     bankAccountNumber: z.string().trim().max(40).optional(),
-    justification: z.string().trim().max(500, "Keep this under 500 characters").optional(),
+    justification: z
+      .string()
+      .trim()
+      .max(500, "Keep this under 500 characters")
+      .optional(),
   })
   .superRefine((details, ctx) => {
     if (details.method === "MPESA") {
@@ -86,7 +92,9 @@ export const payoutAccountDetailsSchema = z
       accountName: details.accountName,
     };
     if (details.method === "MPESA") {
-      normalized.mpesaNumber = normalizeKenyanMobile(details.mpesaNumber ?? "")!;
+      normalized.mpesaNumber = normalizeKenyanMobile(
+        details.mpesaNumber ?? "",
+      )!;
     } else {
       normalized.bankName = details.bankName!;
       normalized.bankAccountNumber = normalizeBankAccountNumber(

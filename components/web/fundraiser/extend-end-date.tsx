@@ -84,7 +84,9 @@ export function ExtendEndDate({
       await extendEndDate({ fundraiserId, endDate: newEnd });
       toast.success(
         endDate === undefined ? "End date set." : "End date extended.",
-        { description: `Donations are open until the end of ${formatEndDate(newEnd)}.` },
+        {
+          description: `Donations are open until the end of ${formatEndDate(newEnd)}.`,
+        },
       );
       setValue("");
     } catch (caught) {
@@ -116,8 +118,8 @@ export function ExtendEndDate({
 
       {atLimit ? (
         <p className="text-sm text-muted-foreground">
-          That&apos;s already the furthest a fundraiser can run from today.
-          Come back later to extend it again.
+          That&apos;s already the furthest a fundraiser can run from today. Come
+          back later to extend it again.
         </p>
       ) : (
         <div className="flex flex-wrap items-end gap-3">

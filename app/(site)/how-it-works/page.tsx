@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { InfoCta, InfoPage, InfoSection } from "@/components/web/info/info-page";
+import {
+  InfoCta,
+  InfoPage,
+  InfoSection,
+} from "@/components/web/info/info-page";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 const TITLE = "How It Works | GoUplift";
@@ -42,17 +46,15 @@ export default function HowItWorksPage() {
             fundraiser goes live as soon as you publish it.
           </li>
           <li>
-            <strong>Share it.</strong>{" "}
-            Every fundraiser has its own page and link. Send it to the people
-            who might want to help. Supporters don&apos;t need an account to
-            give.
+            <strong>Share it.</strong> Every fundraiser has its own page and
+            link. Send it to the people who might want to help. Supporters
+            don&apos;t need an account to give.
           </li>
           <li>
             <strong>Supporters give.</strong> They can pay in Kenyan shillings
             through SasaPay (M-Pesa, Airtel Money, SasaPay wallet or card), or
-            in US dollars through PayPal. The fundraiser page shows how much
-            has been raised against the goal and how many donations have been
-            made.
+            in US dollars through PayPal. The fundraiser page shows how much has
+            been raised against the goal and how many donations have been made.
           </li>
           <li>
             <strong>Get verified.</strong> You can raise funds while you wait,
@@ -65,10 +67,9 @@ export default function HowItWorksPage() {
             <Link href="/withdrawals">Payout accounts</Link>.
           </li>
           <li>
-            <strong>Withdraw.</strong>{" "}
-            Ask for what you have raised to be sent to your payout account. We
-            review each request, then send the money. See{" "}
-            <Link href="/withdrawals">how withdrawals work</Link>.
+            <strong>Withdraw.</strong> Ask for what you have raised to be sent
+            to your payout account. We review each request, then send the money.
+            See <Link href="/withdrawals">how withdrawals work</Link>.
           </li>
         </ol>
       </InfoSection>
@@ -78,7 +79,10 @@ export default function HowItWorksPage() {
           Organizations can create a profile, submit their verification
           documents and run fundraisers under the organization&apos;s name.
           Organizations are reviewed separately from individuals. See{" "}
-          <Link href="/trust#organizations">how organizations are verified</Link>.
+          <Link href="/trust#organizations">
+            how organizations are verified
+          </Link>
+          .
         </p>
       </InfoSection>
 

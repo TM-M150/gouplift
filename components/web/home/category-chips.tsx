@@ -1,7 +1,10 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import { formatFundraiserType, fundraiserTypeAnchor } from "@/lib/fundraiser-type";
+import {
+  formatFundraiserType,
+  fundraiserTypeAnchor,
+} from "@/lib/fundraiser-type";
 import { cn } from "@/lib/utils";
 
 const MAX_CHIPS = 8;

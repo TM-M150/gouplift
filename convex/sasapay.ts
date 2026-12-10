@@ -50,8 +50,7 @@ export const getSasaPayAccessToken = internalAction({
 
     const clientId = process.env.SASAPAY_CLIENT_ID;
     const clientSecret = process.env.SASAPAY_CLIENT_SECRET;
-    const baseUrl =
-      process.env.SASAPAY_BASE_URL;
+    const baseUrl = process.env.SASAPAY_BASE_URL;
 
     if (!clientId || !clientSecret) {
       throw new Error(

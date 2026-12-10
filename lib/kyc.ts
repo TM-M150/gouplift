@@ -54,7 +54,9 @@ export function isPlausibleIdNumber(
 
 /** A Kenyan mobile number as +254XXXXXXXXX, or null if it isn't one. */
 export function normalizeKenyanMobile(value: string): string | null {
-  const match = value.replace(/[\s()-]/g, "").match(/^(?:\+?254|0)([17]\d{8})$/);
+  const match = value
+    .replace(/[\s()-]/g, "")
+    .match(/^(?:\+?254|0)([17]\d{8})$/);
   return match ? `+254${match[1]}` : null;
 }
 

@@ -96,9 +96,10 @@ export function parsePayPalRefund(
     orderId: r.supplementary_data?.related_ids?.order_id ?? null,
     providerRefundId: r.id ?? null,
     amount: amount !== null && Number.isFinite(amount) ? amount : null,
-    currency: (r.amount?.currency_code ?? r.amount?.currency ?? null)
-      ?.toString()
-      .toUpperCase() ?? null,
+    currency:
+      (r.amount?.currency_code ?? r.amount?.currency ?? null)
+        ?.toString()
+        .toUpperCase() ?? null,
   };
 }
 

@@ -93,8 +93,18 @@ export function hasEnded(endDate: number | undefined, now: number): boolean {
 }
 
 const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 /** A YYYY-MM-DD date as "9 Nov 2026", or the text unchanged if it isn't one. */

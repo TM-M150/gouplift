@@ -23,7 +23,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -275,8 +279,12 @@ describe("event emission at the three completion paths", () => {
     const donationId = await pendingDonation(t, ids.verifiedFundraiser);
     await t.run((ctx) => ctx.db.patch(donationId, { status: "COMPLETED" }));
 
-    await t.mutation(internal.webhookDelivery.enqueueDonationCompleted, { donationId });
-    await t.mutation(internal.webhookDelivery.enqueueDonationCompleted, { donationId });
+    await t.mutation(internal.webhookDelivery.enqueueDonationCompleted, {
+      donationId,
+    });
+    await t.mutation(internal.webhookDelivery.enqueueDonationCompleted, {
+      donationId,
+    });
     await settle(t);
 
     expect(await allDeliveries(t)).toHaveLength(1);
@@ -350,7 +358,9 @@ describe("event emission at the three completion paths", () => {
       donorName: "Monthly Giver",
       message: "every month",
     });
-    expect(JSON.stringify(sentBodies())).not.toContain("monthly@private.example");
+    expect(JSON.stringify(sentBodies())).not.toContain(
+      "monthly@private.example",
+    );
   });
 
   it.each([
@@ -460,16 +470,23 @@ describe("delivery", () => {
     ).toBe(true);
 
     const after = await row(t, deliveryId);
-    expect(after).toMatchObject({ status: "SUCCEEDED", attempts: 1, lastStatusCode: 200 });
+    expect(after).toMatchObject({
+      status: "SUCCEEDED",
+      attempts: 1,
+      lastStatusCode: 200,
+    });
     expect(after?.deliveredAt).toBeTypeOf("number");
   });
 
-  it.each([200, 201, 202, 204, 299])("%i counts as delivered", async (status) => {
-    const { t, deliveryId } = await queued();
-    fetchMock.mockImplementation(async () => reply(status));
-    await t.action(internal.webhookDelivery.deliver, { deliveryId });
-    expect((await row(t, deliveryId))?.status).toBe("SUCCEEDED");
-  });
+  it.each([200, 201, 202, 204, 299])(
+    "%i counts as delivered",
+    async (status) => {
+      const { t, deliveryId } = await queued();
+      fetchMock.mockImplementation(async () => reply(status));
+      await t.action(internal.webhookDelivery.deliver, { deliveryId });
+      expect((await row(t, deliveryId))?.status).toBe("SUCCEEDED");
+    },
+  );
 
   it.each([199, 300, 301, 302, 400, 401, 404, 410, 429, 500, 503])(
     "%i counts as a failed attempt and is retried",
@@ -518,7 +535,9 @@ describe("delivery", () => {
     // spaced by exactly the configured delays.
     const calls = fetchMock.mock.calls.map(([, init]) => init);
     expect(new Set(calls.map((c) => c.body)).size).toBe(1);
-    expect(new Set(calls.map((c) => c.headers["GoUplift-Event-Id"])).size).toBe(1);
+    expect(new Set(calls.map((c) => c.headers["GoUplift-Event-Id"])).size).toBe(
+      1,
+    );
     const stamps = calls.map((c) =>
       Number(/t=(\d+)/.exec(c.headers["GoUplift-Signature"])![1]),
     );
@@ -549,7 +568,9 @@ describe("delivery", () => {
     fetchMock.mockImplementation(async () => reply(500));
     await t.action(internal.webhookDelivery.deliver, { deliveryId });
     const first = await row(t, deliveryId);
-    expect(first!.nextAttemptAt! - first!.lastAttemptAt!).toBe(RETRY_DELAYS_MS[0]);
+    expect(first!.nextAttemptAt! - first!.lastAttemptAt!).toBe(
+      RETRY_DELAYS_MS[0],
+    );
   });
 
   it("does not send to an endpoint paused after the event was queued", async () => {
@@ -569,12 +590,15 @@ describe("delivery", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each(["SUCCEEDED", "FAILED"] as const)("never re-sends a %s delivery", async (status) => {
-    const { t, deliveryId } = await queued();
-    await t.run((ctx) => ctx.db.patch(deliveryId, { status }));
-    await t.action(internal.webhookDelivery.deliver, { deliveryId });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+  it.each(["SUCCEEDED", "FAILED"] as const)(
+    "never re-sends a %s delivery",
+    async (status) => {
+      const { t, deliveryId } = await queued();
+      await t.run((ctx) => ctx.db.patch(deliveryId, { status }));
+      await t.action(internal.webhookDelivery.deliver, { deliveryId });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("an attempt that outlives the timeout is cut off and counted as a timeout", async () => {
     // Signing is real async work, so wait until fetch has actually been called
@@ -592,7 +616,13 @@ describe("delivery", () => {
       },
     );
     const pending = sendWebhook(
-      { url: URL_A, secret: SECRET, payload: "{}", eventId: "e", eventType: "ping" },
+      {
+        url: URL_A,
+        secret: SECRET,
+        payload: "{}",
+        eventId: "e",
+        eventType: "ping",
+      },
       Date.now(),
     );
     await started;
@@ -604,7 +634,13 @@ describe("delivery", () => {
 
   it("clears its timeout timer when the request finishes", async () => {
     await sendWebhook(
-      { url: URL_A, secret: SECRET, payload: "{}", eventId: "e", eventType: "ping" },
+      {
+        url: URL_A,
+        secret: SECRET,
+        payload: "{}",
+        eventId: "e",
+        eventType: "ping",
+      },
       Date.now(),
     );
     expect(vi.getTimerCount()).toBe(0);
@@ -621,8 +657,17 @@ describe("management is owner-only", () => {
       organizationId: ids.verifiedOrg,
     });
     expect(list).toHaveLength(1);
-    expect(list![0]).toMatchObject({ _id: endpointId, url: URL_A, isActive: true });
-    expect(Object.keys(list![0]).sort()).toEqual(["_id", "createdAt", "isActive", "url"]);
+    expect(list![0]).toMatchObject({
+      _id: endpointId,
+      url: URL_A,
+      isActive: true,
+    });
+    expect(Object.keys(list![0]).sort()).toEqual([
+      "_id",
+      "createdAt",
+      "isActive",
+      "url",
+    ]);
     expect(JSON.stringify(list)).not.toContain(SECRET);
   });
 
@@ -636,15 +681,23 @@ describe("management is owner-only", () => {
           organizationId: world.ids.verifiedOrg,
         }),
       ).toBeNull();
-      expect(await world[who].query(api.webhooks.listDeliveries, { endpointId })).toBeNull();
+      expect(
+        await world[who].query(api.webhooks.listDeliveries, { endpointId }),
+      ).toBeNull();
     },
   );
 
   it("signed-out callers get nothing from the lists", async () => {
     const { t, ids } = await setup();
     const endpointId = await addEndpoint(t, ids.verifiedOrg);
-    expect(await t.query(api.webhooks.listEndpoints, { organizationId: ids.verifiedOrg })).toBeNull();
-    expect(await t.query(api.webhooks.listDeliveries, { endpointId })).toBeNull();
+    expect(
+      await t.query(api.webhooks.listEndpoints, {
+        organizationId: ids.verifiedOrg,
+      }),
+    ).toBeNull();
+    expect(
+      await t.query(api.webhooks.listDeliveries, { endpointId }),
+    ).toBeNull();
   });
 
   const NOT_OWNER = /Only the organization's owner/;
@@ -670,21 +723,43 @@ describe("management is owner-only", () => {
       const me = world[who];
 
       await expect(
-        me.action(api.webhooks.createEndpoint, { organizationId: ids.verifiedOrg, url: URL_B }),
+        me.action(api.webhooks.createEndpoint, {
+          organizationId: ids.verifiedOrg,
+          url: URL_B,
+        }),
       ).rejects.toThrow(NOT_OWNER);
-      await expect(me.action(api.webhooks.rollSecret, { endpointId })).rejects.toThrow(NOT_OWNER);
       await expect(
-        me.mutation(api.webhooks.setEndpointActive, { endpointId, isActive: false }),
+        me.action(api.webhooks.rollSecret, { endpointId }),
       ).rejects.toThrow(NOT_OWNER);
-      await expect(me.mutation(api.webhooks.sendTestEvent, { endpointId })).rejects.toThrow(NOT_OWNER);
-      await expect(me.mutation(api.webhooks.resendDelivery, { deliveryId })).rejects.toThrow(NOT_OWNER);
-      await expect(me.mutation(api.webhooks.deleteEndpoint, { endpointId })).rejects.toThrow(NOT_OWNER);
+      await expect(
+        me.mutation(api.webhooks.setEndpointActive, {
+          endpointId,
+          isActive: false,
+        }),
+      ).rejects.toThrow(NOT_OWNER);
+      await expect(
+        me.mutation(api.webhooks.sendTestEvent, { endpointId }),
+      ).rejects.toThrow(NOT_OWNER);
+      await expect(
+        me.mutation(api.webhooks.resendDelivery, { deliveryId }),
+      ).rejects.toThrow(NOT_OWNER);
+      await expect(
+        me.mutation(api.webhooks.deleteEndpoint, { endpointId }),
+      ).rejects.toThrow(NOT_OWNER);
 
       // ...and nothing changed.
       const after = await t.run((ctx) => ctx.db.get(endpointId));
-      expect(after).toMatchObject({ url: URL_A, secret: SECRET, isActive: true });
-      expect((await t.run((ctx) => ctx.db.get(deliveryId)))?.status).toBe("FAILED");
-      expect(await t.run((ctx) => ctx.db.query("webhookEndpoints").collect())).toHaveLength(1);
+      expect(after).toMatchObject({
+        url: URL_A,
+        secret: SECRET,
+        isActive: true,
+      });
+      expect((await t.run((ctx) => ctx.db.get(deliveryId)))?.status).toBe(
+        "FAILED",
+      );
+      expect(
+        await t.run((ctx) => ctx.db.query("webhookEndpoints").collect()),
+      ).toHaveLength(1);
     },
   );
 
@@ -692,37 +767,59 @@ describe("management is owner-only", () => {
     const { t, ids } = await setup();
     const endpointId = await addEndpoint(t, ids.verifiedOrg);
     await expect(
-      t.action(api.webhooks.createEndpoint, { organizationId: ids.verifiedOrg, url: URL_B }),
+      t.action(api.webhooks.createEndpoint, {
+        organizationId: ids.verifiedOrg,
+        url: URL_B,
+      }),
     ).rejects.toThrow(NOT_OWNER);
-    await expect(t.action(api.webhooks.rollSecret, { endpointId })).rejects.toThrow(NOT_OWNER);
-    await expect(t.mutation(api.webhooks.deleteEndpoint, { endpointId })).rejects.toThrow(NOT_OWNER);
+    await expect(
+      t.action(api.webhooks.rollSecret, { endpointId }),
+    ).rejects.toThrow(NOT_OWNER);
+    await expect(
+      t.mutation(api.webhooks.deleteEndpoint, { endpointId }),
+    ).rejects.toThrow(NOT_OWNER);
   });
 
   it("a missing endpoint looks the same as one you don't own", async () => {
     const { t, ids, asOwner } = await setup();
     const endpointId = await addEndpoint(t, ids.verifiedOrg);
     await t.run((ctx) => ctx.db.delete(endpointId));
-    await expect(asOwner.action(api.webhooks.rollSecret, { endpointId })).rejects.toThrow(NOT_OWNER);
-    await expect(asOwner.mutation(api.webhooks.deleteEndpoint, { endpointId })).rejects.toThrow(NOT_OWNER);
+    await expect(
+      asOwner.action(api.webhooks.rollSecret, { endpointId }),
+    ).rejects.toThrow(NOT_OWNER);
+    await expect(
+      asOwner.mutation(api.webhooks.deleteEndpoint, { endpointId }),
+    ).rejects.toThrow(NOT_OWNER);
   });
 
   it("an owner of another organization cannot touch this one's endpoint, and vice versa", async () => {
     const { t, ids, asOwner, asOtherOwner } = await setup();
     const mine = await addEndpoint(t, ids.verifiedOrg);
-    const theirs = await addEndpoint(t, ids.otherOrg, { url: "https://other.example.org/x" });
-    await expect(asOtherOwner.mutation(api.webhooks.deleteEndpoint, { endpointId: mine })).rejects.toThrow(NOT_OWNER);
-    await expect(asOwner.mutation(api.webhooks.deleteEndpoint, { endpointId: theirs })).rejects.toThrow(NOT_OWNER);
-    expect(await t.run((ctx) => ctx.db.query("webhookEndpoints").collect())).toHaveLength(2);
+    const theirs = await addEndpoint(t, ids.otherOrg, {
+      url: "https://other.example.org/x",
+    });
+    await expect(
+      asOtherOwner.mutation(api.webhooks.deleteEndpoint, { endpointId: mine }),
+    ).rejects.toThrow(NOT_OWNER);
+    await expect(
+      asOwner.mutation(api.webhooks.deleteEndpoint, { endpointId: theirs }),
+    ).rejects.toThrow(NOT_OWNER);
+    expect(
+      await t.run((ctx) => ctx.db.query("webhookEndpoints").collect()),
+    ).toHaveLength(2);
   });
 });
 
 describe("creating and rolling endpoints", () => {
   it("gives the owner a secret once and stores the URL normalised", async () => {
     const { t, ids, asOwner } = await setup();
-    const { endpointId, secret } = await asOwner.action(api.webhooks.createEndpoint, {
-      organizationId: ids.verifiedOrg,
-      url: "  https://HOOKS.example.org:443/a  ",
-    });
+    const { endpointId, secret } = await asOwner.action(
+      api.webhooks.createEndpoint,
+      {
+        organizationId: ids.verifiedOrg,
+        url: "  https://HOOKS.example.org:443/a  ",
+      },
+    );
     expect(secret).toMatch(/^whsec_[A-Za-z0-9_-]{43}$/);
 
     const stored = await t.run((ctx) => ctx.db.get(endpointId));
@@ -753,18 +850,28 @@ describe("creating and rolling endpoints", () => {
     ];
     for (const [url, why] of cases) {
       await expect(
-        asOwner.action(api.webhooks.createEndpoint, { organizationId: ids.verifiedOrg, url }),
+        asOwner.action(api.webhooks.createEndpoint, {
+          organizationId: ids.verifiedOrg,
+          url,
+        }),
       ).rejects.toThrow(why);
     }
-    expect(await t.run((ctx) => ctx.db.query("webhookEndpoints").collect())).toHaveLength(0);
+    expect(
+      await t.run((ctx) => ctx.db.query("webhookEndpoints").collect()),
+    ).toHaveLength(0);
   });
 
   it("is only available to verified organizations", async () => {
     const { t, ids, asOwner } = await setup();
     await expect(
-      asOwner.action(api.webhooks.createEndpoint, { organizationId: ids.pendingOrg, url: URL_A }),
+      asOwner.action(api.webhooks.createEndpoint, {
+        organizationId: ids.pendingOrg,
+        url: URL_A,
+      }),
     ).rejects.toThrow(/verified/);
-    expect(await t.run((ctx) => ctx.db.query("webhookEndpoints").collect())).toHaveLength(0);
+    expect(
+      await t.run((ctx) => ctx.db.query("webhookEndpoints").collect()),
+    ).toHaveLength(0);
   });
 
   it("caps endpoints per organization and refuses a duplicate URL", async () => {
@@ -788,16 +895,24 @@ describe("creating and rolling endpoints", () => {
     ).toHaveLength(MAX_WEBHOOK_ENDPOINTS);
 
     const world = await setup();
-    await world.asOwner.action(api.webhooks.createEndpoint, { organizationId: world.ids.verifiedOrg, url: URL_A });
+    await world.asOwner.action(api.webhooks.createEndpoint, {
+      organizationId: world.ids.verifiedOrg,
+      url: URL_A,
+    });
     await expect(
-      world.asOwner.action(api.webhooks.createEndpoint, { organizationId: world.ids.verifiedOrg, url: URL_A }),
+      world.asOwner.action(api.webhooks.createEndpoint, {
+        organizationId: world.ids.verifiedOrg,
+        url: URL_A,
+      }),
     ).rejects.toThrow(/already registered/);
   });
 
   it("rolling replaces the secret immediately", async () => {
     const { t, ids, asOwner } = await setup();
     const endpointId = await addEndpoint(t, ids.verifiedOrg);
-    const { secret } = await asOwner.action(api.webhooks.rollSecret, { endpointId });
+    const { secret } = await asOwner.action(api.webhooks.rollSecret, {
+      endpointId,
+    });
     expect(secret).toMatch(/^whsec_/);
     expect(secret).not.toBe(SECRET);
     expect((await t.run((ctx) => ctx.db.get(endpointId)))?.secret).toBe(secret);
@@ -808,13 +923,19 @@ describe("managing endpoints", () => {
   it("pauses and resumes; a paused endpoint stops receiving events", async () => {
     const { t, ids, asOwner } = await setup();
     const endpointId = await addEndpoint(t, ids.verifiedOrg);
-    await asOwner.mutation(api.webhooks.setEndpointActive, { endpointId, isActive: false });
+    await asOwner.mutation(api.webhooks.setEndpointActive, {
+      endpointId,
+      isActive: false,
+    });
     const donationId = await pendingDonation(t, ids.verifiedFundraiser);
     await complete(t, donationId);
     await settle(t);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    await asOwner.mutation(api.webhooks.setEndpointActive, { endpointId, isActive: true });
+    await asOwner.mutation(api.webhooks.setEndpointActive, {
+      endpointId,
+      isActive: true,
+    });
     const second = await pendingDonation(t, ids.verifiedFundraiser);
     await complete(t, second);
     await settle(t);
@@ -857,18 +978,28 @@ describe("managing endpoints", () => {
     await asOwner.mutation(api.webhooks.sendTestEvent, { endpointId });
     await settle(t);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(sentBodies()[0]).toMatchObject({ type: "ping", data: { message: expect.any(String) } });
+    expect(sentBodies()[0]).toMatchObject({
+      type: "ping",
+      data: { message: expect.any(String) },
+    });
 
-    await expect(asOwner.mutation(api.webhooks.sendTestEvent, { endpointId })).rejects.toThrow(/Wait a few seconds/);
+    await expect(
+      asOwner.mutation(api.webhooks.sendTestEvent, { endpointId }),
+    ).rejects.toThrow(/Wait a few seconds/);
     vi.advanceTimersByTime(10_000);
     await asOwner.mutation(api.webhooks.sendTestEvent, { endpointId });
     await settle(t);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(sentBodies()[0].id).not.toBe(sentBodies()[1].id);
 
-    await asOwner.mutation(api.webhooks.setEndpointActive, { endpointId, isActive: false });
+    await asOwner.mutation(api.webhooks.setEndpointActive, {
+      endpointId,
+      isActive: false,
+    });
     vi.advanceTimersByTime(10_000);
-    await expect(asOwner.mutation(api.webhooks.sendTestEvent, { endpointId })).rejects.toThrow(/Resume/);
+    await expect(
+      asOwner.mutation(api.webhooks.sendTestEvent, { endpointId }),
+    ).rejects.toThrow(/Resume/);
   });
 
   it("resend works for a failed delivery only", async () => {
@@ -893,13 +1024,20 @@ describe("managing endpoints", () => {
     const done = await make("SUCCEEDED");
     const retrying = await make("RETRYING");
 
-    await expect(asOwner.mutation(api.webhooks.resendDelivery, { deliveryId: done })).rejects.toThrow(/Only a failed/);
-    await expect(asOwner.mutation(api.webhooks.resendDelivery, { deliveryId: retrying })).rejects.toThrow(/Only a failed/);
+    await expect(
+      asOwner.mutation(api.webhooks.resendDelivery, { deliveryId: done }),
+    ).rejects.toThrow(/Only a failed/);
+    await expect(
+      asOwner.mutation(api.webhooks.resendDelivery, { deliveryId: retrying }),
+    ).rejects.toThrow(/Only a failed/);
 
     await asOwner.mutation(api.webhooks.resendDelivery, { deliveryId: failed });
     await settle(t);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(await t.run((ctx) => ctx.db.get(failed))).toMatchObject({ status: "SUCCEEDED", attempts: 1 });
+    expect(await t.run((ctx) => ctx.db.get(failed))).toMatchObject({
+      status: "SUCCEEDED",
+      attempts: 1,
+    });
   });
 
   it("the delivery log is newest first, capped, and carries no payload", async () => {
@@ -919,7 +1057,9 @@ describe("managing endpoints", () => {
         });
       }
     });
-    const log = await asOwner.query(api.webhooks.listDeliveries, { endpointId });
+    const log = await asOwner.query(api.webhooks.listDeliveries, {
+      endpointId,
+    });
     expect(log).toHaveLength(25);
     expect(log![0].eventId).toBe("evt_29");
     expect(log![24].eventId).toBe("evt_5");

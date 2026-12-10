@@ -29,6 +29,5 @@ export const webhookErrorValidator = v.union(
   v.literal("endpoint_disabled"),
 );
 
-export type WebhookDeliveryStatus =
-  typeof webhookDeliveryStatusValidator.type;
+export type WebhookDeliveryStatus = typeof webhookDeliveryStatusValidator.type;
 export type WebhookError = typeof webhookErrorValidator.type;

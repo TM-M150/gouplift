@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ChevronDown,
-  LogOut,
-  ShieldCheck,
-  User,
-  Wallet,
-} from "lucide-react";
+import { ChevronDown, LogOut, ShieldCheck, User, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "convex/react";
 
@@ -31,7 +25,10 @@ interface ActionButtonsProps {
   className?: string;
 }
 
-export function ActionButtons({ onNavigate, className = "" }: ActionButtonsProps) {
+export function ActionButtons({
+  onNavigate,
+  className = "",
+}: ActionButtonsProps) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const { user: currentUser } = session ?? {};

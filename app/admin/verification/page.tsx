@@ -25,7 +25,11 @@ const TABS: Array<{ value: QueueStatus; label: string; empty: string }> = [
     label: "Pending",
     empty: "Nothing is waiting for review.",
   },
-  { value: "APPROVED", label: "Approved", empty: "No approved applications yet." },
+  {
+    value: "APPROVED",
+    label: "Approved",
+    empty: "No approved applications yet.",
+  },
   { value: "REJECTED", label: "Rejected", empty: "No rejected applications." },
 ];
 
@@ -70,19 +74,25 @@ function KycQueue({ status, empty }: { status: QueueStatus; empty: string }) {
                   {!decided && submission.escalated && (
                     <Badge variant="outline">With the MLRO</Badge>
                   )}
-                  {!decided && !submission.escalated && submission.needsMlro && (
-                    <Badge variant="outline">Needs the MLRO</Badge>
-                  )}
+                  {!decided &&
+                    !submission.escalated &&
+                    submission.needsMlro && (
+                      <Badge variant="outline">Needs the MLRO</Badge>
+                    )}
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant="secondary">Level {submission.requestedTier}</Badge>
+                <Badge variant="secondary">
+                  Level {submission.requestedTier}
+                </Badge>
               </TableCell>
               <TableCell>{formatDate(submission.submittedAt)}</TableCell>
               <TableCell>{submission.documentCount}</TableCell>
               {decided && (
                 <TableCell>
-                  {submission.reviewedAt ? formatDate(submission.reviewedAt) : "—"}
+                  {submission.reviewedAt
+                    ? formatDate(submission.reviewedAt)
+                    : "—"}
                 </TableCell>
               )}
               <TableCell className="text-right">

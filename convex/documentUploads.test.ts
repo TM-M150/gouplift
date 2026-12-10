@@ -15,7 +15,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -74,7 +78,9 @@ function store(t: T, opts: { type?: string; bytes?: number } = {}) {
 }
 
 function inStorage(t: T, id: Id<"_storage">) {
-  return t.run(async (ctx) => (await ctx.db.system.get("_storage", id)) !== null);
+  return t.run(
+    async (ctx) => (await ctx.db.system.get("_storage", id)) !== null,
+  );
 }
 
 function pendingRows(t: T) {
@@ -159,23 +165,34 @@ describe("registerDocumentUpload", () => {
   });
 
   it.each([
-    ["a type that isn't allowed", { type: "text/html", bytes: 100 }, /supported file/],
+    [
+      "a type that isn't allowed",
+      { type: "text/html", bytes: 100 },
+      /supported file/,
+    ],
     ["an empty file", { type: PDF, bytes: 0 }, /empty/],
-    ["a file over 10 MB", { type: PDF, bytes: 10 * 1024 * 1024 + 1 }, /larger than 10 MB/],
-  ])("rejects %s and deletes it from storage", async (_label, file, message) => {
-    const { t, asAlice } = await setup();
-    const storageId = await store(t, file);
+    [
+      "a file over 10 MB",
+      { type: PDF, bytes: 10 * 1024 * 1024 + 1 },
+      /larger than 10 MB/,
+    ],
+  ])(
+    "rejects %s and deletes it from storage",
+    async (_label, file, message) => {
+      const { t, asAlice } = await setup();
+      const storageId = await store(t, file);
 
-    const result = await asAlice.mutation(
-      api.documentUploads.registerDocumentUpload,
-      { storageId, fileName: "scan" },
-    );
+      const result = await asAlice.mutation(
+        api.documentUploads.registerDocumentUpload,
+        { storageId, fileName: "scan" },
+      );
 
-    expect(result).toMatchObject({ ok: false });
-    expect(result.ok === false && result.error).toMatch(message);
-    expect(await inStorage(t, storageId)).toBe(false);
-    expect(await pendingRows(t)).toHaveLength(0);
-  });
+      expect(result).toMatchObject({ ok: false });
+      expect(result.ok === false && result.error).toMatch(message);
+      expect(await inStorage(t, storageId)).toBe(false);
+      expect(await pendingRows(t)).toHaveLength(0);
+    },
+  );
 
   it("won't register, or delete, someone else's file", async () => {
     const { t, users, asAlice, asBob } = await setup();
@@ -414,7 +431,8 @@ describe("createOrganization with uploaded files", () => {
   it("attaches the registered files and stops tracking them as pending", async () => {
     const { t, asAlice } = await setup();
     const documents = [];
-    for (const type of REQUIRED) documents.push(await registered(t, asAlice, type));
+    for (const type of REQUIRED)
+      documents.push(await registered(t, asAlice, type));
 
     const { organizationId } = await asAlice.mutation(
       api.organizations.createOrganization,
@@ -443,7 +461,8 @@ describe("createOrganization with uploaded files", () => {
   it("keeps what the organization declared and the owners it named", async () => {
     const { t, asAlice } = await setup();
     const documents = [];
-    for (const type of REQUIRED) documents.push(await registered(t, asAlice, type));
+    for (const type of REQUIRED)
+      documents.push(await registered(t, asAlice, type));
 
     const { organizationId } = await asAlice.mutation(
       api.organizations.createOrganization,
@@ -453,7 +472,11 @@ describe("createOrganization with uploaded files", () => {
         pepDeclared: true,
         pepDetails: "The treasurer is a county assembly member",
         beneficialOwners: [
-          { ...ORG_DECLARATIONS.beneficialOwners[0], idNumber: " 2345 6789 ", pepDeclared: true },
+          {
+            ...ORG_DECLARATIONS.beneficialOwners[0],
+            idNumber: " 2345 6789 ",
+            pepDeclared: true,
+          },
           ORG_DECLARATIONS.beneficialOwners[1],
         ],
         documents,
@@ -475,7 +498,9 @@ describe("createOrganization with uploaded files", () => {
     const owners = await t.run((ctx) =>
       ctx.db
         .query("organizationBeneficialOwners")
-        .withIndex("by_organizationId", (q) => q.eq("organizationId", organizationId))
+        .withIndex("by_organizationId", (q) =>
+          q.eq("organizationId", organizationId),
+        )
         .collect(),
     );
     expect(owners.map((o) => [o.fullName, o.idNumber, o.pepDeclared])).toEqual([
@@ -487,13 +512,16 @@ describe("createOrganization with uploaded files", () => {
   it("drops PEP details from an organization that says it has no PEP", async () => {
     const { t, asAlice } = await setup();
     const documents = [];
-    for (const type of REQUIRED) documents.push(await registered(t, asAlice, type));
+    for (const type of REQUIRED)
+      documents.push(await registered(t, asAlice, type));
 
     const { organizationId } = await asAlice.mutation(
       api.organizations.createOrganization,
       { ...details, pepDetails: "left over from an earlier answer", documents },
     );
-    expect((await t.run((ctx) => ctx.db.get(organizationId)))?.pepDetails).toBeUndefined();
+    expect(
+      (await t.run((ctx) => ctx.db.get(organizationId)))?.pepDetails,
+    ).toBeUndefined();
   });
 
   it.each([
@@ -518,12 +546,21 @@ describe("createOrganization with uploaded files", () => {
       },
       /senior public position/,
     ],
-    ["an unknown country", { registeredCountry: "ZZ" }, /country it is registered in/],
-    ["no purpose confirmation", { prohibitedActivitiesAcknowledged: false }, /confirm this/],
+    [
+      "an unknown country",
+      { registeredCountry: "ZZ" },
+      /country it is registered in/,
+    ],
+    [
+      "no purpose confirmation",
+      { prohibitedActivitiesAcknowledged: false },
+      /confirm this/,
+    ],
   ])("refuses %s and creates nothing", async (_name, change, message) => {
     const { t, asAlice } = await setup();
     const documents = [];
-    for (const type of REQUIRED) documents.push(await registered(t, asAlice, type));
+    for (const type of REQUIRED)
+      documents.push(await registered(t, asAlice, type));
 
     await expect(
       asAlice.mutation(api.organizations.createOrganization, {
@@ -532,16 +569,21 @@ describe("createOrganization with uploaded files", () => {
         documents,
       } as never),
     ).rejects.toThrow(message);
-    expect(await t.run((ctx) => ctx.db.query("organizations").collect())).toHaveLength(0);
     expect(
-      await t.run((ctx) => ctx.db.query("organizationBeneficialOwners").collect()),
+      await t.run((ctx) => ctx.db.query("organizations").collect()),
+    ).toHaveLength(0);
+    expect(
+      await t.run((ctx) =>
+        ctx.db.query("organizationBeneficialOwners").collect(),
+      ),
     ).toHaveLength(0);
   });
 
   it("rejects a file that was never registered", async () => {
     const { t, asAlice } = await setup();
     const documents = [];
-    for (const type of REQUIRED) documents.push(await registered(t, asAlice, type));
+    for (const type of REQUIRED)
+      documents.push(await registered(t, asAlice, type));
     // Uploaded, but skipped the registration step.
     documents[0] = { ...documents[0], storageId: await store(t) };
 
@@ -551,13 +593,16 @@ describe("createOrganization with uploaded files", () => {
         documents,
       }),
     ).rejects.toThrow(/wasn't uploaded properly/);
-    expect(await t.run((ctx) => ctx.db.query("organizations").collect())).toHaveLength(0);
+    expect(
+      await t.run((ctx) => ctx.db.query("organizations").collect()),
+    ).toHaveLength(0);
   });
 
   it("rejects a file that another person registered", async () => {
     const { t, asAlice, asBob } = await setup();
     const documents = [];
-    for (const type of REQUIRED) documents.push(await registered(t, asAlice, type));
+    for (const type of REQUIRED)
+      documents.push(await registered(t, asAlice, type));
     documents[1] = await registered(t, asBob, "PAYOUT_ACCOUNT_PROOF");
 
     await expect(
@@ -571,7 +616,8 @@ describe("createOrganization with uploaded files", () => {
   it("keeps the files pending when the submission fails, so a retry works", async () => {
     const { t, asAlice } = await setup();
     const documents = [];
-    for (const type of REQUIRED) documents.push(await registered(t, asAlice, type));
+    for (const type of REQUIRED)
+      documents.push(await registered(t, asAlice, type));
 
     await expect(
       asAlice.mutation(api.organizations.createOrganization, {

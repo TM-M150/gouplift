@@ -64,7 +64,9 @@ type ReviewData = NonNullable<
   FunctionReturnType<typeof api.admin.getOrganizationForReview>
 >;
 export type OrganizationOwnerView = ReviewData["owners"][number];
-export type OrganizationRiskProfileView = NonNullable<ReviewData["riskProfile"]>;
+export type OrganizationRiskProfileView = NonNullable<
+  ReviewData["riskProfile"]
+>;
 
 // ---- Who owns or controls it --------------------------------------------
 
@@ -128,9 +130,9 @@ export function OwnersPanel({
       <CardHeader>
         <CardTitle>Who owns or controls it</CardTitle>
         <CardDescription>
-          Check each person against their ID and against the registry
-          documents. Correct the list if it is wrong: add anyone who was left
-          out, remove anyone who isn&apos;t one. ID numbers are for staff only.
+          Check each person against their ID and against the registry documents.
+          Correct the list if it is wrong: add anyone who was left out, remove
+          anyone who isn&apos;t one. ID numbers are for staff only.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 text-sm">
@@ -358,7 +360,9 @@ export function OrganizationRiskProfileCard({
   profile: OrganizationRiskProfileView;
   canManage: boolean;
 }) {
-  const overrideRisk = useMutation(api.organizationRisk.overrideOrganizationRisk);
+  const overrideRisk = useMutation(
+    api.organizationRisk.overrideOrganizationRisk,
+  );
   const flagForEdd = useMutation(api.organizationRisk.flagOrganizationForEdd);
   const recordEdd = useMutation(api.organizationRisk.recordOrganizationEdd);
 
@@ -380,7 +384,11 @@ export function OrganizationRiskProfileCard({
           />
           <Detail
             label="Nobody found to own or control it"
-            value={profile.noOwnerIdentified ? "Yes, a senior managing official is listed" : null}
+            value={
+              profile.noOwnerIdentified
+                ? "Yes, a senior managing official is listed"
+                : null
+            }
           />
         </>
       }

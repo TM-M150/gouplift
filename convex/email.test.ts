@@ -68,8 +68,13 @@ describe("sendEmail", () => {
   });
 
   it("counts the email as sent even if Resend's answer can't be read", async () => {
-    fetchMock.mockImplementation(async () => new Response("not json", { status: 200 }));
-    expect(await sendEmail(input)).toEqual({ kind: "sent", emailId: undefined });
+    fetchMock.mockImplementation(
+      async () => new Response("not json", { status: 200 }),
+    );
+    expect(await sendEmail(input)).toEqual({
+      kind: "sent",
+      emailId: undefined,
+    });
   });
 
   it("does not try to send, and says why, when there is no API key", async () => {
@@ -78,26 +83,36 @@ describe("sendEmail", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(outcome).toMatchObject({ kind: "failed", retryable: false });
-    expect(outcome.kind === "failed" && outcome.error).toContain("RESEND_API_KEY");
+    expect(outcome.kind === "failed" && outcome.error).toContain(
+      "RESEND_API_KEY",
+    );
   });
 
-  it.each([429, 409, 500, 502, 503])("%i is worth trying again", async (status) => {
-    fetchMock.mockImplementation(async () => new Response("busy", { status }));
-    expect(await sendEmail(input)).toMatchObject({
-      kind: "failed",
-      retryable: true,
-      statusCode: status,
-    });
-  });
+  it.each([429, 409, 500, 502, 503])(
+    "%i is worth trying again",
+    async (status) => {
+      fetchMock.mockImplementation(
+        async () => new Response("busy", { status }),
+      );
+      expect(await sendEmail(input)).toMatchObject({
+        kind: "failed",
+        retryable: true,
+        statusCode: status,
+      });
+    },
+  );
 
-  it.each([400, 401, 403, 404, 422])("%i is not worth trying again", async (status) => {
-    fetchMock.mockImplementation(async () => new Response("no", { status }));
-    expect(await sendEmail(input)).toMatchObject({
-      kind: "failed",
-      retryable: false,
-      statusCode: status,
-    });
-  });
+  it.each([400, 401, 403, 404, 422])(
+    "%i is not worth trying again",
+    async (status) => {
+      fetchMock.mockImplementation(async () => new Response("no", { status }));
+      expect(await sendEmail(input)).toMatchObject({
+        kind: "failed",
+        retryable: false,
+        statusCode: status,
+      });
+    },
+  );
 
   it("treats a connection failure as worth trying again", async () => {
     fetchMock.mockImplementation(async () => {
@@ -148,13 +163,19 @@ describe("sendEmail", () => {
   });
 
   it("keeps a long error short", async () => {
-    fetchMock.mockImplementation(async () => new Response("x".repeat(5000), { status: 500 }));
+    fetchMock.mockImplementation(
+      async () => new Response("x".repeat(5000), { status: 500 }),
+    );
     const outcome = await sendEmail(input);
-    expect(outcome.kind === "failed" && outcome.error.length).toBeLessThanOrEqual(300);
+    expect(
+      outcome.kind === "failed" && outcome.error.length,
+    ).toBeLessThanOrEqual(300);
   });
 
   it("does not leak the API key into a failure", async () => {
-    fetchMock.mockImplementation(async () => new Response("bad request", { status: 400 }));
+    fetchMock.mockImplementation(
+      async () => new Response("bad request", { status: 400 }),
+    );
     const outcome = await sendEmail(input);
     expect(JSON.stringify(outcome)).not.toContain("re_test_key");
   });

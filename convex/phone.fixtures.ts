@@ -150,14 +150,22 @@ export const checkCode = (
   cookie = "",
   extra: Record<string, unknown> = {},
 ) =>
-  send(auth, "/phone-number/verify", { phoneNumber: phone, code, ...extra }, cookie);
+  send(
+    auth,
+    "/phone-number/verify",
+    { phoneNumber: phone, code, ...extra },
+    cookie,
+  );
 
 /** The numbers saved on accounts. */
 export const storedNumbers = (db: World["db"]) =>
   db.user.map((user) => user.phoneNumber ?? null);
 
 /** Signs up and returns the cookie of the signed-in account. */
-export async function signedUp(world: World, body: Record<string, unknown> = {}) {
+export async function signedUp(
+  world: World,
+  body: Record<string, unknown> = {},
+) {
   const res = await signUp(world.auth, body);
   if (res.status !== 200) throw new Error(`sign-up failed: ${res.status}`);
   return { cookie: res.cookie, id: res.json!.user!.id as string };
@@ -177,7 +185,8 @@ export async function signedUpAndConfirmed(
   if (asked.status !== 200) throw new Error(`no code: ${asked.status}`);
   const code = world.texts[world.texts.length - 1].code;
   const checked = await checkCode(world.auth, phone, code, cookie);
-  if (checked.status !== 200) throw new Error(`not confirmed: ${checked.status}`);
+  if (checked.status !== 200)
+    throw new Error(`not confirmed: ${checked.status}`);
   // A minute on, so the next code can be asked for.
   world.clock.now += 61_000;
   return { cookie, id };

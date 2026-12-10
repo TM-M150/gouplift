@@ -174,7 +174,8 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
     key: string,
     limit: { max: number; windowMs: number },
   ) => {
-    if (!("runMutation" in ctx)) return { allowed: false as const, retryAfterMs: 0 };
+    if (!("runMutation" in ctx))
+      return { allowed: false as const, retryAfterMs: 0 };
     return await ctx.runMutation(internal.lib.rateLimit.consume, {
       key,
       ...limit,

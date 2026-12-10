@@ -88,24 +88,36 @@ describe("webhook signatures", () => {
 
   it("rejects a changed body, wrong secret, or altered signature", async () => {
     const header = await buildSignatureHeader(SECRET, T, BODY);
-    expect(await verifySignatureHeader(SECRET, header, BODY + " ", T)).toBe(false);
-    expect(await verifySignatureHeader("whsec_other", header, BODY, T)).toBe(false);
+    expect(await verifySignatureHeader(SECRET, header, BODY + " ", T)).toBe(
+      false,
+    );
+    expect(await verifySignatureHeader("whsec_other", header, BODY, T)).toBe(
+      false,
+    );
     const flipped = header.replace(/.$/, (c) => (c === "0" ? "1" : "0"));
     expect(await verifySignatureHeader(SECRET, flipped, BODY, T)).toBe(false);
   });
 
   it("rejects replays outside the tolerance window, either direction", async () => {
     const header = await buildSignatureHeader(SECRET, T, BODY);
-    expect(await verifySignatureHeader(SECRET, header, BODY, T + 300)).toBe(true);
-    expect(await verifySignatureHeader(SECRET, header, BODY, T + 301)).toBe(false);
-    expect(await verifySignatureHeader(SECRET, header, BODY, T - 301)).toBe(false);
+    expect(await verifySignatureHeader(SECRET, header, BODY, T + 300)).toBe(
+      true,
+    );
+    expect(await verifySignatureHeader(SECRET, header, BODY, T + 301)).toBe(
+      false,
+    );
+    expect(await verifySignatureHeader(SECRET, header, BODY, T - 301)).toBe(
+      false,
+    );
   });
 
   it("binds the timestamp into the signature", async () => {
     // Same MAC, different claimed time: must not verify.
     const header = await buildSignatureHeader(SECRET, T, BODY);
     const forged = header.replace(`t=${T}`, `t=${T + 100}`);
-    expect(await verifySignatureHeader(SECRET, forged, BODY, T + 100)).toBe(false);
+    expect(await verifySignatureHeader(SECRET, forged, BODY, T + 100)).toBe(
+      false,
+    );
   });
 
   it.each(["", "garbage", "t=abc,v1=00", `t=${T}`, "v1=00", "t=,v1="])(
@@ -160,7 +172,11 @@ const ORG = "org_1" as Id<"organizations">;
 
 describe("donation.completed payload", () => {
   const event = (d: Doc<"donations">) =>
-    buildDonationCompletedEvent({ donation: d, organizationId: ORG, createdAt: 1_700_000_100_000 });
+    buildDonationCompletedEvent({
+      donation: d,
+      organizationId: ORG,
+      createdAt: 1_700_000_100_000,
+    });
 
   it("has exactly the documented shape", () => {
     expect(event(donation())).toEqual({
@@ -216,7 +232,11 @@ describe("donation.completed payload", () => {
 
   it("reports what the donor paid: USD gifts in USD, SasaPay in KES", () => {
     const usd = event(
-      donation({ originalAmount: 25, originalCurrency: "USD", grossAmount: 3250 }),
+      donation({
+        originalAmount: 25,
+        originalCurrency: "USD",
+        grossAmount: 3250,
+      }),
     ).data.donation;
     expect([usd.amount, usd.currency]).toEqual([25, "USD"]);
     const kes = event(donation()).data.donation;
@@ -224,8 +244,14 @@ describe("donation.completed payload", () => {
   });
 
   it("uses null for missing optional fields and passes the real source", () => {
-    const d = event(donation({ donorName: undefined, message: undefined, source: "EMBED" })).data.donation;
-    expect(d).toMatchObject({ donorName: null, message: null, source: "EMBED" });
+    const d = event(
+      donation({ donorName: undefined, message: undefined, source: "EMBED" }),
+    ).data.donation;
+    expect(d).toMatchObject({
+      donorName: null,
+      message: null,
+      source: "EMBED",
+    });
   });
 
   it("builds a ping with a fixed, harmless body", () => {

@@ -35,9 +35,9 @@ function FollowButton({
     return (
       <Tooltip>
         <TooltipTrigger render={<div className="w-full" />}>
-            <Button className={className} disabled>
-              Follow
-            </Button>
+          <Button className={className} disabled>
+            Follow
+          </Button>
         </TooltipTrigger>
         <TooltipContent side="top">
           <p>

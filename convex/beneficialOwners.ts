@@ -59,7 +59,9 @@ export const addBeneficialOwner = mutation({
         .filter((e) => e.basis === "OWNERSHIP")
         .reduce((sum, e) => sum + (e.ownershipPercent ?? 0), 0);
       if (total + (owner.ownershipPercent ?? 0) > 100 + 1e-9) {
-        throw new ConvexError("The ownership shares would add up to more than 100%.");
+        throw new ConvexError(
+          "The ownership shares would add up to more than 100%.",
+        );
       }
     }
 

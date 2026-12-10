@@ -15,7 +15,10 @@ interface WithdrawNoticeProps {
 
 // Shown only to the fundraiser's owner: what they can withdraw, with a link to
 // do it. Visitors never run the query.
-export function WithdrawNotice({ fundraiserId, creatorId }: WithdrawNoticeProps) {
+export function WithdrawNotice({
+  fundraiserId,
+  creatorId,
+}: WithdrawNoticeProps) {
   const currentUser = useQuery(api.users.getCurrentUser);
   const overview = useQuery(
     api.payouts.getMyPayoutOverview,

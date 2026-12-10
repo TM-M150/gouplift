@@ -23,8 +23,7 @@ const INTERNAL_SUFFIXES = [
 ];
 
 export type WebhookUrlCheck =
-  | { ok: true; url: string }
-  | { ok: false; message: string };
+  { ok: true; url: string } | { ok: false; message: string };
 
 function reject(message: string): WebhookUrlCheck {
   return { ok: false, message };
@@ -34,7 +33,9 @@ export function checkWebhookUrl(raw: string): WebhookUrlCheck {
   const input = raw.trim();
   if (!input) return reject("Enter the URL that should receive events.");
   if (input.length > WEBHOOK_URL_MAX_LENGTH) {
-    return reject(`The URL must be at most ${WEBHOOK_URL_MAX_LENGTH} characters.`);
+    return reject(
+      `The URL must be at most ${WEBHOOK_URL_MAX_LENGTH} characters.`,
+    );
   }
 
   let url: URL;
@@ -52,7 +53,9 @@ export function checkWebhookUrl(raw: string): WebhookUrlCheck {
   }
   // The default port is dropped by the URL parser, so a port here is custom.
   if (url.port) {
-    return reject("Use the standard HTTPS port; custom ports aren't supported.");
+    return reject(
+      "Use the standard HTTPS port; custom ports aren't supported.",
+    );
   }
 
   // The parser has already normalised the host: obfuscated addresses such as

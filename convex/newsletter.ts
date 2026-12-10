@@ -38,7 +38,11 @@ export const subscribe = mutation({
       .first();
     if (existing) return { status: "subscribed" as const };
 
-    const limit = await consumeRateLimit(ctx, "newsletter:global", GLOBAL_LIMIT);
+    const limit = await consumeRateLimit(
+      ctx,
+      "newsletter:global",
+      GLOBAL_LIMIT,
+    );
     if (!limit.allowed) {
       throw new ConvexError(
         "Lots of people are signing up right now. Please try again in a few minutes.",

@@ -55,7 +55,9 @@ const newFundraiser = () => ({
 
 describe("the rule", () => {
   it("lets a confirmed number through", () => {
-    expect(() => requireConfirmedPhone({ phoneNumberVerified: true })).not.toThrow();
+    expect(() =>
+      requireConfirmedPhone({ phoneNumberVerified: true }),
+    ).not.toThrow();
   });
 
   it.each([
@@ -63,14 +65,19 @@ describe("the rule", () => {
     ["empty", { phoneNumberVerified: null }],
     ["missing (an older account)", {}],
   ])("stops a number that is %s", (_name, user) => {
-    expect(() => requireConfirmedPhone(user)).toThrow(FUNDRAISER_NEEDS_PHONE_MESSAGE);
+    expect(() => requireConfirmedPhone(user)).toThrow(
+      FUNDRAISER_NEEDS_PHONE_MESSAGE,
+    );
   });
 });
 
 describe("starting a fundraiser", () => {
   it("works once the number is confirmed", async () => {
     const w = await setup();
-    const id = await w.asOwner.mutation(api.fundraiser.createFundraiser, newFundraiser());
+    const id = await w.asOwner.mutation(
+      api.fundraiser.createFundraiser,
+      newFundraiser(),
+    );
     expect(id).toBeTruthy();
   });
 
@@ -78,12 +85,16 @@ describe("starting a fundraiser", () => {
     "is refused when the number is %s, and nothing is created",
     async (state) => {
       const w = await setup();
-      const before = await w.t.run((ctx) => ctx.db.query("fundraisers").collect());
+      const before = await w.t.run((ctx) =>
+        ctx.db.query("fundraisers").collect(),
+      );
       set("auth_owner", state);
       await expect(
         w.asOwner.mutation(api.fundraiser.createFundraiser, newFundraiser()),
       ).rejects.toThrow(FUNDRAISER_NEEDS_PHONE_MESSAGE);
-      const after = await w.t.run((ctx) => ctx.db.query("fundraisers").collect());
+      const after = await w.t.run((ctx) =>
+        ctx.db.query("fundraisers").collect(),
+      );
       expect(after).toHaveLength(before.length);
     },
   );

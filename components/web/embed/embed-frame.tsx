@@ -27,10 +27,7 @@ export function EmbedFrame({ dark = false, children }: EmbedFrameProps) {
       const height = Math.ceil(element.getBoundingClientRect().height);
       if (height === lastHeight) return;
       lastHeight = height;
-      window.parent.postMessage(
-        { type: EMBED_RESIZE_MESSAGE, height },
-        "*",
-      );
+      window.parent.postMessage({ type: EMBED_RESIZE_MESSAGE, height }, "*");
     };
 
     // Measure the content, not the document: the document is as tall as the

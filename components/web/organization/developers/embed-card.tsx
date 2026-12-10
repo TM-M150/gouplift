@@ -60,8 +60,8 @@ export function EmbedCard({
       <CardContent className="space-y-4">
         {!isVerified && (
           <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-            The widget only shows once your organization is verified. Until
-            then it will say it isn&apos;t available.
+            The widget only shows once your organization is verified. Until then
+            it will say it isn&apos;t available.
           </p>
         )}
 

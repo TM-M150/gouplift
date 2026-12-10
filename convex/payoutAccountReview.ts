@@ -75,7 +75,10 @@ export const getPayoutAccountForReview = query({
     const staff = await getStaffUser(ctx);
     if (!staff) return null;
 
-    const payoutAccountId = ctx.db.normalizeId("payoutAccounts", args.payoutAccountId);
+    const payoutAccountId = ctx.db.normalizeId(
+      "payoutAccounts",
+      args.payoutAccountId,
+    );
     if (!payoutAccountId) return null;
 
     const account = await ctx.db.get(payoutAccountId);
@@ -166,7 +169,8 @@ export const getPayoutAccountForReview = query({
           status: match.status,
           createdAt: match.createdAt,
           ownerName: match.organizationId
-            ? ((await ctx.db.get(match.organizationId))?.name ?? "an organization")
+            ? ((await ctx.db.get(match.organizationId))?.name ??
+              "an organization")
             : await nameOf(match.userId),
         })),
       ),

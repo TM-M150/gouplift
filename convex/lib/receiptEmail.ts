@@ -55,15 +55,17 @@ const TEXT = "#1c1917";
 const MUTED = "#79716b";
 const BORDER = "#e7e5e4";
 
-const METHOD_LABELS: Record<NonNullable<ReceiptData["paymentMethod"]>, string> =
-  {
-    SASAPAY_WALLET: "SasaPay wallet",
-    MPESA: "M-Pesa",
-    AIRTEL_MONEY: "Airtel Money",
-    CARD: "Card",
-    BANK: "Bank",
-    PAYPAL: "PayPal",
-  };
+const METHOD_LABELS: Record<
+  NonNullable<ReceiptData["paymentMethod"]>,
+  string
+> = {
+  SASAPAY_WALLET: "SasaPay wallet",
+  MPESA: "M-Pesa",
+  AIRTEL_MONEY: "Airtel Money",
+  CARD: "Card",
+  BANK: "Bank",
+  PAYPAL: "PayPal",
+};
 
 const MONTHS = [
   "Jan",
@@ -135,25 +137,34 @@ function detailRows(data: ReceiptData): Row[] {
   if (data.originalCurrency === "USD" && data.originalAmount !== null) {
     rows.push(["You paid", usd(data.originalAmount)]);
     if (data.exchangeRate !== null) {
-      rows.push(["Exchange rate", `KES ${amount(data.exchangeRate)} per US dollar`]);
+      rows.push([
+        "Exchange rate",
+        `KES ${amount(data.exchangeRate)} per US dollar`,
+      ]);
     }
     rows.push(["Amount in shillings", kes(data.grossAmount)]);
   } else {
     rows.push(["Amount", kes(data.grossAmount)]);
   }
 
-  const method = data.paymentMethod ?? (data.provider === "PAYPAL" ? "PAYPAL" : null);
+  const method =
+    data.paymentMethod ?? (data.provider === "PAYPAL" ? "PAYPAL" : null);
   if (method) rows.push(["Paid with", METHOD_LABELS[method]]);
   if (data.isMonthly) rows.push(["Type", "Monthly gift"]);
   if (data.reference) {
     rows.push([
-      data.provider === "PAYPAL" ? "PayPal transaction ID" : "Payment reference",
+      data.provider === "PAYPAL"
+        ? "PayPal transaction ID"
+        : "Payment reference",
       data.reference,
     ]);
   }
 
   const percent = Number((data.platformFeeRate * 100).toFixed(2));
-  rows.push([`GoUplift platform fee (${percent}%)`, kes(data.platformFeeAmount)]);
+  rows.push([
+    `GoUplift platform fee (${percent}%)`,
+    kes(data.platformFeeAmount),
+  ]);
   rows.push(["Goes to the fundraiser", kes(data.netAmount)]);
   if (data.isAnonymous) {
     rows.push(["Shown publicly as", "Anonymous"]);

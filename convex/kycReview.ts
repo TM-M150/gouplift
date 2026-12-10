@@ -88,7 +88,10 @@ async function findSharedIdentifiers(
         await ctx.db
           .query("kycSubmissions")
           .withIndex("by_idType_and_idNumber_and_status", (q) =>
-            q.eq("idType", idType).eq("idNumber", idNumber).eq("status", status),
+            q
+              .eq("idType", idType)
+              .eq("idNumber", idNumber)
+              .eq("status", status),
           )
           .take(SHARED_LIMIT),
         "ID_NUMBER",
@@ -132,7 +135,9 @@ export const listKycForReview = query({
     // ones newest first.
     const submissions = await ctx.db
       .query("kycSubmissions")
-      .withIndex("by_status_and_submittedAt", (q) => q.eq("status", args.status))
+      .withIndex("by_status_and_submittedAt", (q) =>
+        q.eq("status", args.status),
+      )
       .order(args.status === "PENDING_REVIEW" ? "asc" : "desc")
       .take(LIST_LIMIT);
 
@@ -175,7 +180,10 @@ export const getKycForReview = query({
     const staff = await getStaffUser(ctx);
     if (!staff) return null;
 
-    const submissionId = ctx.db.normalizeId("kycSubmissions", args.submissionId);
+    const submissionId = ctx.db.normalizeId(
+      "kycSubmissions",
+      args.submissionId,
+    );
     if (!submissionId) return null;
 
     const submission = await ctx.db.get(submissionId);
@@ -433,7 +441,9 @@ export const approveKyc = mutation({
     } else {
       const shared = await findSharedIdentifiers(ctx, submission);
       if (
-        shared.some((m) => m.matchedOn === "ID_NUMBER" && m.status === "APPROVED")
+        shared.some(
+          (m) => m.matchedOn === "ID_NUMBER" && m.status === "APPROVED",
+        )
       ) {
         throw new ConvexError(
           "This ID is already verified on another account. It can't be approved.",
@@ -510,9 +520,7 @@ export const escalateKyc = mutation({
 
     const note = cleanNote(args.note);
     if (!note || note.length < MIN_REJECTION_REASON_LENGTH) {
-      throw new ConvexError(
-        "Tell the MLRO why (at least 10 characters).",
-      );
+      throw new ConvexError("Tell the MLRO why (at least 10 characters).");
     }
     if (submission.escalatedAt !== undefined) {
       throw new ConvexError("This has already been passed to the MLRO.");

@@ -182,8 +182,7 @@ async function verifyDocuments(
 
   for (const doc of documents) {
     const fileName =
-      doc.fileName.trim().slice(0, MAX_DOCUMENT_FILE_NAME_LENGTH) ||
-      "document";
+      doc.fileName.trim().slice(0, MAX_DOCUMENT_FILE_NAME_LENGTH) || "document";
 
     const pending = await findPendingUpload(ctx, doc.storageId);
     if (!pending || pending.userId !== userId) {
@@ -286,7 +285,8 @@ export const submitKycTier1 = mutation({
       pepDeclared: details.pepDeclared,
       // Details of a PEP only make sense for someone who said they are one.
       pepDetails: details.pepDeclared ? details.pepDetails : undefined,
-      prohibitedActivitiesAcknowledged: details.prohibitedActivitiesAcknowledged,
+      prohibitedActivitiesAcknowledged:
+        details.prohibitedActivitiesAcknowledged,
       submittedAt: Date.now(),
     });
     await saveDocuments(ctx, submissionId, user._id, checked);

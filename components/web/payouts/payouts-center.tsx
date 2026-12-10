@@ -257,7 +257,9 @@ function DestinationRow({
       <div className="space-y-0.5">
         <p className="font-medium">{destination.title}</p>
         {destination.organizationName && (
-          <p className="text-muted-foreground">{destination.organizationName}</p>
+          <p className="text-muted-foreground">
+            {destination.organizationName}
+          </p>
         )}
       </div>
 
@@ -342,8 +344,9 @@ export function PayoutsCenter() {
 
   const optionsFor = (destination: Destination): OwnerAccount[] =>
     destination.organizationId
-      ? (accounts.organizations.find((o) => o._id === destination.organizationId)
-          ?.accounts ?? [])
+      ? (accounts.organizations.find(
+          (o) => o._id === destination.organizationId,
+        )?.accounts ?? [])
       : accounts.personal;
 
   const needsVerification =
@@ -352,7 +355,8 @@ export function PayoutsCenter() {
   const hasVerifiedNumber =
     accounts.verifiedPhone !== null &&
     accounts.personal.some(
-      (account) => isOpen(account) && account.mpesaNumber === accounts.verifiedPhone,
+      (account) =>
+        isOpen(account) && account.mpesaNumber === accounts.verifiedPhone,
     );
 
   return (
@@ -368,7 +372,9 @@ export function PayoutsCenter() {
       {needsVerification && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Verify your identity first</CardTitle>
+            <CardTitle className="text-xl">
+              Verify your identity first
+            </CardTitle>
             <CardDescription>
               We can only pay out to people we have verified.
             </CardDescription>
@@ -456,8 +462,7 @@ export function PayoutsCenter() {
             />
           ) : (
             <p className="text-sm text-muted-foreground">
-              The organization has to be verified before you can add an
-              account.
+              The organization has to be verified before you can add an account.
             </p>
           )}
         </AccountsCard>
@@ -465,7 +470,9 @@ export function PayoutsCenter() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">Where each fundraiser is paid</CardTitle>
+          <CardTitle className="text-xl">
+            Where each fundraiser is paid
+          </CardTitle>
           <CardDescription>
             Changing the account of a fundraiser that is already set up pauses
             its payouts for {HOLD_HOURS} hours, and the new account has to be

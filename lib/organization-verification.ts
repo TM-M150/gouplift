@@ -46,7 +46,8 @@ interface DocumentInfo {
 const DOCUMENT_INFO: Record<DocumentType, DocumentInfo> = {
   REGISTRATION_CERTIFICATE: {
     label: "Registration certificate",
-    description: "The certificate issued when your organization was registered.",
+    description:
+      "The certificate issued when your organization was registered.",
     maxFiles: 1,
   },
   GOVERNING_DOCUMENT: {
@@ -139,11 +140,7 @@ export const ORGANIZATION_REQUIREMENTS: Record<
       "KRA_PIN",
       ...ALWAYS_REQUIRED,
     ],
-    optional: [
-      "GOVERNING_DOCUMENT",
-      "ANNUAL_ACCOUNTS",
-      "BENEFICIAL_OWNER_IDS",
-    ],
+    optional: ["GOVERNING_DOCUMENT", "ANNUAL_ACCOUNTS", "BENEFICIAL_OWNER_IDS"],
     overrides: {
       REGISTRATION_CERTIFICATE: {
         label: "Certificate of Incorporation",
@@ -265,7 +262,10 @@ export interface DocumentSlot extends DocumentInfo {
 /** The ordered upload slots to show (and enforce) for an organization type. */
 export function getDocumentSlots(type: OrganizationType): DocumentSlot[] {
   const reqs = ORGANIZATION_REQUIREMENTS[type];
-  const build = (documentType: DocumentType, required: boolean): DocumentSlot => ({
+  const build = (
+    documentType: DocumentType,
+    required: boolean,
+  ): DocumentSlot => ({
     documentType,
     required,
     ...DOCUMENT_INFO[documentType],

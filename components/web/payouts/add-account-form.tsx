@@ -41,10 +41,14 @@ interface AddAccountFormProps {
 }
 
 function isMethod(value: string | null): value is PayoutMethod {
-  return value !== null && (PAYOUT_METHODS as readonly string[]).includes(value);
+  return (
+    value !== null && (PAYOUT_METHODS as readonly string[]).includes(value)
+  );
 }
 function isHolder(value: string | null): value is PayoutHolder {
-  return value !== null && (PAYOUT_HOLDERS as readonly string[]).includes(value);
+  return (
+    value !== null && (PAYOUT_HOLDERS as readonly string[]).includes(value)
+  );
 }
 
 export function AddAccountForm({

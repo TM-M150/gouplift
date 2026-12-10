@@ -54,9 +54,9 @@ const faqs: Array<{ question: string; answer: React.ReactNode }> = [
     answer: (
       <>
         <p>
-          Yes. When your donation goes through, we email a receipt to the address
-          you gave. It shows the amount, the date, how you paid and your payment
-          reference. It usually arrives within a few minutes. If it
+          Yes. When your donation goes through, we email a receipt to the
+          address you gave. It shows the amount, the date, how you paid and your
+          payment reference. It usually arrives within a few minutes. If it
           doesn&apos;t, check your spam folder.
         </p>
         <p>
@@ -136,8 +136,8 @@ const faqs: Array<{ question: string; answer: React.ReactNode }> = [
     question: "How do I get verified?",
     answer: (
       <p>
-        Sign in and open the <Link href="/verification">verification page</Link>.
-        It shows what each level needs and where your application stands.
+        Sign in and open the <Link href="/verification">verification page</Link>
+        . It shows what each level needs and where your application stands.
       </p>
     ),
   },
@@ -156,10 +156,10 @@ const faqs: Array<{ question: string; answer: React.ReactNode }> = [
     question: "How do I withdraw the money I have raised?",
     answer: (
       <p>
-        Open your <Link href="/payouts">payouts page</Link>, find the
-        fundraiser and ask to withdraw. We review each request, then send the
-        money to your payout account. Any transfer charge comes off the amount.
-        See <Link href="/withdrawals">how withdrawals work</Link>.
+        Open your <Link href="/payouts">payouts page</Link>, find the fundraiser
+        and ask to withdraw. We review each request, then send the money to your
+        payout account. Any transfer charge comes off the amount. See{" "}
+        <Link href="/withdrawals">how withdrawals work</Link>.
       </p>
     ),
   },

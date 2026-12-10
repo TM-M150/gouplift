@@ -247,7 +247,8 @@ export const createOrganization = mutation({
       pepDeclared: details.pepDeclared,
       // Details of a PEP only make sense for someone who said there is one.
       pepDetails: details.pepDeclared ? details.pepDetails : undefined,
-      prohibitedActivitiesAcknowledged: details.prohibitedActivitiesAcknowledged,
+      prohibitedActivitiesAcknowledged:
+        details.prohibitedActivitiesAcknowledged,
       verificationStatus: "PENDING_REVIEW",
       verificationSubmittedAt: now,
       createdBy: user._id,

@@ -26,7 +26,10 @@ import {
   PAYOUT_STATUS_DISPLAY,
   formatKes,
 } from "@/components/web/payouts/format";
-import { PAYOUT_HOLDER_LABELS, PAYOUT_METHOD_LABELS } from "@/lib/payout-accounts";
+import {
+  PAYOUT_HOLDER_LABELS,
+  PAYOUT_METHOD_LABELS,
+} from "@/lib/payout-accounts";
 import {
   MAX_PAYOUT_REFERENCE_LENGTH,
   MIN_PAYOUT_REFERENCE_LENGTH,
@@ -180,8 +183,7 @@ function RecordTransfer({
               placeholder="0"
             />
             <p className="text-xs text-muted-foreground">
-              What the network or bank actually charged. It comes off the
-              payout
+              What the network or bank actually charged. It comes off the payout
               {feeValid && fee !== ""
                 ? `, so the fundraiser receives ${formatKes(received)}.`
                 : "."}
@@ -197,7 +199,11 @@ function RecordTransfer({
 
         <div className="flex flex-wrap gap-2">
           <Button type="submit">Mark as paid</Button>
-          <Button type="button" variant="outline" onClick={() => setFailedOpen(true)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setFailedOpen(true)}
+          >
             It didn&apos;t go through
           </Button>
           <Button
@@ -346,8 +352,8 @@ export function PayoutReviewView({
       {open && data.needsEnhancedApproval && (
         <Alert tone="info">
           <p>
-            This payout takes the owner above the Level 2 limit, so the MLRO
-            has to approve it and record the reason.
+            This payout takes the owner above the Level 2 limit, so the MLRO has
+            to approve it and record the reason.
           </p>
         </Alert>
       )}
@@ -368,7 +374,10 @@ export function PayoutReviewView({
                   value={formatKes(data.amount)}
                   copy={String(data.amount)}
                 />
-                <Detail label="Method" value={PAYOUT_METHOD_LABELS[account.method]} />
+                <Detail
+                  label="Method"
+                  value={PAYOUT_METHOD_LABELS[account.method]}
+                />
                 <Detail
                   label="Name on the account"
                   value={account.accountName}
@@ -421,7 +430,9 @@ export function PayoutReviewView({
                 <Detail
                   label="Verification level"
                   value={
-                    data.ownerTier > 0 ? `Level ${data.ownerTier}` : "Not verified"
+                    data.ownerTier > 0
+                      ? `Level ${data.ownerTier}`
+                      : "Not verified"
                   }
                 />
               )}
@@ -618,7 +629,8 @@ export function PayoutReview({ payoutId }: { payoutId: string }) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          That payout couldn&apos;t be found, or you don&apos;t have access to it.
+          That payout couldn&apos;t be found, or you don&apos;t have access to
+          it.
         </p>
         <Link
           href="/admin/payouts"

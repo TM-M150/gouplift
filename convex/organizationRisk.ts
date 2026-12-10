@@ -59,7 +59,8 @@ async function loadProfile(
 ) {
   const organization = await loadOrganization(ctx, mlro, organizationId);
   const profile = await getOrganizationRiskProfile(ctx, organization._id);
-  if (!profile) throw new ConvexError("This organization hasn't been rated yet.");
+  if (!profile)
+    throw new ConvexError("This organization hasn't been rated yet.");
   return { organization, profile };
 }
 
@@ -87,11 +88,7 @@ export const rateOrganization = mutation({
   },
   handler: async (ctx, args) => {
     const mlro = await requireMlro(ctx);
-    const organization = await loadOrganization(
-      ctx,
-      mlro,
-      args.organizationId,
-    );
+    const organization = await loadOrganization(ctx, mlro, args.organizationId);
 
     if (organization.verificationStatus !== "VERIFIED") {
       throw new ConvexError("Only a verified organization can be rated.");
@@ -144,13 +141,18 @@ export const overrideOrganizationRisk = mutation({
       mlro,
       args.organizationId,
     );
-    const reason = requireReason(args.reason, "Say why you are changing the rating");
+    const reason = requireReason(
+      args.reason,
+      "Say why you are changing the rating",
+    );
 
     if (profile.pepOutcome === "PEP" && args.rating !== "HIGH") {
       throw new ConvexError("An organization with a PEP is always High risk.");
     }
     if (args.rating === profile.rating) {
-      throw new ConvexError(`It is already rated ${RISK_LEVEL_LABELS[args.rating]}.`);
+      throw new ConvexError(
+        `It is already rated ${RISK_LEVEL_LABELS[args.rating]}.`,
+      );
     }
 
     const assessment = reassessOrganizationProfile(profile, {
@@ -184,10 +186,15 @@ export const flagOrganizationForEdd = mutation({
       mlro,
       args.organizationId,
     );
-    const reason = requireReason(args.reason, "Say why it needs enhanced due diligence");
+    const reason = requireReason(
+      args.reason,
+      "Say why it needs enhanced due diligence",
+    );
 
     if (profile.mlroFlagged) {
-      throw new ConvexError("It is already flagged for enhanced due diligence.");
+      throw new ConvexError(
+        "It is already flagged for enhanced due diligence.",
+      );
     }
 
     const assessment = reassessOrganizationProfile(profile, {

@@ -91,9 +91,12 @@ describe("escapeHtml", () => {
 });
 
 describe("isPlausibleEmail", () => {
-  it.each(["a@b.co", "wanjiru.kamau+gift@mail.example.ke"])("accepts %s", (v) => {
-    expect(isPlausibleEmail(v)).toBe(true);
-  });
+  it.each(["a@b.co", "wanjiru.kamau+gift@mail.example.ke"])(
+    "accepts %s",
+    (v) => {
+      expect(isPlausibleEmail(v)).toBe(true);
+    },
+  );
 
   it.each(["", "plain", "a@b", "a b@c.co", "<a>@b.co", "a@b@c.co", "@b.co"])(
     "rejects %j",
@@ -111,7 +114,9 @@ describe("a mobile money receipt", () => {
   const { subject, html, text } = build();
 
   it("puts the amount and the fundraiser in the subject", () => {
-    expect(subject).toBe("Your GoUplift receipt: KES 1,000 to Water for Kajiado");
+    expect(subject).toBe(
+      "Your GoUplift receipt: KES 1,000 to Water for Kajiado",
+    );
   });
 
   it("shows the whole money story: what was paid, the fee, what the fundraiser gets", () => {
@@ -149,7 +154,9 @@ describe("a mobile money receipt", () => {
 
   it("ignores a trailing slash on the site address", () => {
     const withSlash = buildReceiptEmail(mobileMoney, `${SITE}///`);
-    expect(withSlash.html).toContain(`href="${SITE}/fundraiser/fundraiser_456"`);
+    expect(withSlash.html).toContain(
+      `href="${SITE}/fundraiser/fundraiser_456"`,
+    );
   });
 
   it("carries the donation id so a question about it can be answered", () => {
@@ -275,14 +282,18 @@ describe("text typed by people", () => {
   });
 
   it("is kept to one line in the subject", () => {
-    const { subject: s } = build({ fundraiserTitle: "Line one\r\nBcc: attacker@example.test" });
+    const { subject: s } = build({
+      fundraiserTitle: "Line one\r\nBcc: attacker@example.test",
+    });
     expect(s).not.toMatch(/[\r\n]/);
     expect(s).toContain("Line one Bcc: attacker@example.test");
     expect(subject).not.toMatch(/[\r\n]/);
   });
 
   it("is shortened in the subject but not in the body", () => {
-    const long = "A very long fundraiser title that keeps going ".repeat(6).trim();
+    const long = "A very long fundraiser title that keeps going "
+      .repeat(6)
+      .trim();
     const { subject: s, html: h } = build({ fundraiserTitle: long });
     expect(s.length).toBeLessThan(110);
     expect(s.endsWith("…")).toBe(true);
@@ -316,7 +327,9 @@ describe("the link to leave a comment", () => {
     expect(named.text).not.toMatch(/Anonymous donor/);
 
     const anonymous = build({ commentToken: TOKEN, isAnonymous: true });
-    expect(anonymous.text).toMatch(/Your comment will show as "Anonymous donor"/);
+    expect(anonymous.text).toMatch(
+      /Your comment will show as "Anonymous donor"/,
+    );
     expect(anonymous.html).toMatch(/Anonymous donor/);
   });
 

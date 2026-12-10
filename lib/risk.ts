@@ -78,10 +78,27 @@ export const BEHAVIOUR_LABELS: Record<RiskLevel, string> = {
 // here, because policy 4.3 says so. That needs a decision from the Board.
 export const HIGH_RISK_JURISDICTIONS: ReadonlySet<string> = new Set([
   // Call for action
-  "KP", "IR", "MM",
+  "KP",
+  "IR",
+  "MM",
   // Increased monitoring
-  "AO", "BO", "BA", "CM", "HT", "IQ", "KW", "LA", "LB", "NP", "PG", "SS", "SY",
-  "VE", "VN", "VG", "YE",
+  "AO",
+  "BO",
+  "BA",
+  "CM",
+  "HT",
+  "IQ",
+  "KW",
+  "LA",
+  "LB",
+  "NP",
+  "PG",
+  "SS",
+  "SY",
+  "VE",
+  "VN",
+  "VG",
+  "YE",
 ]);
 
 export function geographyRisk(countryCode: string | null): RiskLevel {
@@ -177,10 +194,7 @@ interface Finish {
 // What follows from the four factors, the same for every kind of customer:
 // the highest one is the rating (policy 4.3), a PEP is always High (7.2), and
 // the reasons that call for enhanced due diligence (8.1, 5.8).
-function finishAssessment(
-  factors: RiskFactors,
-  input: Finish,
-): RiskAssessment {
+function finishAssessment(factors: RiskFactors, input: Finish): RiskAssessment {
   const isPep = input.pepOutcome === "PEP";
   const nonResident = input.residenceCountry !== HOME_COUNTRY;
   const computedRating = maxRisk(
@@ -344,7 +358,10 @@ export function eddRecordProblem(input: {
   if (input.sourceOfFunds.trim().length < MIN_EDD_TEXT_LENGTH) {
     return "Record where the funds come from (at least 10 characters).";
   }
-  if (input.isPep && (input.sourceOfWealth?.trim().length ?? 0) < MIN_EDD_TEXT_LENGTH) {
+  if (
+    input.isPep &&
+    (input.sourceOfWealth?.trim().length ?? 0) < MIN_EDD_TEXT_LENGTH
+  ) {
     return "A PEP needs their source of wealth recorded as well (at least 10 characters).";
   }
   return null;

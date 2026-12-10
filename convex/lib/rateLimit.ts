@@ -63,8 +63,7 @@ export const increment = internalMutation({
 });
 
 export type RateLimitResult =
-  | { allowed: true }
-  | { allowed: false; retryAfterMs: number };
+  { allowed: true } | { allowed: false; retryAfterMs: number };
 
 /**
  * Counts one use of `key` and says whether it is allowed. Unlike check and

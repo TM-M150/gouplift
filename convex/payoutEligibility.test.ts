@@ -25,7 +25,11 @@ vi.mock("./auth", () => ({
     }) => {
       const identity = await ctx.auth.getUserIdentity();
       return identity
-        ? { _id: identity.subject, emailVerified: true, phoneNumberVerified: true }
+        ? {
+            _id: identity.subject,
+            emailVerified: true,
+            phoneNumberVerified: true,
+          }
         : null;
     },
   },
@@ -210,18 +214,23 @@ describe("evaluatePayoutEligibility", () => {
     "pays out a %s fundraiser",
     (status) => {
       expect(PAYABLE_STATUSES.has(status)).toBe(true);
-      expect(codes({ ...base, fundraiser: { ...base.fundraiser, status } })).toEqual([]);
+      expect(
+        codes({ ...base, fundraiser: { ...base.fundraiser, status } }),
+      ).toEqual([]);
     },
   );
 
-  it.each(["DRAFT", "PENDING_REVIEW", "PAUSED", "CANCELLED", "REJECTED"] as Status[])(
-    "doesn't pay out a %s fundraiser",
-    (status) => {
-      expect(codes({ ...base, fundraiser: { ...base.fundraiser, status } })).toEqual([
-        "FUNDRAISER_STATUS",
-      ]);
-    },
-  );
+  it.each([
+    "DRAFT",
+    "PENDING_REVIEW",
+    "PAUSED",
+    "CANCELLED",
+    "REJECTED",
+  ] as Status[])("doesn't pay out a %s fundraiser", (status) => {
+    expect(
+      codes({ ...base, fundraiser: { ...base.fundraiser, status } }),
+    ).toEqual(["FUNDRAISER_STATUS"]);
+  });
 
   describe("for an organization's fundraiser", () => {
     const orgFundraiser = {
@@ -624,7 +633,9 @@ describe("payout eligibility against the database", () => {
       t.run((ctx) => assertPayoutEligible(ctx, fundraiserId)),
     ).rejects.toThrow(/organization needs enhanced due diligence/);
 
-    await t.run((ctx) => ctx.db.patch(profileId, { eddCompletedAt: Date.now() }));
+    await t.run((ctx) =>
+      ctx.db.patch(profileId, { eddCompletedAt: Date.now() }),
+    );
     expect(await checkPayout(t, fundraiserId)).toBe("allowed");
   });
 
@@ -769,7 +780,8 @@ describe("placePayoutHold", () => {
 });
 
 describe("releasePayoutHold", () => {
-  const NOTE = "Checked with the beneficiary and the hospital; story confirmed.";
+  const NOTE =
+    "Checked with the beneficiary and the hospital; story confirmed.";
 
   async function setupWithHold() {
     const ctx = await setup();
