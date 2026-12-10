@@ -28,33 +28,34 @@ They live in two places.
 
 **The website** (`.env.local` locally, Project Settings on Vercel):
 
-| Name | What it is |
-| --- | --- |
-| `NEXT_PUBLIC_CONVEX_URL` | The deployment's `.convex.cloud` address |
-| `NEXT_PUBLIC_CONVEX_SITE_URL` | The deployment's `.convex.site` address (sign-in and the public API) |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key |
-| `NEXT_PUBLIC_SENTRY_DSN` | Sentry address for browser and server errors |
+| Name                             | What it is                                                           |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `NEXT_PUBLIC_CONVEX_URL`         | The deployment's `.convex.cloud` address                             |
+| `NEXT_PUBLIC_CONVEX_SITE_URL`    | The deployment's `.convex.site` address (sign-in and the public API) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key                                                   |
+| `NEXT_PUBLIC_SENTRY_DSN`         | Sentry address for browser and server errors                         |
 
 **The backend** (set with `npx convex env set NAME value`, and add `--prod` for the live deployment):
 
-| Area | Names |
-| --- | --- |
-| Sign-in and email | `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY` |
-| Text messages | `AFRICASTALKING_USERNAME`, `AFRICASTALKING_API_KEY`, `AFRICASTALKING_SENDER_ID` (optional) |
-| SasaPay | `SASAPAY_BASE_URL`, `SASAPAY_CLIENT_ID`, `SASAPAY_CLIENT_SECRET`, `SASAPAY_MERCHANT_CODE`, `SASAPAY_CALLBACK_URL`, `SASAPAY_CALLBACK_SECRET` |
-| PayPal | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID` |
-| Site and staff | `SITE_URL` (optional, defaults to the address in `lib/site.ts`), `ALLOWED_APP_ORIGINS` (the site addresses payments may send people back to, comma separated), `STAFF_EMAIL_DOMAINS` (optional, limits staff roles to those email domains), `ALERT_EMAIL_TO` (who gets system alert emails, comma separated) |
+| Area              | Names                                                                                                                                                                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sign-in and email | `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`                                                                                                                                                                                                   |
+| Text messages     | `AFRICASTALKING_USERNAME`, `AFRICASTALKING_API_KEY`, `AFRICASTALKING_SENDER_ID` (optional)                                                                                                                                                                                                                   |
+| SasaPay           | `SASAPAY_BASE_URL`, `SASAPAY_CLIENT_ID`, `SASAPAY_CLIENT_SECRET`, `SASAPAY_MERCHANT_CODE`, `SASAPAY_CALLBACK_URL`, `SASAPAY_CALLBACK_SECRET`                                                                                                                                                                 |
+| PayPal            | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`                                                                                                                                                                                                                                              |
+| Site and staff    | `SITE_URL` (optional, defaults to the address in `lib/site.ts`), `ALLOWED_APP_ORIGINS` (the site addresses payments may send people back to, comma separated), `STAFF_EMAIL_DOMAINS` (optional, limits staff roles to those email domains), `ALERT_EMAIL_TO` (who gets system alert emails, comma separated) |
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Starts the website locally |
+| Command                       | What it does                |
+| ----------------------------- | --------------------------- |
+| `npm run dev`                 | Starts the website locally  |
 | `npm run build` / `npm start` | Production build and server |
-| `npm run lint` | ESLint |
-| `npm test` | Runs the tests |
+| `npm run lint`                | ESLint                      |
+| `npm run format`              | Formats the code (Prettier) |
+| `npm test`                    | Runs the tests              |
 
-Before opening a pull request, run `npx tsc --noEmit`, `npx eslint --max-warnings 0` and `npm test`. CI runs the same three. It has no build step on purpose: `next build` calls Convex to prerender pages, and Vercel's preview build on each pull request is the build check.
+Before opening a pull request, run `npm run format`, `npx tsc --noEmit`, `npx eslint --max-warnings 0` and `npm test`. CI runs the last three. It has no build step on purpose: `next build` calls Convex to prerender pages, and Vercel's preview build on each pull request is the build check.
 
 ## Tests
 
@@ -62,16 +63,16 @@ Vitest with `convex-test`, in `convex/*.test.ts` and `lib/*.test.ts`, next to th
 
 ## Where things are
 
-| Folder | What is in it |
-| --- | --- |
-| `app/` | Pages. `(auth)` is sign-in, sign-up and the password and phone pages, `(site)` is the public site and signed-in pages, `admin/` is the staff area, `organizations/` holds organization pages and their dashboard, `embed/` is the widget that organizations put on their own sites |
-| `components/ui/` | shadcn components |
-| `components/web/` | Our own components, one folder per area (fundraiser, admin, payouts, ...) |
-| `convex/` | The backend: `schema.ts`, one file per area, helpers in `lib/` |
-| `lib/` | Rules, validation and constants shared by the website and the backend |
-| `content/` | The Terms and Privacy Policy, as markdown |
-| `public/embed.js` | The script organizations paste into their site to show their fundraisers |
-| `assets/fonts/` | Fonts used to draw the share pictures |
+| Folder            | What is in it                                                                                                                                                                                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`            | Pages. `(auth)` is sign-in, sign-up and the password and phone pages, `(site)` is the public site and signed-in pages, `admin/` is the staff area, `organizations/` holds organization pages and their dashboard, `embed/` is the widget that organizations put on their own sites |
+| `components/ui/`  | shadcn components                                                                                                                                                                                                                                                                  |
+| `components/web/` | Our own components, one folder per area (fundraiser, admin, payouts, ...)                                                                                                                                                                                                          |
+| `convex/`         | The backend: `schema.ts`, one file per area, helpers in `lib/`                                                                                                                                                                                                                     |
+| `lib/`            | Rules, validation and constants shared by the website and the backend                                                                                                                                                                                                              |
+| `content/`        | The Terms and Privacy Policy, as markdown                                                                                                                                                                                                                                          |
+| `public/embed.js` | The script organizations paste into their site to show their fundraisers                                                                                                                                                                                                           |
+| `assets/fonts/`   | Fonts used to draw the share pictures                                                                                                                                                                                                                                              |
 
 ## Conventions
 

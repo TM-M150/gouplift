@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -48,6 +50,7 @@
     "convex-test": "^0.0.76",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
+    "prettier": "3.10.2",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "^8.3.5",
