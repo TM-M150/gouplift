@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { endDateStringProblem } from "@/lib/fundraiser-dates";
+import { COUNTY_MESSAGE, isKenyaCounty } from "@/lib/constants/kenya-counties";
 
 export const fundraiserObjectSchema = z.object({
   title: z
@@ -49,7 +50,9 @@ export const fundraiserObjectSchema = z.object({
     ])
     .default("ACTIVE"),
   country: z.string().trim().max(60).default("Kenya"),
-  location: z.string().trim().max(120).optional(),
+  // A new fundraiser's place has to be one of the counties (see
+  // countyProblem for how an older, typed place is treated on edit).
+  location: z.string().trim().refine(isKenyaCounty, COUNTY_MESSAGE).optional(),
   beneficiaryType: z.enum(["SELF", "SOMEONE_ELSE", "ORGANIZATION"]),
   beneficiaryName: z.string().trim().max(100).optional(),
   beneficiaryRelationship: z.string().trim().max(60).optional(),
@@ -107,6 +110,9 @@ export const fundraiserUpdateSchema = fundraiserObjectSchema
     goalAmount: true,
   })
   .extend({
+    // Any text here: whether it is allowed depends on what is saved already, so
+    // the form and the server check it with countyProblem.
+    location: z.string().trim().max(120).optional(),
     coverImageFile: z
       .custom<File>((val) => val instanceof File, "Please select an image file")
       .optional(),

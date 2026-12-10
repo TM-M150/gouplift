@@ -21,7 +21,7 @@ import {
   BENEFICIARY_CHOICES,
   FUNDRAISER_TYPE_CHOICES,
   GOAL_CHOICES,
-  LOCATION_CHOICES,
+  COUNTY_CHOICES,
 } from "./form-questions";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,6 +38,7 @@ import {
   minEndDateString,
 } from "@/lib/fundraiser-dates";
 import { ConvexError } from "convex/values";
+import { isKenyaCounty } from "@/lib/constants/kenya-counties";
 import { Id } from "@/convex/_generated/dataModel";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -161,6 +162,17 @@ function FundraiserFormBody({
     signedIn ? {} : "skip",
   );
   const formRef = React.useRef<HTMLFormElement>(null);
+  // On a phone you scroll down to reach "Next". The next question then opens
+  // at that scroll position, with its title above the screen. Bring the top of
+  // the form back into view when that happens.
+  const showFormTop = React.useCallback(() => {
+    requestAnimationFrame(() => {
+      const form = formRef.current;
+      if (form && form.getBoundingClientRect().top < 0) {
+        form.scrollIntoView({ block: "start" });
+      }
+    });
+  }, []);
 
   const [beneficiaryType, setBeneficiaryType] = React.useState(
     draft?.beneficiary ?? "",
@@ -178,8 +190,15 @@ function FundraiserFormBody({
   const resumed = draft !== null;
   // What goes back into the questions. A ready-made choice is ticked; anything
   // else was typed, and goes back in the box beside them. An end date that has
-  // gone out of range since is replaced by the suggestion.
-  const locationAnswer = splitAnswer(draft?.location ?? "", LOCATION_CHOICES);
+  // gone out of range since is replaced by the suggestion. The county is always
+  // one of the list (an older draft may hold a typed place, which is asked
+  // again).
+  const savedCounty = isKenyaCounty(draft?.location)
+    ? draft?.location
+    : undefined;
+  // The county picked so far, to say so under the question: the list is long,
+  // so the pick may be scrolled out of sight.
+  const [county, setCounty] = React.useState(savedCounty ?? "");
   const goalAnswer = splitAnswer(draft?.goal ?? "", GOAL_CHOICES);
   const keptEndDate = draft?.endDate ?? "";
   const endDateAnswer =
@@ -410,7 +429,8 @@ function FundraiserFormBody({
           ref={formRef}
           onSubmit={handleSubmit}
           defaultItem={draft ? resumeItem(draft, signedIn) : undefined}
-          className="flex flex-col p-6 md:p-8"
+          onItemChange={showFormTop}
+          className="flex scroll-mt-24 flex-col p-6 md:p-8"
         >
           <QuestionnaireProgress />
 
@@ -472,26 +492,30 @@ function FundraiserFormBody({
           <div className="min-h-[26rem] flex-1 overflow-y-auto py-6 md:min-h-[30rem]">
             <QuestionnaireItem name="location" required>
               <QuestionnaireTitle>
-                Where are you fundraising from?
+                Which county are you fundraising from?
               </QuestionnaireTitle>
               <QuestionnaireDescription>
-                Pick a county, or type another one.
+                {county
+                  ? `You chose ${county}.`
+                  : "Choose one. They are listed A to Z."}
               </QuestionnaireDescription>
-              <QuestionnaireChoices>
-                {LOCATION_CHOICES.map((choice) => (
+              {/* A scrolling box, so 47 counties don't make the form taller
+                  than the other questions (and leave the page scrolled down
+                  when you move on). The padding keeps the focus ring from
+                  being clipped. */}
+              <QuestionnaireChoices className="-m-1 max-h-[22rem] grid-cols-2 overflow-y-auto overscroll-contain p-1">
+                {COUNTY_CHOICES.map((choice) => (
                   <QuestionnaireChoice
                     key={choice.value}
                     value={choice.value}
-                    defaultChecked={locationAnswer.choice === choice.value}
+                    defaultChecked={savedCounty === choice.value}
+                    onChange={(event) => {
+                      if (event.target.checked) setCounty(choice.value);
+                    }}
                   >
                     <span className="font-medium">{choice.label}</span>
                   </QuestionnaireChoice>
                 ))}
-                <QuestionnaireInput
-                  aria-label="Other county"
-                  placeholder="Type your county…"
-                  defaultValue={locationAnswer.custom}
-                />
               </QuestionnaireChoices>
               <QuestionnaireError />
             </QuestionnaireItem>
