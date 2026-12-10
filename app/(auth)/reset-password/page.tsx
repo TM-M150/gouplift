@@ -7,16 +7,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+  AuthHeading,
+  AuthNotice,
+  FormPasswordField,
+  SubmitButton,
+} from "@/components/web/auth/auth-form-parts";
 import { Spinner } from "@/components/ui/spinner";
 import {
   resetPasswordSchema,
@@ -40,14 +36,13 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold">Invalid link</h1>
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col gap-8">
+        <AuthHeading title="This link doesn't work">
           This password reset link is invalid or has expired.
-        </p>
+        </AuthHeading>
         <Link
           href="/forgot-password"
-          className="mt-4 text-sm font-medium underline underline-offset-4"
+          className="w-fit text-sm font-medium underline underline-offset-4"
         >
           Request a new link
         </Link>
@@ -72,83 +67,46 @@ function ResetPasswordForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <FieldGroup>
-        <FieldSet>
-          <div className="flex flex-col items-center gap-2 text-center">
-            <FieldLegend>
-              <h1 className="text-2xl font-bold">Choose a new password</h1>
-            </FieldLegend>
-          </div>
+    <div className="flex flex-col gap-8">
+      <AuthHeading title="Choose a new password">
+        You&apos;ll use it the next time you sign in.
+      </AuthHeading>
 
-          {serverError && (
-            <div className="rounded-md bg-destructive/15 p-3 text-center text-xs font-medium text-destructive">
-              {serverError}
-            </div>
-          )}
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-5"
+      >
+        {serverError && <AuthNotice>{serverError}</AuthNotice>}
 
-          <Field>
-            <FieldLabel htmlFor="password">New password</FieldLabel>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={!!errors.password}
-              {...register("password")}
-            />
-            {errors.password && (
-              <p className="text-xs text-destructive">
-                {errors.password.message}
-              </p>
-            )}
-          </Field>
+        <FormPasswordField
+          id="password"
+          label="New password"
+          hint="At least 8 characters, with a capital letter and a number."
+          registration={register("password")}
+          error={errors.password?.message}
+        />
 
-          <Field>
-            <FieldLabel htmlFor="confirmPassword">Confirm password</FieldLabel>
-            <Input
-              id="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={!!errors.confirmPassword}
-              {...register("confirmPassword")}
-            />
-            {errors.confirmPassword && (
-              <p className="text-xs text-destructive">
-                {errors.confirmPassword.message}
-              </p>
-            )}
-          </Field>
-        </FieldSet>
+        <FormPasswordField
+          id="confirmPassword"
+          label="Confirm password"
+          registration={register("confirmPassword")}
+          error={errors.confirmPassword?.message}
+        />
 
-        <Field>
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Spinner className="mr-2" />
-                Updating...
-              </>
-            ) : (
-              "Update password"
-            )}
-          </Button>
-        </Field>
-      </FieldGroup>
-    </form>
+        <SubmitButton pending={isSubmitting} pendingLabel="Updating...">
+          Update password
+        </SubmitButton>
+      </form>
+    </div>
   );
 }
 
 export default function ResetPasswordPage() {
+  // The layout around this page already provides <main>.
   return (
-    <main className="flex flex-col items-center justify-center bg-muted p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <Card className="overflow-hidden p-0">
-          <CardContent className="p-6 md:p-8">
-            <Suspense fallback={<Spinner className="mx-auto" />}>
-              <ResetPasswordForm />
-            </Suspense>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+    <Suspense fallback={<Spinner className="mx-auto" />}>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }
