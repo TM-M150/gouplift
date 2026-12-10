@@ -1,19 +1,16 @@
+import { KENYA_COUNTIES_A_TO_Z } from "@/lib/constants/kenya-counties";
+
 export interface FundraiserChoice {
   value: string;
   label: string;
   description?: string;
 }
 
-export const LOCATION_CHOICES: FundraiserChoice[] = [
-  { value: "Nairobi", label: "Nairobi" },
-  { value: "Mombasa", label: "Mombasa" },
-  { value: "Kisumu", label: "Kisumu" },
-  { value: "Nakuru", label: "Nakuru" },
-  { value: "Kiambu", label: "Kiambu" },
-  { value: "Uasin Gishu", label: "Uasin Gishu" },
-  { value: "Machakos", label: "Machakos" },
-  { value: "Kajiado", label: "Kajiado" },
-];
+// Every county, A to Z. People pick one rather than typing a place, so the
+// answers are the same everywhere (for searching, and for share cards).
+export const COUNTY_CHOICES: FundraiserChoice[] = KENYA_COUNTIES_A_TO_Z.map(
+  (county) => ({ value: county, label: county }),
+);
 
 export const FUNDRAISER_TYPE_CHOICES: FundraiserChoice[] = [
   {

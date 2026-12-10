@@ -9,6 +9,7 @@ import {
   fundraiserUpdateSchema,
 } from "../lib/validations/fundraiser";
 import { endDateProblem, hasEnded } from "../lib/fundraiser-dates";
+import { countyProblem } from "../lib/constants/kenya-counties";
 import { canViewFundraiser } from "./lib/fundraiserAccess";
 import { loadPublicOrganizationById } from "./lib/publicOrganizations";
 import { isActiveAdmin } from "./lib/staff";
@@ -450,6 +451,13 @@ export const updateFundraiser = mutation({
         parsed.error.issues[0]?.message ?? "Invalid fundraiser data",
       );
     }
+
+    // A county from the list, or the place the fundraiser already has.
+    const placeProblem = countyProblem(
+      parsed.data.location,
+      fundraiser.location,
+    );
+    if (placeProblem) throw new ConvexError(placeProblem);
 
     // Swap the cover image only if a new one was actually uploaded, and
     // clean up the old storage file so it doesn't linger orphaned.

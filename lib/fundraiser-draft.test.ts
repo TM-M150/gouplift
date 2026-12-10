@@ -275,6 +275,16 @@ describe("resumeItem: where the form reopens", () => {
     ).toBe("endDate");
   });
 
+  it("asks for the county again when the saved place isn't one", () => {
+    // From before the form offered only counties, people could type any place.
+    const typed = { ...FULL, location: "Kilimani" };
+    expect(resumeItem(typed, false)).toBe("location");
+    expect(resumeItem(typed, true)).toBe("location");
+    expect(resumeItem({ ...FULL, location: "nairobi" }, false)).toBe(
+      "location",
+    );
+  });
+
   it("doesn't ask who it is for when it is for themselves", () => {
     const self = {
       ...EMPTY,
