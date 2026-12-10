@@ -1,7 +1,7 @@
 // The picture that shows when a link to a fundraiser is pasted into WhatsApp,
 // Facebook, X or a message: one wide card (a photo, the title, how much has
 // been raised and a progress bar). The picture itself is drawn by
-// app/(dashboard)/fundraiser/[id]/share-image/route.tsx; the rules for what it
+// app/(site)/fundraiser/[id]/share-image/route.tsx; the rules for what it
 // says live here, apart from it, so they can be tested without drawing
 // anything.
 

@@ -10,7 +10,7 @@ import {
 // The page that public/embed.js puts inside an iframe on an organization's
 // own website:  /embed/organizations/<slug>?limit=6&theme=light
 //
-// It is outside the (dashboard) group on purpose: no navbar, no footer. And
+// It is outside the (site) group on purpose: no navbar, no footer. And
 // next.config.ts is what allows it to be framed by other sites — every other
 // route refuses.
 

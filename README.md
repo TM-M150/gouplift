@@ -64,7 +64,7 @@ Vitest with `convex-test`, in `convex/*.test.ts` and `lib/*.test.ts`, next to th
 
 | Folder | What is in it |
 | --- | --- |
-| `app/` | Pages. `(auth)` is sign-in, sign-up and the password and phone pages, `(dashboard)` is the public site and signed-in pages, `admin/` is the staff area, `organizations/` holds organization pages and their dashboard, `embed/` is the widget that organizations put on their own sites |
+| `app/` | Pages. `(auth)` is sign-in, sign-up and the password and phone pages, `(site)` is the public site and signed-in pages, `admin/` is the staff area, `organizations/` holds organization pages and their dashboard, `embed/` is the widget that organizations put on their own sites |
 | `components/ui/` | shadcn components |
 | `components/web/` | Our own components, one folder per area (fundraiser, admin, payouts, ...) |
 | `convex/` | The backend: `schema.ts`, one file per area, helpers in `lib/` |
