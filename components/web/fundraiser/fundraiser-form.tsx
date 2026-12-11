@@ -1,6 +1,18 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconPhotoPlus,
+  IconTrash,
+} from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { AuthNotice } from "@/components/web/auth/auth-form-parts";
+import {
+  FormShell,
+  FundraiserPreview,
+} from "@/components/web/fundraiser/fundraiser-preview";
+import { cn } from "@/lib/utils";
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -23,7 +35,6 @@ import {
   GOAL_CHOICES,
   COUNTY_CHOICES,
 } from "./form-questions";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -41,7 +52,6 @@ import { ConvexError } from "convex/values";
 import { isKenyaCounty } from "@/lib/constants/kenya-counties";
 import { Id } from "@/convex/_generated/dataModel";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -69,7 +79,61 @@ const ROLE_LABELS: Record<string, string> = {
   MEMBER: "Member",
 };
 
+const MIN_STORY_LENGTH = 50; // the same minimum the story is checked against
+
+// What every question shares, so they all look alike.
+const TITLE_CLASS = "text-xl font-semibold tracking-tight sm:text-2xl";
+const LINK_CLASS =
+  "rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
+// A ready-made answer: white until ticked, then the deep-green outline on mint.
+const CHOICE_CLASS =
+  "bg-background hover:bg-muted/60 data-checked:border-primary data-checked:bg-mint data-checked:ring-1 data-checked:ring-primary data-checked:hover:bg-mint";
+// The small line under an answer. Darker than the usual grey, which is too
+// faint on the mint a ticked answer turns.
+const CHOICE_NOTE_CLASS = "text-foreground/70";
+const TEXT_INPUT_CLASS = "border-input bg-background px-3.5";
+// A long list of answers scrolls inside its own box. The padding keeps the
+// focus ring from being clipped.
+const SCROLL_LIST_CLASS =
+  "-m-1 max-h-[22rem] overflow-y-auto overscroll-contain p-1";
+
+const EMPTY_ANSWERS: DraftAnswers = {
+  location: "",
+  type: "",
+  beneficiary: "",
+  beneficiaryDetails: "",
+  goal: "",
+  endDate: "",
+  title: "",
+  story: "",
+};
+
 const subscribeToNothing = () => () => {};
+
+/** The bar at the top: how far through the questions the person is. */
+function ProgressBar(
+  props: Record<string, unknown>,
+  state: { current: number; total: number },
+) {
+  const percent =
+    state.total > 0 ? Math.round((state.current / state.total) * 100) : 0;
+  return (
+    <div {...props}>
+      <div
+        aria-hidden="true"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-primary/10"
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <span className="mt-2 block text-xs font-medium text-muted-foreground tabular-nums">
+        Question {state.current} of {state.total}
+      </span>
+    </div>
+  );
+}
 
 /**
  * The form is for everyone. A visitor who isn't signed in answers the questions
@@ -89,20 +153,18 @@ export default function FundraiserForm() {
 
 function FormSkeleton() {
   return (
-    <Card className="overflow-hidden p-0">
-      <CardContent className="grid p-0 md:grid-cols-2">
-        <div className="space-y-6 p-6 md:p-8">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-6 w-3/4" />
-          <div className="space-y-3">
-            <Skeleton className="h-11 w-full rounded-2xl" />
-            <Skeleton className="h-11 w-full rounded-2xl" />
-            <Skeleton className="h-11 w-full rounded-2xl" />
-          </div>
+    <FormShell>
+      <div className="space-y-6 p-6 sm:p-8 lg:p-10">
+        <Skeleton className="h-1.5 w-full rounded-full" />
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-7 w-3/4" />
+        <div className="space-y-3">
+          <Skeleton className="h-11 w-full rounded-2xl" />
+          <Skeleton className="h-11 w-full rounded-2xl" />
+          <Skeleton className="h-11 w-full rounded-2xl" />
         </div>
-        <Skeleton className="hidden rounded-none md:block" />
-      </CardContent>
-    </Card>
+      </div>
+    </FormShell>
   );
 }
 
@@ -174,6 +236,8 @@ function FundraiserFormBody({
     });
   }, []);
 
+  const coverInputRef = React.useRef<HTMLInputElement>(null);
+
   const [beneficiaryType, setBeneficiaryType] = React.useState(
     draft?.beneficiary ?? "",
   );
@@ -208,6 +272,23 @@ function FundraiserFormBody({
       ? keptEndDate
       : defaultEndDateString(openedAt);
 
+  // What the form says right now, for the preview and the character counts.
+  // It starts from the kept answers and is read again after every change.
+  const [answers, setAnswers] = React.useState<DraftAnswers>(() => ({
+    ...EMPTY_ANSWERS,
+    ...draft,
+    endDate: endDateAnswer,
+  }));
+  // Read a frame later, once the questions have updated which of their boxes
+  // are part of the form (a box only counts once something is typed in it).
+  const readAnswers = React.useCallback(() => {
+    requestAnimationFrame(() => {
+      if (formRef.current) {
+        setAnswers(answersFromForm(new FormData(formRef.current)));
+      }
+    });
+  }, []);
+
   React.useEffect(() => {
     return () => {
       if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
@@ -227,6 +308,14 @@ function FundraiserFormBody({
   // of the user's own organizations was picked (its name is used instead).
   const needsBeneficiaryDetails =
     beneficiaryType !== "" && beneficiaryType !== "SELF" && !linkedOrganization;
+
+  // Who it is for, as the preview says it (nothing for "Myself").
+  const forName =
+    beneficiaryType === "SOMEONE_ELSE"
+      ? answers.beneficiaryDetails
+      : isOrgBeneficiary
+        ? (linkedOrganization?.name ?? answers.beneficiaryDetails)
+        : "";
 
   const beneficiaryCopy = isOrgBeneficiary
     ? {
@@ -284,6 +373,12 @@ function FundraiserFormBody({
 
     setCoverFile(file);
     setCoverPreviewUrl(file ? URL.createObjectURL(file) : null);
+  }
+
+  function removeCover() {
+    if (coverInputRef.current) coverInputRef.current.value = "";
+    setCoverFile(null);
+    setCoverPreviewUrl(null);
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -423,378 +518,472 @@ function FundraiserFormBody({
   }
 
   return (
-    <Card className="overflow-hidden p-0">
-      <CardContent className="grid p-0 md:grid-cols-2">
-        <Questionnaire
-          ref={formRef}
-          onSubmit={handleSubmit}
-          defaultItem={draft ? resumeItem(draft, signedIn) : undefined}
-          onItemChange={showFormTop}
-          className="flex scroll-mt-24 flex-col p-6 md:p-8"
-        >
-          <QuestionnaireProgress />
+    <FormShell
+      preview={
+        <FundraiserPreview
+          county={isKenyaCounty(answers.location) ? answers.location : ""}
+          type={answers.type}
+          title={answers.title}
+          story={answers.story}
+          goal={answers.goal}
+          endDate={answers.endDate}
+          forName={forName}
+          coverUrl={coverPreviewUrl}
+          coverNote={
+            signedIn
+              ? "Your cover photo will show here."
+              : "Add your cover photo after you create your account."
+          }
+        />
+      }
+    >
+      <Questionnaire
+        ref={formRef}
+        onSubmit={handleSubmit}
+        onChange={readAnswers}
+        defaultItem={draft ? resumeItem(draft, signedIn) : undefined}
+        onItemChange={showFormTop}
+        className="flex scroll-mt-24 flex-col gap-0 p-6 sm:p-8 lg:p-10"
+      >
+        <QuestionnaireProgress
+          className="w-full min-w-0"
+          render={ProgressBar}
+        />
 
-          {(!signedIn || resumed) && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              {signedIn
-                ? "Your earlier answers are back. "
-                : resumed
-                  ? "We kept your earlier answers. "
-                  : "You'll create a free account at the end, to publish. "}
-              {resumed && (
-                <>
-                  <button
-                    type="button"
-                    onClick={onStartOver}
-                    className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
-                  >
-                    Start over
-                  </button>
-                  .{" "}
-                </>
-              )}
-              {!signedIn && (
-                <>
-                  Already have an account?{" "}
-                  <Link
-                    href={signInHref(FORM_PATH)}
-                    onClick={keepAnswers}
-                    className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
-                  >
-                    Sign in
-                  </Link>
-                  .
-                </>
-              )}
-            </p>
-          )}
+        {(!signedIn || resumed) && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            {signedIn
+              ? "Your earlier answers are back. "
+              : resumed
+                ? "We kept your earlier answers. "
+                : "You'll create a free account at the end, to publish. "}
+            {resumed && (
+              <>
+                <button
+                  type="button"
+                  onClick={onStartOver}
+                  className={LINK_CLASS}
+                >
+                  Start over
+                </button>
+                .{" "}
+              </>
+            )}
+            {!signedIn && (
+              <>
+                Already have an account?{" "}
+                <Link
+                  href={signInHref(FORM_PATH)}
+                  onClick={keepAnswers}
+                  className={LINK_CLASS}
+                >
+                  Sign in
+                </Link>
+                .
+              </>
+            )}
+          </p>
+        )}
 
-          {signedIn && !phoneConfirmed && (
-            <p className="mt-3 rounded-md border bg-muted/50 p-3 text-sm text-muted-foreground">
-              To publish, you&apos;ll need to confirm your phone number with a
-              code we text you.{" "}
+        {signedIn && !phoneConfirmed && (
+          <div className="mt-4">
+            <AuthNotice
+              tone="info"
+              title="Confirm your phone number to publish"
+            >
+              We&apos;ll text you a code.{" "}
               <Link
                 href={verifyPhoneHref(FORM_PATH)}
                 onClick={keepAnswers}
-                className="rounded-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className={cn(LINK_CLASS, "font-medium text-foreground")}
               >
                 Confirm it now
               </Link>{" "}
               and your answers will be kept.
-            </p>
-          )}
+            </AuthNotice>
+          </div>
+        )}
 
-          {/* Fixed-height, scrollable question area. Without this, the card
-              resizes on every Next/Previous because each item has a
-              different amount of content (13 choices vs. one input).
-              "type" has the most content and will scroll within this box
-              on shorter screens — that's expected, not a bug. */}
-          <div className="min-h-[26rem] flex-1 overflow-y-auto py-6 md:min-h-[30rem]">
-            <QuestionnaireItem name="location" required>
-              <QuestionnaireTitle>
-                Which county are you fundraising from?
-              </QuestionnaireTitle>
-              <QuestionnaireDescription>
-                {county
-                  ? `You chose ${county}.`
-                  : "Choose one. They are listed A to Z."}
-              </QuestionnaireDescription>
-              {/* A scrolling box, so 47 counties don't make the form taller
-                  than the other questions (and leave the page scrolled down
-                  when you move on). The padding keeps the focus ring from
-                  being clipped. */}
-              <QuestionnaireChoices className="-m-1 max-h-[22rem] grid-cols-2 overflow-y-auto overscroll-contain p-1">
-                {COUNTY_CHOICES.map((choice) => (
-                  <QuestionnaireChoice
-                    key={choice.value}
-                    value={choice.value}
-                    defaultChecked={savedCounty === choice.value}
-                    onChange={(event) => {
-                      if (event.target.checked) setCounty(choice.value);
-                    }}
-                  >
-                    <span className="font-medium">{choice.label}</span>
-                  </QuestionnaireChoice>
-                ))}
-              </QuestionnaireChoices>
-              <QuestionnaireError />
-            </QuestionnaireItem>
-
-            <QuestionnaireItem name="type" required>
-              <QuestionnaireTitle>
-                What kind of fundraiser is this?
-              </QuestionnaireTitle>
-              <QuestionnaireDescription>
-                Choose the closest category.
-              </QuestionnaireDescription>
-              <QuestionnaireChoices>
-                {FUNDRAISER_TYPE_CHOICES.map((choice) => (
-                  <QuestionnaireChoice
-                    key={choice.value}
-                    value={choice.value}
-                    defaultChecked={draft?.type === choice.value}
-                  >
-                    <span className="font-medium">{choice.label}</span>
-                    <span className="text-muted-foreground">
-                      {choice.description}
-                    </span>
-                  </QuestionnaireChoice>
-                ))}
-              </QuestionnaireChoices>
-              <QuestionnaireError />
-            </QuestionnaireItem>
-
-            <QuestionnaireItem name="beneficiary" required>
-              <QuestionnaireTitle>
-                Who is this fundraiser for?
-              </QuestionnaireTitle>
-              <QuestionnaireChoices>
-                {BENEFICIARY_CHOICES.map((choice) => (
-                  <QuestionnaireChoice
-                    key={choice.value}
-                    value={choice.value}
-                    defaultChecked={draft?.beneficiary === choice.value}
-                    onChange={() => setBeneficiaryType(choice.value)}
-                  >
-                    <span className="font-medium">{choice.label}</span>
-                    <span className="text-muted-foreground">
-                      {choice.description}
-                    </span>
-                  </QuestionnaireChoice>
-                ))}
-              </QuestionnaireChoices>
-              <QuestionnaireError />
-            </QuestionnaireItem>
-
-            {/* Only shown for "An organization" when the user belongs to at
-                least one. Everyone else goes straight to the details step. */}
-            <QuestionnaireItem
-              name="organization"
-              required={isOrgBeneficiary && hasOrganizations}
-              disabled={!isOrgBeneficiary || !hasOrganizations}
+        {/* The questions share one box of a set minimum height, so the form
+            doesn't jump in size on every Next and Previous. The long lists
+            (counties, categories) scroll inside their own boxes. */}
+        <div className="min-h-[24rem] flex-1 py-8">
+          <QuestionnaireItem name="location" required>
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              Which county are you fundraising from?
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              {county
+                ? `You chose ${county}.`
+                : "Choose one. They are listed A to Z."}
+            </QuestionnaireDescription>
+            {/* A scrolling box, so 47 counties don't make the form taller
+                than the other questions (and leave the page scrolled down
+                when you move on). The padding keeps the focus ring from
+                being clipped. */}
+            <QuestionnaireChoices
+              className={cn(SCROLL_LIST_CLASS, "grid-cols-2")}
             >
-              <QuestionnaireTitle>
-                Is this on behalf of one of your organizations?
-              </QuestionnaireTitle>
-              <QuestionnaireDescription>
-                It will appear on the organization&apos;s public page.{" "}
-                <Link
-                  href="/organizations/new"
-                  target="_blank"
-                  className="underline underline-offset-4"
-                >
-                  Create an organization
-                </Link>
-              </QuestionnaireDescription>
-              <QuestionnaireChoices>
-                {myOrganizations?.map((organization) => (
-                  <QuestionnaireChoice
-                    key={organization._id}
-                    value={organization._id}
-                    onChange={() => setOrganizationChoice(organization._id)}
-                  >
-                    <span className="font-medium">{organization.name}</span>
-                    <span className="text-muted-foreground">
-                      {organization.isVerified ? "Verified · " : ""}
-                      {ROLE_LABELS[organization.role] ?? organization.role}
-                    </span>
-                  </QuestionnaireChoice>
-                ))}
+              {COUNTY_CHOICES.map((choice) => (
                 <QuestionnaireChoice
-                  value={OTHER_ORGANIZATION}
-                  onChange={() => setOrganizationChoice(OTHER_ORGANIZATION)}
+                  key={choice.value}
+                  value={choice.value}
+                  className={CHOICE_CLASS}
+                  defaultChecked={savedCounty === choice.value}
+                  onChange={(event) => {
+                    if (event.target.checked) setCounty(choice.value);
+                  }}
                 >
-                  <span className="font-medium">A different organization</span>
-                  <span className="text-muted-foreground">
-                    You&apos;ll enter its name next.
+                  <span className="font-medium">{choice.label}</span>
+                </QuestionnaireChoice>
+              ))}
+            </QuestionnaireChoices>
+            <QuestionnaireError />
+          </QuestionnaireItem>
+
+          <QuestionnaireItem name="type" required>
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              What kind of fundraiser is this?
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Choose the closest category.
+            </QuestionnaireDescription>
+            <QuestionnaireChoices
+              className={cn(SCROLL_LIST_CLASS, "sm:grid-cols-2")}
+            >
+              {FUNDRAISER_TYPE_CHOICES.map((choice) => (
+                <QuestionnaireChoice
+                  key={choice.value}
+                  value={choice.value}
+                  className={CHOICE_CLASS}
+                  defaultChecked={draft?.type === choice.value}
+                >
+                  <span className="font-medium">{choice.label}</span>
+                  <span className={CHOICE_NOTE_CLASS}>
+                    {choice.description}
                   </span>
                 </QuestionnaireChoice>
-              </QuestionnaireChoices>
-              <QuestionnaireError />
-            </QuestionnaireItem>
+              ))}
+            </QuestionnaireChoices>
+            <QuestionnaireError />
+          </QuestionnaireItem>
 
-            <QuestionnaireItem
-              name="beneficiaryDetails"
-              required={needsBeneficiaryDetails}
-              disabled={!needsBeneficiaryDetails}
-            >
-              <QuestionnaireTitle>{beneficiaryCopy.title}</QuestionnaireTitle>
+          <QuestionnaireItem name="beneficiary" required>
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              Who is this fundraiser for?
+            </QuestionnaireTitle>
+            <QuestionnaireChoices>
+              {BENEFICIARY_CHOICES.map((choice) => (
+                <QuestionnaireChoice
+                  key={choice.value}
+                  value={choice.value}
+                  className={CHOICE_CLASS}
+                  defaultChecked={draft?.beneficiary === choice.value}
+                  onChange={() => setBeneficiaryType(choice.value)}
+                >
+                  <span className="font-medium">{choice.label}</span>
+                  <span className={CHOICE_NOTE_CLASS}>
+                    {choice.description}
+                  </span>
+                </QuestionnaireChoice>
+              ))}
+            </QuestionnaireChoices>
+            <QuestionnaireError />
+          </QuestionnaireItem>
+
+          {/* Only shown for "An organization" when the user belongs to at
+              least one. Everyone else goes straight to the details step. */}
+          <QuestionnaireItem
+            name="organization"
+            required={isOrgBeneficiary && hasOrganizations}
+            disabled={!isOrgBeneficiary || !hasOrganizations}
+          >
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              Is this on behalf of one of your organizations?
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              It will appear on the organization&apos;s public page.{" "}
+              <Link
+                href="/organizations/new"
+                target="_blank"
+                className={LINK_CLASS}
+              >
+                Create an organization
+              </Link>
+            </QuestionnaireDescription>
+            <QuestionnaireChoices>
+              {myOrganizations?.map((organization) => (
+                <QuestionnaireChoice
+                  key={organization._id}
+                  value={organization._id}
+                  className={CHOICE_CLASS}
+                  onChange={() => setOrganizationChoice(organization._id)}
+                >
+                  <span className="font-medium">{organization.name}</span>
+                  <span className={CHOICE_NOTE_CLASS}>
+                    {organization.isVerified ? "Verified · " : ""}
+                    {ROLE_LABELS[organization.role] ?? organization.role}
+                  </span>
+                </QuestionnaireChoice>
+              ))}
+              <QuestionnaireChoice
+                value={OTHER_ORGANIZATION}
+                className={CHOICE_CLASS}
+                onChange={() => setOrganizationChoice(OTHER_ORGANIZATION)}
+              >
+                <span className="font-medium">A different organization</span>
+                <span className={CHOICE_NOTE_CLASS}>
+                  You&apos;ll enter its name next.
+                </span>
+              </QuestionnaireChoice>
+            </QuestionnaireChoices>
+            <QuestionnaireError />
+          </QuestionnaireItem>
+
+          <QuestionnaireItem
+            name="beneficiaryDetails"
+            required={needsBeneficiaryDetails}
+            disabled={!needsBeneficiaryDetails}
+          >
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              {beneficiaryCopy.title}
+            </QuestionnaireTitle>
+            <QuestionnaireInput
+              aria-label={beneficiaryCopy.title}
+              placeholder={beneficiaryCopy.placeholder}
+              className={TEXT_INPUT_CLASS}
+              defaultValue={draft?.beneficiaryDetails ?? ""}
+            />
+            <QuestionnaireError />
+          </QuestionnaireItem>
+
+          <QuestionnaireItem name="goal" required>
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              What&apos;s your fundraising goal?
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Amounts are in Kenyan shillings.
+            </QuestionnaireDescription>
+            {/* The ready-made amounts sit two across; the box for your own
+                amount takes the full width under them. */}
+            <QuestionnaireChoices className="grid-cols-2 [&>[data-slot=questionnaire-input-wrapper]]:col-span-2">
+              {GOAL_CHOICES.map((choice) => (
+                <QuestionnaireChoice
+                  key={choice.value}
+                  value={choice.value}
+                  className={CHOICE_CLASS}
+                  defaultChecked={goalAnswer.choice === choice.value}
+                >
+                  <span className="font-medium">{choice.label}</span>
+                </QuestionnaireChoice>
+              ))}
               <QuestionnaireInput
-                aria-label={beneficiaryCopy.title}
-                placeholder={beneficiaryCopy.placeholder}
-                defaultValue={draft?.beneficiaryDetails ?? ""}
+                type="number"
+                aria-label="Custom goal amount"
+                placeholder="Or type your own amount, in KES"
+                className={TEXT_INPUT_CLASS}
+                defaultValue={goalAnswer.custom}
               />
-              <QuestionnaireError />
-            </QuestionnaireItem>
+            </QuestionnaireChoices>
+            <QuestionnaireError />
+          </QuestionnaireItem>
 
-            <QuestionnaireItem name="goal" required>
-              <QuestionnaireTitle>
-                What&apos;s your fundraising goal?
-              </QuestionnaireTitle>
-              <QuestionnaireDescription>
-                Amounts are in Kenyan shillings.
-              </QuestionnaireDescription>
-              <QuestionnaireChoices>
-                {GOAL_CHOICES.map((choice) => (
-                  <QuestionnaireChoice
-                    key={choice.value}
-                    value={choice.value}
-                    defaultChecked={goalAnswer.choice === choice.value}
-                  >
-                    <span className="font-medium">{choice.label}</span>
-                  </QuestionnaireChoice>
-                ))}
-                <QuestionnaireInput
-                  type="number"
-                  aria-label="Custom goal amount"
-                  placeholder="Custom amount"
-                  defaultValue={goalAnswer.custom}
-                />
-              </QuestionnaireChoices>
-              <QuestionnaireError />
-            </QuestionnaireItem>
+          <QuestionnaireItem name="endDate" required>
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              When should it end?
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Donations stop at the end of this day, Nairobi time. You can move
+              it later while the fundraiser is still running, up to a year from
+              today.
+            </QuestionnaireDescription>
+            <QuestionnaireInput
+              type="date"
+              aria-label="Fundraiser end date"
+              className={TEXT_INPUT_CLASS}
+              defaultValue={endDateAnswer}
+              min={minEndDateString(openedAt)}
+              max={maxEndDateString(openedAt)}
+            />
+            <QuestionnaireError>
+              Choose an end date to continue.
+            </QuestionnaireError>
+          </QuestionnaireItem>
 
-            <QuestionnaireItem name="endDate" required>
-              <QuestionnaireTitle>When should it end?</QuestionnaireTitle>
-              <QuestionnaireDescription>
-                Donations stop at the end of this day, Nairobi time. You can
-                move it later while the fundraiser is still running, up to a
-                year from today.
-              </QuestionnaireDescription>
-              <QuestionnaireInput
-                type="date"
-                aria-label="Fundraiser end date"
-                defaultValue={endDateAnswer}
-                min={minEndDateString(openedAt)}
-                max={maxEndDateString(openedAt)}
-              />
-              <QuestionnaireError>
-                Choose an end date to continue.
-              </QuestionnaireError>
-            </QuestionnaireItem>
-
-            {/* Not asked while signed out: uploading needs an account. Coming
-                back from signing up, it can be skipped (and added later by
-                editing the fundraiser), so the person can go straight on to
-                publish. */}
-            <QuestionnaireItem
-              name="coverPhoto"
-              required={!resumed}
-              disabled={!signedIn}
+          {/* Not asked while signed out: uploading needs an account. Coming
+              back from signing up, it can be skipped (and added later by
+              editing the fundraiser), so the person can go straight on to
+              publish. */}
+          <QuestionnaireItem
+            name="coverPhoto"
+            required={!resumed}
+            disabled={!signedIn}
+          >
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              Add a cover photo
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              A clear photo helps donors trust your fundraiser. Images only, up
+              to 5MB.
+              {resumed &&
+                " You can skip this and add one later, by editing your fundraiser."}
+            </QuestionnaireDescription>
+            {/* The whole box is the file picker. Once a photo is chosen it
+                shows the photo, so the phone (which has no preview panel)
+                still sees what it chose. */}
+            <label
+              className={cn(
+                "relative flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed px-6 text-center transition-colors has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50",
+                coverPreviewUrl
+                  ? "border-transparent"
+                  : "border-primary/25 bg-mint hover:border-primary/50",
+              )}
             >
-              <QuestionnaireTitle>Add a cover photo</QuestionnaireTitle>
-              <QuestionnaireDescription>
-                A clear photo helps donors trust your fundraiser. Images only,
-                up to 5MB.
-                {resumed &&
-                  " You can skip this and add one later, by editing your fundraiser."}
-              </QuestionnaireDescription>
-              <Input
+              <input
+                ref={coverInputRef}
                 type="file"
                 accept="image/*"
                 aria-label="Cover photo"
+                className="sr-only"
                 onChange={handleCoverChange}
               />
-              {/* Questionnaire only recognizes its own Choice/Input controls
-                  as "answered" — it can't see the file input above. This
-                  hidden input mirrors the selected filename so `required`
-                  actually works (and clears) instead of blocking forever. */}
-              <QuestionnaireInput
-                aria-hidden="true"
-                tabIndex={-1}
-                readOnly
-                className="sr-only"
-                value={coverFile?.name ?? ""}
-              />
-              <QuestionnaireError>
-                {resumed
-                  ? "Add a photo, or skip this question."
-                  : "Add a cover photo to continue."}
-              </QuestionnaireError>
-            </QuestionnaireItem>
-
-            <QuestionnaireItem name="title" required>
-              <QuestionnaireTitle>
-                Give your fundraiser a title
-              </QuestionnaireTitle>
-              <QuestionnaireDescription>
-                Up to 40 characters.
-              </QuestionnaireDescription>
-              <QuestionnaireInput
-                aria-label="Fundraiser title"
-                placeholder="e.g. Help Wanjiru walk again"
-                maxLength={40}
-                defaultValue={draft?.title ?? ""}
-              />
-              <QuestionnaireError />
-            </QuestionnaireItem>
-
-            <QuestionnaireItem name="story" required>
-              <QuestionnaireTitle>Tell your story</QuestionnaireTitle>
-              <QuestionnaireDescription>
-                At least 50 characters.
-              </QuestionnaireDescription>
-              <QuestionnaireInput
-                aria-label="Your story"
-                placeholder="Share what happened and how the funds will help…"
-                defaultValue={draft?.story ?? ""}
-                render={<Textarea className="min-h-40" />}
-              />
-              <QuestionnaireError />
-            </QuestionnaireItem>
-          </div>
-
-          {formError && (
-            <p role="alert" className="text-sm text-destructive">
-              {formError}
-            </p>
-          )}
-
-          <QuestionnaireActions>
-            <QuestionnairePrevious />
-            <QuestionnaireSkip />
-            <QuestionnaireNext />
-            <QuestionnaireSubmit disabled={submitting}>
-              {signedIn
-                ? submitting
-                  ? "Creating…"
-                  : "Create fundraiser"
-                : submitting
-                  ? "Saving…"
-                  : "Create account and publish"}
-            </QuestionnaireSubmit>
-          </QuestionnaireActions>
-        </Questionnaire>
-
-        <div className="relative hidden bg-muted md:block">
-          {coverPreviewUrl ? (
-            // next/image doesn't support blob: URLs, so this stays a plain
-            // <img> — it's a local, already-in-memory preview anyway, not
-            // something that needs Next's remote-image optimization.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={coverPreviewUrl}
-              alt="Fundraiser cover"
-              className="h-full w-full object-cover dark:brightness-[0.8]"
+              {coverPreviewUrl ? (
+                <>
+                  {/* A local picture already in memory: see the preview. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverPreviewUrl}
+                    alt="Your cover photo"
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                  <span className="relative mt-auto mb-3 rounded-full bg-black/65 px-3 py-1 text-xs font-medium text-white">
+                    Change photo
+                  </span>
+                </>
+              ) : (
+                <>
+                  <IconPhotoPlus className="size-8 text-primary" aria-hidden />
+                  <span className="font-medium">Choose a photo</span>
+                  <span className="text-sm text-foreground/70">
+                    Tap here to pick one from your phone or computer
+                  </span>
+                </>
+              )}
+            </label>
+            {coverPreviewUrl && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="-mt-2 -ml-2 w-fit text-muted-foreground"
+                onClick={removeCover}
+              >
+                <IconTrash aria-hidden />
+                Remove photo
+              </Button>
+            )}
+            {/* Questionnaire only recognizes its own Choice/Input controls
+                as "answered" — it can't see the file input above. This
+                hidden input mirrors the selected filename so `required`
+                actually works (and clears) instead of blocking forever. */}
+            <QuestionnaireInput
+              aria-hidden="true"
+              tabIndex={-1}
+              readOnly
+              className="sr-only"
+              value={coverFile?.name ?? ""}
             />
-          ) : (
-            <div className="relative flex h-full items-center justify-center p-8 text-center text-sm text-white">
-              <Image
-                src="https://images.unsplash.com/photo-1613803161619-ffc734b8963e?q=80&w=436&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                alt="Fundraiser cover placeholder"
-                fill
-                priority
-                className="object-cover brightness-50 dark:brightness-[0.3] dark:grayscale"
-              />
-              <span className="relative z-10 font-medium drop-shadow-md">
-                {signedIn
-                  ? "Your cover photo will show up here once you add one."
-                  : "You'll add your cover photo after you create your account."}
-              </span>
-            </div>
-          )}
+            <QuestionnaireError>
+              {resumed
+                ? "Add a photo, or skip this question."
+                : "Add a cover photo to continue."}
+            </QuestionnaireError>
+          </QuestionnaireItem>
+
+          <QuestionnaireItem name="title" required>
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              Give your fundraiser a title
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Short and clear works best.
+            </QuestionnaireDescription>
+            <QuestionnaireInput
+              aria-label="Fundraiser title"
+              placeholder="e.g. Help Wanjiru walk again"
+              maxLength={40}
+              className={TEXT_INPUT_CLASS}
+              defaultValue={draft?.title ?? ""}
+            />
+            <p className="-mt-2 text-right text-xs text-muted-foreground tabular-nums">
+              {answers.title.length} of 40 characters
+            </p>
+            <QuestionnaireError />
+          </QuestionnaireItem>
+
+          <QuestionnaireItem name="story" required>
+            <QuestionnaireTitle className={TITLE_CLASS}>
+              Tell your story
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Say what happened and how the money will help.
+            </QuestionnaireDescription>
+            <QuestionnaireInput
+              aria-label="Your story"
+              placeholder="Share what happened and how the funds will help…"
+              // The box is tall enough for a story. (The input's own height
+              // and its wide-screen minimum height have to be undone here.)
+              className="h-auto min-h-40 border-input bg-background px-3.5 py-3 sm:min-h-40"
+              defaultValue={draft?.story ?? ""}
+              render={<Textarea />}
+            />
+            <p
+              className={cn(
+                "-mt-2 text-xs tabular-nums",
+                answers.story.length >= MIN_STORY_LENGTH
+                  ? "text-primary"
+                  : "text-muted-foreground",
+              )}
+            >
+              {answers.story.length >= MIN_STORY_LENGTH
+                ? `${answers.story.length} characters`
+                : `${MIN_STORY_LENGTH - answers.story.length} more characters needed`}
+            </p>
+            <QuestionnaireError />
+          </QuestionnaireItem>
         </div>
-      </CardContent>
-    </Card>
+
+        {formError && (
+          <div className="mb-4">
+            <AuthNotice>{formError}</AuthNotice>
+          </div>
+        )}
+
+        <QuestionnaireActions className="flex flex-wrap items-center justify-end gap-2">
+          {/* On a phone "Previous" is just its arrow and the main button
+              fills the row, or the line under it when it won't fit beside
+              "Previous" (a narrow screen and "Create account and publish"). */}
+          <QuestionnairePrevious className="h-11 mr-auto px-4">
+            <IconArrowLeft aria-hidden />
+            <span className="sr-only sm:not-sr-only">Previous</span>
+          </QuestionnairePrevious>
+          <QuestionnaireSkip className="h-11 px-4" />
+          <QuestionnaireNext className="h-11 grow px-4 sm:grow-0 sm:px-6">
+            Next
+            <IconArrowRight aria-hidden />
+          </QuestionnaireNext>
+          <QuestionnaireSubmit
+            disabled={submitting}
+            className="h-11 grow px-4 sm:grow-0 sm:px-6"
+          >
+            {signedIn
+              ? submitting
+                ? "Creating…"
+                : "Create fundraiser"
+              : submitting
+                ? "Saving…"
+                : "Create account and publish"}
+          </QuestionnaireSubmit>
+        </QuestionnaireActions>
+      </Questionnaire>
+    </FormShell>
   );
 }
