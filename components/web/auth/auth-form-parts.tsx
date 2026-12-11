@@ -66,7 +66,8 @@ export function AuthNotice({
       <p
         className={cn(
           title && "mt-1",
-          tone === "info" && "text-muted-foreground",
+          // Darker than the usual grey, which is too faint on the mint.
+          tone === "info" && "text-foreground/75",
         )}
       >
         {children}
