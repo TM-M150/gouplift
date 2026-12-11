@@ -20,7 +20,7 @@ import {
   loadSharp,
   shareCardResponse,
 } from "@/lib/share-image-server";
-import { getInitials } from "@/lib/utils";
+import { getInitials } from "@/lib/text";
 
 // The picture shown when a link to this organization is shared. See
 // lib/organization-share.ts for what it says, components/web/fundraiser/share-card.tsx
