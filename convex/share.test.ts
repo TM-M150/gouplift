@@ -14,16 +14,14 @@ import { SHARE_IMAGE, SITE_NAME, SITE_URL } from "../lib/site";
 const STORED = "https://happy-animal-123.convex.cloud/api/storage/abc-def";
 
 describe("which pictures can be used in a link preview", () => {
-  it("accepts a stored upload and an Unsplash photo", () => {
+  it("accepts a stored upload", () => {
     expect(canOptimizeImage(STORED)).toBe(true);
-    expect(canOptimizeImage("https://images.unsplash.com/photo-1?w=900")).toBe(
-      true,
-    );
   });
 
   it("refuses a picture from anywhere else, and anything that isn't a plain https link", () => {
     for (const src of [
       "https://example.com/cover.jpg",
+      "https://images.unsplash.com/photo-1?w=900",
       "http://happy-animal-123.convex.cloud/api/storage/abc",
       "javascript:alert(1)",
       "data:image/png;base64,AAAA",

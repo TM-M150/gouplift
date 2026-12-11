@@ -14,10 +14,7 @@ import { SHARE_IMAGE, SITE_NAME } from "./site";
  * next.config.ts lets the image optimizer fetch from (a test keeps the two in
  * step). A `*` stands for one part of a host name, as it does there.
  */
-export const OPTIMIZABLE_IMAGE_HOSTS = [
-  "*.convex.cloud",
-  "*.unsplash.com",
-] as const;
+export const OPTIMIZABLE_IMAGE_HOSTS = ["*.convex.cloud"] as const;
 
 // The width the optimizer is asked for: it is one of the sizes Next.js allows
 // by default, and the usual width of a share picture.
