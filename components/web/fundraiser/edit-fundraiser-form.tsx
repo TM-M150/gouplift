@@ -19,7 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FUNDRAISER_TYPE_CHOICES } from "./form-questions";
+import { COUNTY_CHOICES, FUNDRAISER_TYPE_CHOICES } from "./form-questions";
+import { countyProblem, isKenyaCounty } from "@/lib/constants/kenya-counties";
 import { fundraiserUpdateSchema } from "@/lib/validations/fundraiser";
 
 interface EditFundraiserFormProps {
@@ -77,6 +78,15 @@ export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
       setFormError(
         parsed.error.issues[0]?.message ?? "Please check your answers.",
       );
+      return;
+    }
+
+    const placeProblem = countyProblem(
+      parsed.data.location,
+      fundraiser.location,
+    );
+    if (placeProblem) {
+      setFormError(placeProblem);
       return;
     }
 
@@ -187,12 +197,33 @@ export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="location">Location</Label>
-          <Input
-            id="location"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
+          <Label htmlFor="location">County</Label>
+          <Select
+            value={location || null}
+            onValueChange={(value) => {
+              if (value !== null) {
+                setLocation(value);
+              }
+            }}
+          >
+            <SelectTrigger id="location" className="w-full">
+              <SelectValue placeholder="Choose a county" />
+            </SelectTrigger>
+            <SelectContent>
+              {/* A place typed in before counties were a list stays choosable
+                  until the owner picks a county. */}
+              {fundraiser.location && !isKenyaCounty(fundraiser.location) && (
+                <SelectItem value={fundraiser.location}>
+                  {fundraiser.location} (current)
+                </SelectItem>
+              )}
+              {COUNTY_CHOICES.map((choice) => (
+                <SelectItem key={choice.value} value={choice.value}>
+                  {choice.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

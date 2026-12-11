@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isKenyaCounty } from "@/lib/constants/kenya-counties";
 
 // A visitor who isn't signed in can fill in the fundraiser form; their answers
 // are kept in their own browser while they create an account, then put back so
@@ -174,7 +175,8 @@ export type FormItem =
  * title and story, which are already filled in.
  */
 export function resumeItem(answers: DraftAnswers, signedIn: boolean): FormItem {
-  if (!answers.location) return "location";
+  // A place typed in before the form offered only counties is asked again.
+  if (!isKenyaCounty(answers.location)) return "location";
   if (!answers.type) return "type";
   if (!answers.beneficiary) return "beneficiary";
   if (answers.beneficiary !== "SELF" && !answers.beneficiaryDetails) {
