@@ -1,6 +1,6 @@
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
-import { hasEnded } from "../../lib/fundraiser-dates";
+import { hasEnded } from "../../shared/fundraiser-dates";
 import type { MutationCtx } from "../_generated/server";
 
 // AML policy 5.2: nothing is taken for a campaign that isn't open. Checkout

@@ -42,8 +42,8 @@ import {
   getDocumentSlots,
   type DocumentType,
   type OrganizationType,
-} from "@/lib/organization-verification";
-import { organizationDetailsSchema } from "@/lib/validations/organization";
+} from "@/shared/organization-verification";
+import { organizationDetailsSchema } from "@/shared/validations/organization";
 
 // Lets <SelectValue> show the friendly label rather than the raw enum value.
 const TYPE_ITEMS: Record<string, string> = Object.fromEntries(

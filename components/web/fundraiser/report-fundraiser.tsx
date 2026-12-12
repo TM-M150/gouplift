@@ -13,8 +13,8 @@ import {
   FUNDRAISER_REPORT_REASON_LABELS,
   FUNDRAISER_REPORT_REASONS,
   type FundraiserReportReason,
-} from "@/lib/fundraiser-reports";
-import { signInHref } from "@/lib/safe-redirect";
+} from "@/shared/fundraiser-reports";
+import { signInHref } from "@/shared/safe-redirect";
 
 export type { ReportViewer };
 

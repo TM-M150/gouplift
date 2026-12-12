@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/components/web/admin/utils";
 import { formatKes } from "@/components/web/kyc/format";
 import { Tier1Form, Tier2Form } from "@/components/web/kyc/kyc-forms";
-import { tierPayoutLimitKes } from "@/lib/kyc";
+import { tierPayoutLimitKes } from "@/shared/kyc";
 
 const LEVELS = [
   {

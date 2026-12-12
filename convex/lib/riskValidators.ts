@@ -4,10 +4,10 @@ import {
   EXPECTED_TIMELINES,
   PEP_OUTCOMES,
   RISK_LEVELS,
-} from "../../lib/risk";
+} from "../../shared/risk";
 import { literalUnion } from "./organizationValidators";
 
-// Derived from the lists in lib/risk.ts, which the form and the review screen
+// Derived from the lists in shared/risk.ts, which the form and the review screen
 // also use, so adding a level, a reason or a timeline there is all it takes.
 export const riskLevelValidator = literalUnion(RISK_LEVELS);
 export const pepOutcomeValidator = literalUnion(PEP_OUTCOMES);

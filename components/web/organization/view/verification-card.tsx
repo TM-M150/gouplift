@@ -1,12 +1,12 @@
 import { BadgeCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { CardHeading } from "@/components/web/profile/card-heading";
-import { countryName } from "@/lib/countries";
+import { countryName } from "@/shared/countries";
 import { cn } from "@/lib/utils";
 import {
   ORGANIZATION_REQUIREMENTS,
   type OrganizationType,
-} from "@/lib/organization-verification";
+} from "@/shared/organization-verification";
 
 export interface PublicRegistration {
   organizationType: OrganizationType | null;

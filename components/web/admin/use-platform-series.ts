@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { startOfTodayEat } from "@/lib/time";
+import { startOfTodayEat } from "@/shared/time";
 
 export function usePlatformDonationSeries() {
   // Computed once per mount, so the args stay identical and Convex can cache.

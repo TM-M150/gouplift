@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { canOptimizeImage } from "@/lib/share";
-import { getInitials } from "@/lib/text";
+import { getInitials } from "@/shared/text";
 import { cn } from "@/lib/utils";
 
 /**

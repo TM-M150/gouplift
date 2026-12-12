@@ -1,5 +1,5 @@
 import { ConvexError } from "convex/values";
-import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "../../lib/phone";
+import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "../../shared/phone";
 
 /**
  * Stops anyone who hasn't confirmed their phone number with a code. Used where

@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { action, internalMutation, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
-import { profileSchema } from "@/lib/validations/profile";
+import { profileSchema } from "@/shared/validations/profile";
 import { internal } from "./_generated/api";
 
 export const getCurrentUser = query({

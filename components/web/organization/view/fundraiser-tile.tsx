@@ -8,9 +8,9 @@ import {
   formatMonthYear,
   formatMoney,
   progressPercent,
-} from "@/lib/organization-stats";
+} from "@/shared/organization-stats";
 import { canOptimizeImage } from "@/lib/share";
-import { shareCardKind } from "@/lib/share-card";
+import { shareCardKind } from "@/shared/share-card";
 
 export type FundraiserTileData = {
   _id: string;

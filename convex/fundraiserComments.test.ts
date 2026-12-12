@@ -13,7 +13,7 @@ import {
   MAX_REPORTS_PER_DAY,
   MIN_COMMENT_LENGTH,
   REPORT_REASONS,
-} from "../lib/comments";
+} from "../shared/comments";
 
 // The real auth component needs a running Better Auth deployment. These tests
 // only need `safeGetAuthUser`, so it reads the identity convex-test attaches.

@@ -8,9 +8,9 @@ import {
   linkErrorMessage,
   needsFreshSignIn,
   readLinkReturn,
-} from "../lib/sign-in-methods";
-import { profileTabFromParam } from "../lib/profile-tabs";
-import { safeNextPath, signInHref } from "../lib/safe-redirect";
+} from "../shared/sign-in-methods";
+import { profileTabFromParam } from "../shared/profile-tabs";
+import { safeNextPath, signInHref } from "../shared/safe-redirect";
 
 // (These live here because vitest only looks under convex/.)
 

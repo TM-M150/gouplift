@@ -17,7 +17,7 @@ import {
   UPDATE_EMAIL_WINDOW_MS,
   UPDATE_POSTING_STATUSES,
   UPDATE_RATE_WINDOW_MS,
-} from "../lib/updates";
+} from "../shared/updates";
 import {
   cleanNote,
   logAction,

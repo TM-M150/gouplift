@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import type { KycDocumentType, KycIdType } from "../lib/kyc";
-import type { ExpectedTimeline } from "../lib/risk";
+import type { KycDocumentType, KycIdType } from "../shared/kyc";
+import type { ExpectedTimeline } from "../shared/risk";
 import { getKycTier } from "./lib/kycTier";
 import { getPayoutBlockers } from "./lib/payoutEligibility";
 

@@ -10,7 +10,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { optOutState, recordOptOut } from "./lib/updateOptOuts";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 // Unsubscribing from fundraiser update emails. Every email carries a link with
 // a random token that belongs to one delivery, which knows the address and the

@@ -31,7 +31,7 @@ import { ProfileNotice } from "@/components/web/organization/profile/profile-not
 import {
   MAX_DESCRIPTION_LENGTH,
   organizationProfileSchema,
-} from "@/lib/validations/organization-profile";
+} from "@/shared/validations/organization-profile";
 import { cn } from "@/lib/utils";
 
 type Profile = NonNullable<

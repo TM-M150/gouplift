@@ -4,7 +4,7 @@ import {
   GOOGLE_LINKED_NOTICE,
   authNoticeFromCookies,
   clearAuthNoticeCookie,
-} from "../lib/auth-notices";
+} from "../shared/auth-notices";
 
 describe("the note left for the next page", () => {
   it("says Google is connected, what changed, and how to get a password back", () => {

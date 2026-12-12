@@ -1,6 +1,6 @@
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
-import { assessOrganizationRisk, nextReviewDue } from "../lib/risk";
+import { assessOrganizationRisk, nextReviewDue } from "../shared/risk";
 
 // Test helper, not a Convex module: the extra dot in the name keeps it out of
 // the deploy, the same way *.test.ts files are.
@@ -42,7 +42,7 @@ export const ORG_DECLARATIONS = {
 /**
  * Inserts an organization risk profile worked out from its inputs, so a fixture
  * can say "registered in Kenya, not a PEP, rated Medium" and get a profile
- * that agrees with lib/risk.ts. EDD is recorded unless the test says otherwise.
+ * that agrees with shared/risk.ts. EDD is recorded unless the test says otherwise.
  */
 export async function insertOrgRiskProfile(
   ctx: MutationCtx,

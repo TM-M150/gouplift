@@ -13,8 +13,8 @@ import {
   SYSTEM_ALERT_THROTTLE_MS,
   SYSTEM_ALERTS,
   type SystemAlertKind,
-} from "../lib/system-alerts";
-import { SITE_URL } from "../lib/site";
+} from "../shared/system-alerts";
+import { SITE_URL } from "../shared/site";
 import {
   cleanAlertDetail,
   describeError,

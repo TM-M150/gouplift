@@ -54,14 +54,14 @@ import {
 } from "@/components/web/admin/utils";
 import { formatKes } from "@/components/web/kyc/format";
 import { VerificationBadge } from "@/components/web/organization/verification-badge";
-import { countryName } from "@/lib/countries";
+import { countryName } from "@/shared/countries";
 import {
   ORGANIZATION_REQUIREMENTS,
   ORGANIZATION_REVIEW_CHECK_LABELS,
   getDocumentSlots,
   type OrganizationReviewCheck,
-} from "@/lib/organization-verification";
-import { EDD_REASON_LABELS, EXPECTED_TIMELINE_LABELS } from "@/lib/risk";
+} from "@/shared/organization-verification";
+import { EDD_REASON_LABELS, EXPECTED_TIMELINE_LABELS } from "@/shared/risk";
 
 type ReviewData = NonNullable<
   FunctionReturnType<typeof api.admin.getOrganizationForReview>

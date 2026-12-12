@@ -14,7 +14,7 @@ import {
 import {
   forgotPasswordSchema,
   ForgotPasswordValues,
-} from "@/lib/validations/auth";
+} from "@/shared/validations/auth";
 import { authClient } from "@/lib/auth-client";
 
 export default function ForgotPasswordPage() {

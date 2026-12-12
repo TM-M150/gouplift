@@ -19,7 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { getInitials } from "@/lib/text";
+import { getInitials } from "@/shared/text";
 import { cn } from "@/lib/utils";
 import { adminNav } from "./admin-nav";
 

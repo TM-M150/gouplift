@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 // Every server-side "is this person staff?" must go through convex/lib/staff.ts,
 // because that is where a staff role is held back for an account whose email
-// isn't confirmed or isn't a company address (lib/staff-access.ts). A check that
+// isn't confirmed or isn't a company address (shared/staff-access.ts). A check that
 // reads `user.role` itself would let such an account keep its powers, and
 // nothing else would fail. This reads the source of every server file and fails
 // on one that does, so the next person to write `user.role === "ADMIN"` is told

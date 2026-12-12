@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { organizationShareCardPath } from "@/lib/organization-share";
-import { historyFromActive } from "@/lib/organization-stats";
+import { historyFromActive } from "@/shared/organization-stats";
 import { absoluteUrl } from "@/lib/seo";
 import { organizationGraph } from "@/lib/structured-data";
 import { shareDescription, shareMetadata } from "@/lib/share";

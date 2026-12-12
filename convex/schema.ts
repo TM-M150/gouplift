@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { SYSTEM_ALERT_KINDS } from "../lib/system-alerts";
+import { SYSTEM_ALERT_KINDS } from "../shared/system-alerts";
 import { donationSourceValidator } from "./lib/donationSource";
 import {
   kycDocumentTypeValidator,
@@ -466,7 +466,7 @@ export default defineSchema({
   // done (policy 4.3, 7, 8). The organization's counterpart to
   // customerRiskProfiles: one row per organization, made when it is verified
   // and updated by the MLRO, with the inputs kept next to the result so the
-  // rating can be worked out again (lib/risk.ts). Staff only: never return it
+  // rating can be worked out again (shared/risk.ts). Staff only: never return it
   // to the organization (policy 12.3).
   organizationRiskProfiles: defineTable({
     organizationId: v.id("organizations"),
@@ -1026,7 +1026,7 @@ export default defineSchema({
   // How risky an individual fundraiser is, and what enhanced due diligence has
   // been done (policy 4.3, 7, 8). One row per person, made when their Level 1
   // is approved and updated by the MLRO. The inputs are kept next to the result
-  // so the rating can be worked out again (lib/risk.ts) when something changes.
+  // so the rating can be worked out again (shared/risk.ts) when something changes.
   // Staff only: never return it to the person it is about (policy 12.3).
   customerRiskProfiles: defineTable({
     userId: v.id("users"),
@@ -1284,7 +1284,7 @@ export default defineSchema({
   // make writers fight over one endpoint document.
   webhookEndpoints: defineTable({
     organizationId: v.id("organizations"),
-    url: v.string(), // validated by lib/validations/webhook.ts
+    url: v.string(), // validated by shared/validations/webhook.ts
     // Signs every request. Needed in the clear to compute the signature, so it
     // is never returned by a query: only shown to the owner when it is created
     // or rolled.
@@ -1336,7 +1336,7 @@ export default defineSchema({
   }).index("by_key", ["key"]),
 
   // Something that went wrong behind the scenes with a payment (see
-  // lib/system-alerts.ts for the kinds). One open row per problem: the same
+  // shared/system-alerts.ts for the kinds). One open row per problem: the same
   // problem happening again adds to `count` instead of adding a row, so a
   // provider retrying a failing notification doesn't bury the page. It holds
   // no payload and no personal details, only what staff need to find the

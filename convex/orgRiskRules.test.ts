@@ -5,22 +5,22 @@ import {
   hasNoIdentifiedOwner,
   ownershipProblem,
   type OwnerLike,
-} from "../lib/beneficial-ownership";
+} from "../shared/beneficial-ownership";
 import {
   ORGANIZATION_REVIEW_CHECKS,
   ORGANIZATION_REVIEW_CHECK_LABELS,
   getDocumentSlots,
-} from "../lib/organization-verification";
+} from "../shared/organization-verification";
 import {
   assessOrganizationRisk,
   organizationCustomerTypeRisk,
   type OrganizationRiskInputs,
-} from "../lib/risk";
+} from "../shared/risk";
 import {
   beneficialOwnerSchema,
   beneficialOwnersSchema,
-} from "../lib/validations/beneficial-owner";
-import { organizationDetailsSchema } from "../lib/validations/organization";
+} from "../shared/validations/beneficial-owner";
+import { organizationDetailsSchema } from "../shared/validations/organization";
 import {
   ORG_DECLARATIONS,
   OWNER_MAJORITY,

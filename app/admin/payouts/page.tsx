@@ -17,7 +17,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate } from "@/components/web/admin/utils";
 import { formatKes } from "@/components/web/payouts/format";
-import type { PayoutStatus } from "@/lib/payouts";
+import type { PayoutStatus } from "@/shared/payouts";
 
 const TABS: Array<{ value: PayoutStatus; label: string; empty: string }> = [
   {

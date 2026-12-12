@@ -3,10 +3,10 @@ import {
   PAYOUT_ACCOUNT_REVIEW_CHECKS,
   PAYOUT_HOLDERS,
   PAYOUT_METHODS,
-} from "../../lib/payout-accounts";
+} from "../../shared/payout-accounts";
 import { literalUnion } from "./organizationValidators";
 
-// Derived from the lists in lib/payout-accounts.ts, which the form and review
+// Derived from the lists in shared/payout-accounts.ts, which the form and review
 // screen also use, so adding a method or a check there is all it takes.
 export const payoutMethodValidator = literalUnion(PAYOUT_METHODS);
 export const payoutHolderValidator = literalUnion(PAYOUT_HOLDERS);

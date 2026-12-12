@@ -20,7 +20,7 @@ import {
   SITE_NAME,
   SITE_TITLE,
   SITE_URL,
-} from "@/lib/site";
+} from "@/shared/site";
 import { homeGraph } from "@/lib/structured-data";
 
 // Statically rendered and refreshed in the background, like /fundraisers.

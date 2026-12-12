@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { PLATFORM_FEE_RATE } from "@/convex/lib/constants";
 import { InfoCta, InfoPage } from "@/components/web/info/info-page";
-import { PAYPAL_SETTLEMENT_DELAY_DAYS } from "@/lib/payouts";
-import { SHARE_IMAGE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { PAYPAL_SETTLEMENT_DELAY_DAYS } from "@/shared/payouts";
+import { SHARE_IMAGE, SITE_URL, SUPPORT_EMAIL } from "@/shared/site";
 
 const TITLE = "Help Center | GoUplift";
 const DESCRIPTION =

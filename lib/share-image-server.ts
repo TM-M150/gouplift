@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { ReactElement } from "react";
 import { canOptimizeImage } from "./share";
-import { SHARE_CARD_SIZE } from "./share-card";
+import { SHARE_CARD_SIZE } from "../shared/share-card";
 
 // What the routes that draw a share card (a fundraiser's, an organization's)
 // have in common: the fonts, fetching and cutting a picture, and sending the

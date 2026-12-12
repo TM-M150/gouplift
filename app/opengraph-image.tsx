@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import Logo from "@/components/icons/logo";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/shared/site";
 
 // The picture shown when a GoUplift link is shared. Built here rather than
 // kept as a file so it uses the real logo and can't go stale.

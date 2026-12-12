@@ -19,7 +19,7 @@ import { formatDate } from "@/components/web/admin/utils";
 import {
   PAYOUT_HOLDER_LABELS,
   PAYOUT_METHOD_LABELS,
-} from "@/lib/payout-accounts";
+} from "@/shared/payout-accounts";
 
 type QueueStatus = "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
 

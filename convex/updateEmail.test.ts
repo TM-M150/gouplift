@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildUpdateEmail, type UpdateEmailData } from "./lib/updateEmail";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 const data: UpdateEmailData = {
   fundraiserId: "k17abc",

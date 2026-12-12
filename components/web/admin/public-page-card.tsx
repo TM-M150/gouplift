@@ -30,7 +30,7 @@ import {
   PROFILE_FIELD_LABELS,
   PROFILE_FIELDS,
   type ProfileField,
-} from "@/lib/organization-profile-fields";
+} from "@/shared/organization-profile-fields";
 
 type PublicPage = NonNullable<
   FunctionReturnType<typeof api.admin.getOrganizationForReview>

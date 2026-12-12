@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { endDateStringProblem } from "@/lib/fundraiser-dates";
-import { COUNTY_MESSAGE, isKenyaCounty } from "@/lib/constants/kenya-counties";
+import { endDateStringProblem } from "@/shared/fundraiser-dates";
+import {
+  COUNTY_MESSAGE,
+  isKenyaCounty,
+} from "@/shared/constants/kenya-counties";
 
 export const fundraiserObjectSchema = z.object({
   title: z

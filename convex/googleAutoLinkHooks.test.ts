@@ -17,7 +17,10 @@ import {
   type AfterRequestContext,
   type LinkHookContext,
 } from "./lib/googleAutoLink";
-import { AUTH_NOTICE_COOKIE, GOOGLE_LINKED_NOTICE } from "../lib/auth-notices";
+import {
+  AUTH_NOTICE_COOKIE,
+  GOOGLE_LINKED_NOTICE,
+} from "../shared/auth-notices";
 
 const EMAIL = "wanjiru@example.test";
 

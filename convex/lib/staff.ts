@@ -7,7 +7,7 @@ import {
   staffAccessBlock,
   staffEmailRule,
   type StaffAccessBlock,
-} from "../../lib/staff-access";
+} from "../../shared/staff-access";
 
 type Ctx = QueryCtx | MutationCtx;
 
@@ -15,7 +15,7 @@ export type StaffRole = Exclude<Doc<"users">["role"], "USER">;
 
 // A staff role is granted by hand (admin:setUserRole, from the command line),
 // and holding it is not enough: the account's email must be confirmed and, once
-// STAFF_EMAIL_DOMAINS is set, be a company address (lib/staff-access.ts has the
+// STAFF_EMAIL_DOMAINS is set, be a company address (shared/staff-access.ts has the
 // rules). EVERY check of "is this person staff?" on the server goes through
 // this file, so none of them can skip those rules. Reading `user.role` directly
 // anywhere else is what convex/staffAccessGuard.test.ts forbids.
@@ -69,7 +69,7 @@ export async function getCurrentUserDoc(
 
 /**
  * The staff role the SIGNED-IN user may use right now, or null: they have none,
- * or it is blocked (see lib/staff-access.ts). For code that already has the
+ * or it is blocked (see shared/staff-access.ts). For code that already has the
  * signed-in user's row. A person without a staff role is turned away before
  * anything else is read, so ordinary visitors cost nothing extra.
  */

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   authNoticeFromCookies,
   clearAuthNoticeCookie,
-} from "@/lib/auth-notices";
+} from "@/shared/auth-notices";
 
 /**
  * Says what just happened during sign-in, when the sign-in system left a note

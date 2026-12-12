@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
 import { formatDateTime } from "@/components/web/admin/utils";
-import { SYSTEM_ALERTS } from "@/lib/system-alerts";
+import { SYSTEM_ALERTS } from "@/shared/system-alerts";
 
 export type AlertRow = FunctionReturnType<
   typeof api.systemAlerts.listOpen

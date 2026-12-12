@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isKenyaCounty } from "@/lib/constants/kenya-counties";
+import { isKenyaCounty } from "@/shared/constants/kenya-counties";
 
 // A visitor who isn't signed in can fill in the fundraiser form; their answers
 // are kept in their own browser while they create an account, then put back so

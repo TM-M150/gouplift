@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { KycTier } from "../lib/kyc";
-import type { EddState } from "../lib/risk";
+import type { KycTier } from "../shared/kyc";
+import type { EddState } from "../shared/risk";
 import { insertOrgRiskProfile } from "./org.fixtures";
 import { insertRiskProfile } from "./risk.fixtures";
-import { PAYOUT_ACCOUNT_CHANGE_HOLD_MS } from "../lib/payout-accounts";
+import { PAYOUT_ACCOUNT_CHANGE_HOLD_MS } from "../shared/payout-accounts";
 import {
   assertPayoutEligible,
   evaluatePayoutEligibility,

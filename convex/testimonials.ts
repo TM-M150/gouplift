@@ -12,7 +12,7 @@ import {
   MIN_TESTIMONIAL_KYC_TIER,
   publicAuthorName,
   TESTIMONIAL_RATE_WINDOW_MS,
-} from "../lib/testimonials";
+} from "../shared/testimonials";
 import {
   cleanNote,
   logAction,

@@ -1,6 +1,6 @@
 // The picture that shows when a link to an organization is pasted into
 // WhatsApp, Facebook, X or a message. It is the same wide card as a
-// fundraiser's (lib/share-card.ts): the logo, the name, and what the
+// fundraiser's (shared/share-card.ts): the logo, the name, and what the
 // organization's fundraisers have raised between them, past ones included, so
 // an organization with a history doesn't look new in a link preview. The picture
 // itself is drawn by app/(site)/organizations/[slug]/share-image/route.tsx;
@@ -10,9 +10,9 @@ import {
   formatMoney,
   progressPercent,
   type OrganizationTotals,
-} from "./organization-stats";
+} from "../shared/organization-stats";
 import { shareDescription } from "./share";
-import type { ShareCardFigures } from "./share-card";
+import type { ShareCardFigures } from "../shared/share-card";
 
 /** A short number for a text, so a change in any of its fields is a new address. */
 function fingerprint(parts: ReadonlyArray<string | null | undefined>): string {

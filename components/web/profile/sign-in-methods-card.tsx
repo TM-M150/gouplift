@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 import { CardHeading } from "./card-heading";
-import { signInHref } from "@/lib/safe-redirect";
+import { signInHref } from "@/shared/safe-redirect";
 import {
   GOOGLE_CONNECTED_PATH,
   GOOGLE_PROVIDER,
@@ -33,7 +33,7 @@ import {
   readLinkReturn,
   type LinkedAccount,
   type SignInMethods,
-} from "@/lib/sign-in-methods";
+} from "@/shared/sign-in-methods";
 
 export type SignInMethodsBusy = "connect" | "disconnect" | null;
 

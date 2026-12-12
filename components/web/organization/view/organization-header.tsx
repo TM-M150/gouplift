@@ -3,7 +3,7 @@ import { ShareFundraiser } from "@/components/web/fundraiser/share-fundraiser";
 import {
   formatMonthYear,
   type OrganizationTotals,
-} from "@/lib/organization-stats";
+} from "@/shared/organization-stats";
 import { canOptimizeImage } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { OrganizationLogo } from "@/components/web/organization/organization-logo";

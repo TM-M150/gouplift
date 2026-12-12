@@ -20,7 +20,7 @@ import { QuietBoundary } from "@/components/web/quiet-boundary";
 import { ReportedOrganizationsQueue } from "@/components/web/admin/organization-reports";
 import { SuspendedOrganizationsQueue } from "@/components/web/admin/organization-suspension";
 import { formatDate } from "@/components/web/admin/utils";
-import { ORGANIZATION_REQUIREMENTS } from "@/lib/organization-verification";
+import { ORGANIZATION_REQUIREMENTS } from "@/shared/organization-verification";
 
 type QueueStatus = "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
 

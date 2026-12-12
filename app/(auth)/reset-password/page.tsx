@@ -17,7 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 import {
   resetPasswordSchema,
   ResetPasswordValues,
-} from "@/lib/validations/auth";
+} from "@/shared/validations/auth";
 import { authClient } from "@/lib/auth-client";
 
 function ResetPasswordForm() {

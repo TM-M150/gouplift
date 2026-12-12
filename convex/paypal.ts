@@ -20,7 +20,7 @@ import {
 import { creditCompletedDonation } from "./lib/fundraiserTotals";
 import { recordCompletedDonation } from "./lib/payoutBalance";
 import { describeError, recordAlert, reportProblem } from "./lib/systemAlerts";
-import { normalizeDonorName } from "../lib/donation-activity";
+import { normalizeDonorName } from "../shared/donation-activity";
 
 const PAYPAL_BASE_URL = "https://api-m.sandbox.paypal.com"; // Switch to https://api-m.paypal.com for production
 

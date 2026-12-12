@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { COUNTY_MESSAGE } from "../lib/constants/kenya-counties";
+import { COUNTY_MESSAGE } from "../shared/constants/kenya-counties";
 
 // The real auth component needs a running Better Auth deployment, so the
 // mutations here read the identity convex-test attaches instead.

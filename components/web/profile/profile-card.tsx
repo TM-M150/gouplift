@@ -26,7 +26,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { getInitials } from "@/lib/text";
+import { getInitials } from "@/shared/text";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 

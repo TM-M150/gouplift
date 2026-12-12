@@ -22,26 +22,26 @@ import {
 } from "./lib/adminAudit";
 import { getActivePayoutHold } from "./lib/payoutEligibility";
 import { placePayoutHoldFor } from "./lib/payoutHold";
-import { availableBalance } from "../lib/payouts";
-import { SYSTEM_ALERTS } from "../lib/system-alerts";
+import { availableBalance } from "../shared/payouts";
+import { SYSTEM_ALERTS } from "../shared/system-alerts";
 import {
   STAFF_BLOCK_MESSAGES,
   staffAccessBlock,
   staffEmailRule,
   type StaffAccessBlock,
   type StaffEmailRule,
-} from "../lib/staff-access";
+} from "../shared/staff-access";
 import {
   getVerificationBlockers,
   ORGANIZATION_REVIEW_CHECK_LABELS,
   ORGANIZATION_REVIEW_CHECKS,
-} from "../lib/organization-verification";
-import { assessOrganizationRisk, isEddOutstanding } from "../lib/risk";
+} from "../shared/organization-verification";
+import { assessOrganizationRisk, isEddOutstanding } from "../shared/risk";
 import {
   hasNoIdentifiedOwner,
   ownershipProblem,
-} from "../lib/beneficial-ownership";
-import { DAY_MS, EAT_OFFSET_MS } from "@/lib/time";
+} from "../shared/beneficial-ownership";
+import { DAY_MS, EAT_OFFSET_MS } from "@/shared/time";
 import { organizationReviewCheckValidator } from "./lib/beneficialOwnerValidators";
 import { isMlro } from "./lib/mlro";
 import {
@@ -66,7 +66,7 @@ import {
   MIN_CLEAR_REASON_LENGTH,
   PROFILE_FIELDS,
   type ProfileField,
-} from "../lib/organization-profile-fields";
+} from "../shared/organization-profile-fields";
 
 const LIST_LIMIT = 100;
 const DOCUMENTS_LIMIT = 50;

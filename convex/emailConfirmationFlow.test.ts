@@ -19,7 +19,7 @@ import type { EmailOutcome } from "./lib/email";
 import {
   confirmationCallbackURL,
   confirmationResult,
-} from "../lib/email-confirmation";
+} from "../shared/email-confirmation";
 
 const BASE = "http://localhost:3000";
 const EMAIL = "wanjiru@example.test";

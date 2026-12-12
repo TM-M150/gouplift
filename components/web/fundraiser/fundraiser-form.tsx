@@ -41,15 +41,15 @@ import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import React from "react";
-import { fundraiserFrontend } from "@/lib/validations/fundraiser";
+import { fundraiserFrontend } from "@/shared/validations/fundraiser";
 import {
   defaultEndDateString,
   endOfNairobiDay,
   maxEndDateString,
   minEndDateString,
-} from "@/lib/fundraiser-dates";
+} from "@/shared/fundraiser-dates";
 import { ConvexError } from "convex/values";
-import { isKenyaCounty } from "@/lib/constants/kenya-counties";
+import { isKenyaCounty } from "@/shared/constants/kenya-counties";
 import { Id } from "@/convex/_generated/dataModel";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,9 +66,9 @@ import {
   splitAnswer,
   type DraftAnswers,
 } from "@/lib/fundraiser-draft";
-import { signInHref, signUpHref } from "@/lib/safe-redirect";
-import { verifyPhoneHref } from "@/lib/verify-phone";
-import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "@/lib/phone";
+import { signInHref, signUpHref } from "@/shared/safe-redirect";
+import { verifyPhoneHref } from "@/shared/verify-phone";
+import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "@/shared/phone";
 
 const OTHER_ORGANIZATION = "OTHER";
 const MAX_COVER_BYTES = 5 * 1024 * 1024; // 5MB, same cap as profile photos

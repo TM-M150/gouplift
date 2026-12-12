@@ -13,7 +13,7 @@ import {
   COMMENT_RATE_WINDOW_MS,
   MAX_COMMENTS_PER_DAY,
   suggestedGuestName,
-} from "../lib/comments";
+} from "../shared/comments";
 import { noteNewComment } from "./commentEmails";
 import { changeCommentsCount } from "./fundraiserComments";
 import { canCommentOn, isPubliclyVisible } from "./lib/fundraiserAccess";

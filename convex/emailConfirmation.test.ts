@@ -3,14 +3,14 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { internal } from "./_generated/api";
-import { safeNextPath } from "../lib/safe-redirect";
+import { safeNextPath } from "../shared/safe-redirect";
 import {
   BETTER_AUTH_RELATIVE_CALLBACK,
   EMAIL_CONFIRMED_PATH,
   EMAIL_NOT_CONFIRMED_MESSAGE,
   confirmationCallbackURL,
   confirmationResult,
-} from "../lib/email-confirmation";
+} from "../shared/email-confirmation";
 import {
   ALL_ACCOUNTS_LIMIT,
   CONFIRMATION_LINK_LIFETIME_SECONDS,

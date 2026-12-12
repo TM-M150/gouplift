@@ -2,13 +2,13 @@ import { ConvexError, v } from "convex/values";
 import { mutation } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { isCountryCode } from "../lib/countries";
+import { isCountryCode } from "../shared/countries";
 import {
   eddRecordProblem,
   isEddOutstanding,
   RISK_LEVEL_LABELS,
-} from "../lib/risk";
-import { MAX_EXPECTED_AMOUNT_KES } from "../lib/validations/kyc";
+} from "../shared/risk";
+import { MAX_EXPECTED_AMOUNT_KES } from "../shared/validations/kyc";
 import {
   cleanNote,
   logAction,

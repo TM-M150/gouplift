@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { organizationTotals } from "./organization-stats";
+import { organizationTotals } from "../shared/organization-stats";
 import {
   organizationShareBlurb,
   organizationShareCardPath,

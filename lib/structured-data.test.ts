@@ -10,7 +10,7 @@ import {
   serializeJsonLd,
   type JsonLd,
 } from "./structured-data";
-import { SITE_URL } from "./site";
+import { SITE_URL } from "../shared/site";
 
 // What search engines are told about each kind of page. The builders are the
 // only place that decides it, so these tests are the check that nothing

@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getInitials } from "@/lib/text";
+import { getInitials } from "@/shared/text";
 import { cn } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
 

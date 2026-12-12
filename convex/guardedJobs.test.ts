@@ -10,7 +10,7 @@ import {
   SYSTEM_ALERT_KEEP_RESOLVED_MS,
   SYSTEM_ALERTS,
   type SystemAlertKind,
-} from "../lib/system-alerts";
+} from "../shared/system-alerts";
 import { guardedJob } from "./lib/systemAlerts";
 import { fund, figures, seedPayoutWorld, type T } from "./payouts.fixtures";
 

@@ -10,7 +10,7 @@ import {
   PHONE_CODE_MINUTES,
   PHONE_RESEND_SECONDS,
   normalizeKenyanMobile,
-} from "../../lib/phone";
+} from "../../shared/phone";
 import { PHONE_TAKEN_MESSAGE, invalidNumber } from "./kenyanPhone";
 import { confirmationCodeMessage, type SmsOutcome } from "./sms";
 

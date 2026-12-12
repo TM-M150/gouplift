@@ -18,8 +18,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Detail } from "@/components/web/admin/risk-panels";
 import { errorMessage, formatDate } from "@/components/web/admin/utils";
-import { countryName } from "@/lib/countries";
-import { ORGANIZATION_REQUIREMENTS } from "@/lib/organization-verification";
+import { countryName } from "@/shared/countries";
+import { ORGANIZATION_REQUIREMENTS } from "@/shared/organization-verification";
 
 type Registration = NonNullable<
   FunctionReturnType<typeof api.admin.getOrganizationForReview>

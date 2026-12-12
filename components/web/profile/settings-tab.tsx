@@ -16,11 +16,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
-import { profileSchema } from "@/lib/validations/profile";
+import { profileSchema } from "@/shared/validations/profile";
 import {
   changePasswordSchema,
   ChangePasswordValues,
-} from "@/lib/validations/auth";
+} from "@/shared/validations/auth";
 import { authClient } from "@/lib/auth-client";
 import { NotificationSettingsCard } from "@/components/web/profile/notification-settings-card";
 import { SignInMethodsCard } from "@/components/web/profile/sign-in-methods-card";

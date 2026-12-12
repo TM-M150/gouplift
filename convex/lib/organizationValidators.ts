@@ -2,11 +2,11 @@ import { v } from "convex/values";
 import {
   DOCUMENT_TYPES,
   ORGANIZATION_TYPES,
-} from "../../lib/organization-verification";
+} from "../../shared/organization-verification";
 
 // Builds a `v.union` of literals from a const tuple so the Convex validators
 // are derived from the same lists the form and zod schema use. Adding a
-// document or organization type in lib/organization-verification.ts is all
+// document or organization type in shared/organization-verification.ts is all
 // it takes — the schema and function args follow.
 export function literalUnion<T extends string>(
   values: readonly [T, T, ...T[]],

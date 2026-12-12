@@ -5,14 +5,14 @@ import {
   hasNoIdentifiedOwner,
   MAX_BENEFICIAL_OWNERS,
   ownershipProblem,
-} from "../../lib/beneficial-ownership";
+} from "../../shared/beneficial-ownership";
 import {
   assessOrganizationRisk,
   EDD_REASON_LABELS,
   type PepOutcome,
   type RiskAssessment,
   type RiskLevel,
-} from "../../lib/risk";
+} from "../../shared/risk";
 import { logAction } from "./adminAudit";
 import { isMlro } from "./mlro";
 import {
@@ -24,7 +24,7 @@ import {
 
 // The risk profile of an organization (AML policy 4.3, 6, 7, 8): how it is
 // made when the organization is verified, and how it is worked out again when
-// the MLRO changes something. The rules are in lib/risk.ts. The individual
+// the MLRO changes something. The rules are in shared/risk.ts. The individual
 // version of all this is in riskProfile.ts, which this follows closely.
 
 export async function getOrganizationRiskProfile(

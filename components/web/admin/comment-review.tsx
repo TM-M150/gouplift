@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
 import { formatDateTime } from "@/components/web/admin/utils";
-import { REPORT_REASON_LABELS } from "@/lib/comments";
+import { REPORT_REASON_LABELS } from "@/shared/comments";
 
 type Row = FunctionReturnType<
   typeof api.fundraiserComments.listReported

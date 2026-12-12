@@ -27,13 +27,13 @@ import {
   describeTimeLeft,
   formatEndDate,
   hasEnded,
-} from "@/lib/fundraiser-dates";
+} from "@/shared/fundraiser-dates";
 import { shareDescription, shareMetadata } from "@/lib/share";
-import { shareCardFigures, shareCardPath } from "@/lib/share-card";
-import { canShareFundraiser } from "@/lib/share-links";
+import { shareCardFigures, shareCardPath } from "@/shared/share-card";
+import { canShareFundraiser } from "@/shared/share-links";
 import { absoluteUrl } from "@/lib/seo";
 import { fundraiserGraph } from "@/lib/structured-data";
-import { UPDATE_POSTING_STATUSES } from "@/lib/updates";
+import { UPDATE_POSTING_STATUSES } from "@/shared/updates";
 
 interface PageProps {
   params: Promise<{ id: string }>;

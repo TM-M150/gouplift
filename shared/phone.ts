@@ -5,7 +5,7 @@ import { normalizeKenyanMobile } from "./kyc";
 // someone signs in with always matches the number stored.
 //
 // What counts as a Kenyan mobile number is decided in one place,
-// normalizeKenyanMobile (lib/kyc.ts), which payouts and identity checks use
+// normalizeKenyanMobile (shared/kyc.ts), which payouts and identity checks use
 // too: 07XX and 01XX numbers, with or without the +254 or 254 in front, and
 // with or without spaces, dashes or brackets.
 

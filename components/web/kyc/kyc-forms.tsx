@@ -28,7 +28,7 @@ import { errorMessage } from "@/components/web/admin/utils";
 import { formatKes } from "@/components/web/kyc/format";
 import { useDocumentUpload } from "@/components/web/kyc/use-document-upload";
 import { DocumentUploadSlot } from "@/components/web/organization/document-upload-slot";
-import { HOME_COUNTRY, countryOptions } from "@/lib/countries";
+import { HOME_COUNTRY, countryOptions } from "@/shared/countries";
 import {
   KYC_ID_TYPES,
   KYC_ID_TYPE_LABELS,
@@ -37,16 +37,16 @@ import {
   type KycDocumentSlot,
   type KycDocumentType,
   type KycIdType,
-} from "@/lib/kyc";
+} from "@/shared/kyc";
 import {
   EXPECTED_TIMELINES,
   EXPECTED_TIMELINE_LABELS,
   type ExpectedTimeline,
-} from "@/lib/risk";
+} from "@/shared/risk";
 import {
   kycTier1DetailsSchema,
   kycTier2DetailsSchema,
-} from "@/lib/validations/kyc";
+} from "@/shared/validations/kyc";
 
 type FilesBySlot = Partial<Record<KycDocumentType, File[]>>;
 

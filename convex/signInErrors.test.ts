@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { signInErrorNotice } from "../lib/sign-in-errors";
-import { signInHref } from "../lib/safe-redirect";
+import { signInErrorNotice } from "../shared/sign-in-errors";
+import { signInHref } from "../shared/safe-redirect";
 
 describe("coming back to sign-in without an error", () => {
   it("shows nothing for an ordinary visit", () => {

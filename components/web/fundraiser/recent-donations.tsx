@@ -1,8 +1,8 @@
 "use client";
 
 import type { Id } from "@/convex/_generated/dataModel";
-import { formatKesWhole } from "@/lib/fundraiser-progress";
-import { timeAgo } from "@/lib/donation-activity";
+import { formatKesWhole } from "@/shared/fundraiser-progress";
+import { timeAgo } from "@/shared/donation-activity";
 import {
   useFundraiserActivity,
   type FundraiserActivity,
@@ -12,7 +12,7 @@ import { useNow } from "./use-now";
 /**
  * The latest few donations, in the donate card, so someone arriving later sees
  * the same people the pop-up showed. Each is a name, an amount and how long
- * ago; see lib/donation-activity.ts for how a donor is named.
+ * ago; see shared/donation-activity.ts for how a donor is named.
  */
 export function RecentDonations({
   fundraiserId,

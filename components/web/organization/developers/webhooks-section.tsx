@@ -14,7 +14,7 @@ import {
 } from "@tabler/icons-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { checkWebhookUrl } from "@/lib/validations/webhook";
+import { checkWebhookUrl } from "@/shared/validations/webhook";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

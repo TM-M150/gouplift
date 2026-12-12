@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { clampToWordLimit, countWords, MAX_BIO_WORDS } from "@/lib/text";
+import { clampToWordLimit, countWords, MAX_BIO_WORDS } from "@/shared/text";
 import { CardHeading, FIELD_CLASS } from "./card-heading";
 import { EmptyStateBox } from "./empty-state-box";
 

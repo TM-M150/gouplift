@@ -11,7 +11,7 @@ import {
   MAX_IMPACT_DONATIONS,
   MAX_IMPACT_FUNDRAISERS,
   type Impact,
-} from "@/lib/impact";
+} from "@/shared/impact";
 import { IconChip } from "./card-heading";
 import { MyTestimonials } from "./my-testimonials";
 

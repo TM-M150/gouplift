@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { absoluteUrl } from "./seo";
-import { SHARE_CARD_SIZE } from "./share-card";
-import { SHARE_IMAGE, SITE_NAME } from "./site";
+import { SHARE_CARD_SIZE } from "../shared/share-card";
+import { SHARE_IMAGE, SITE_NAME } from "../shared/site";
 
 // What shows when a link to a fundraiser or an organization is pasted into
 // WhatsApp, Facebook, X or a message: its own title, a short description, its

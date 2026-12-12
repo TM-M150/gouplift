@@ -21,14 +21,14 @@ import {
   PHONE_RESEND_SECONDS,
   formatKenyanMobile,
   normalizeKenyanMobile,
-} from "@/lib/phone";
-import { afterConfirmationPath } from "@/lib/verify-phone";
+} from "@/shared/phone";
+import { afterConfirmationPath } from "@/shared/verify-phone";
 import {
   forgetPendingPhone,
   readPendingPhone,
   rememberPendingPhone,
 } from "@/lib/pending-phone";
-import { signInHref } from "@/lib/safe-redirect";
+import { signInHref } from "@/shared/safe-redirect";
 
 const RESEND_MS = PHONE_RESEND_SECONDS * 1000;
 const CODE_LIFETIME_MS = PHONE_CODE_MINUTES * 60 * 1000;

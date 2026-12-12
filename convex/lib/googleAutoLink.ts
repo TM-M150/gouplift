@@ -3,7 +3,7 @@ import {
   AUTH_NOTICE_COOKIE,
   AUTH_NOTICE_MAX_AGE_SECONDS,
   GOOGLE_LINKED_NOTICE,
-} from "../../lib/auth-notices";
+} from "../../shared/auth-notices";
 
 // Signing in with Google to an account that was made with an email and a
 // password.

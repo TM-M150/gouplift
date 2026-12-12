@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { PAYPAL_SETTLEMENT_DELAY_MS, availableBalance } from "../lib/payouts";
+import {
+  PAYPAL_SETTLEMENT_DELAY_MS,
+  availableBalance,
+} from "../shared/payouts";
 import { reverseDonationCredit } from "./lib/payoutBalance";
 import {
   addFundraiser,

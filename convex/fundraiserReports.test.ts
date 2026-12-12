@@ -12,7 +12,7 @@ import {
   MAX_FUNDRAISER_REPORTS_PER_DAY,
   MAX_REPORT_DETAILS_LENGTH,
   MIN_OTHER_DETAILS_LENGTH,
-} from "../lib/fundraiser-reports";
+} from "../shared/fundraiser-reports";
 import { DONATIONS_CLOSED_MESSAGE } from "./lib/donationGate";
 import {
   canCommentOn,

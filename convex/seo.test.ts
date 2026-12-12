@@ -10,7 +10,7 @@ import {
   REDIRECTED_HOSTS,
   STATIC_PAGES,
 } from "../lib/seo";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 // How a crawler reads a robots.txt rule: a prefix, where `*` is any run of
 // characters and a trailing `$` pins the end of the address.

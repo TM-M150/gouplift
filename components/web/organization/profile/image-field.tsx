@@ -11,7 +11,7 @@ import {
   PROFILE_IMAGES,
   validateChosenImage,
   type ProfileImageKind,
-} from "@/lib/organization-images";
+} from "@/shared/organization-images";
 import { canOptimizeImage } from "@/lib/share";
 import { cn } from "@/lib/utils";
 

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "./site";
+import { SITE_URL } from "../shared/site";
 
 // What search engines are told about the site: the pages worth listing
 // (sitemap.xml) and the places they shouldn't bother with (robots.txt). Kept

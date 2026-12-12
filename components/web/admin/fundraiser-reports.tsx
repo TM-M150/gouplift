@@ -15,7 +15,7 @@ import { formatDateTime } from "@/components/web/admin/utils";
 import {
   FUNDRAISER_REPORT_REASON_LABELS,
   fundraiserIdFromInput,
-} from "@/lib/fundraiser-reports";
+} from "@/shared/fundraiser-reports";
 
 type ReportedRow = FunctionReturnType<
   typeof api.fundraiserReports.listReported

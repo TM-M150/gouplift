@@ -18,7 +18,7 @@ import {
   formatDate,
   formatDateTime,
 } from "@/components/web/admin/utils";
-import { checkUpdateBody, MAX_UPDATE_LENGTH } from "@/lib/updates";
+import { checkUpdateBody, MAX_UPDATE_LENGTH } from "@/shared/updates";
 
 export type Update = FunctionReturnType<
   typeof api.fundraiserUpdates.list

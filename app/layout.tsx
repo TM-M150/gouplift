@@ -10,7 +10,7 @@ import {
   SITE_PEOPLE,
   SITE_TITLE,
   SITE_URL,
-} from "@/lib/site";
+} from "@/shared/site";
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthNoticeToast } from "@/components/web/auth-notice-toast";

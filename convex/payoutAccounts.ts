@@ -7,8 +7,8 @@ import {
   MAX_OPEN_PAYOUT_ACCOUNTS,
   isVerifiedKycPhone,
   maskAccountNumber,
-} from "../lib/payout-accounts";
-import { payoutAccountDetailsSchema } from "../lib/validations/payout-account";
+} from "../shared/payout-accounts";
+import { payoutAccountDetailsSchema } from "../shared/validations/payout-account";
 import { logAction } from "./lib/adminAudit";
 import { claimRegisteredFile } from "./lib/documentFiles";
 import { getApprovedKycSubmissions, highestKycTier } from "./lib/kycTier";

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Star } from "lucide-react";
-import { MAX_RATING, MIN_RATING } from "@/lib/testimonials";
+import { MAX_RATING, MIN_RATING } from "@/shared/testimonials";
 import { cn } from "@/lib/utils";
 
 const STARS = Array.from(

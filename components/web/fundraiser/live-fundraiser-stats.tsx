@@ -2,7 +2,10 @@
 
 import type { ReactNode } from "react";
 import type { Id } from "@/convex/_generated/dataModel";
-import { formatKesWhole, fundraiserProgress } from "@/lib/fundraiser-progress";
+import {
+  formatKesWhole,
+  fundraiserProgress,
+} from "@/shared/fundraiser-progress";
 import {
   useFundraiserActivity,
   type FundraiserActivity,

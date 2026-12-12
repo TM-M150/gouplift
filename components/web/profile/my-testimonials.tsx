@@ -24,7 +24,7 @@ import {
   MAX_TESTIMONIAL_LENGTH,
   MIN_TESTIMONIAL_LENGTH,
   type TestimonialField,
-} from "@/lib/testimonials";
+} from "@/shared/testimonials";
 import { cn } from "@/lib/utils";
 import { FIELD_CLASS, IconChip } from "./card-heading";
 

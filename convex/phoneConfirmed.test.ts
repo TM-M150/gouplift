@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import { requireConfirmedPhone } from "./lib/phoneConfirmed";
-import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "../lib/phone";
+import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "../shared/phone";
 import { seedPayoutWorld } from "./payouts.fixtures";
 
 // Starting a fundraiser needs a phone number the person has confirmed with a

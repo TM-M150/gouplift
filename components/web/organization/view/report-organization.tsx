@@ -13,8 +13,8 @@ import {
   ORGANIZATION_REPORT_REASON_LABELS,
   ORGANIZATION_REPORT_REASONS,
   type OrganizationReportReason,
-} from "@/lib/organization-reports";
-import { signInHref } from "@/lib/safe-redirect";
+} from "@/shared/organization-reports";
+import { signInHref } from "@/shared/safe-redirect";
 
 const COPY: ReportCopy = {
   noun: "organization",

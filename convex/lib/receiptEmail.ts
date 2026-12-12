@@ -1,4 +1,4 @@
-import { SITE_URL } from "../../lib/site";
+import { SITE_URL } from "../../shared/site";
 
 // The donation receipt, as an email. Pure: it takes what happened and returns
 // the subject, the HTML and the plain-text version, so it can be tested and

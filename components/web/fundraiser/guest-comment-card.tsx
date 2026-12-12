@@ -22,7 +22,7 @@ import {
   checkGuestName,
   MAX_COMMENT_LENGTH,
   MAX_GUEST_NAME_LENGTH,
-} from "@/lib/comments";
+} from "@/shared/comments";
 import { cn } from "@/lib/utils";
 
 // The page behind the "Leave a comment" link in a receipt: for someone who gave

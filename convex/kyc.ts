@@ -8,11 +8,11 @@ import {
   tierPayoutLimitKes,
   type KycDocumentSlot,
   type KycDocumentType,
-} from "../lib/kyc";
+} from "../shared/kyc";
 import {
   kycTier1DetailsSchema,
   kycTier2DetailsSchema,
-} from "../lib/validations/kyc";
+} from "../shared/validations/kyc";
 import {
   checkStoredDocument,
   describeFileProblem,

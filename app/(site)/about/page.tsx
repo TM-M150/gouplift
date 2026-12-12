@@ -7,7 +7,7 @@ import {
   InfoSection,
 } from "@/components/web/info/info-page";
 import { JsonLd } from "@/components/web/json-ld";
-import { SHARE_IMAGE, SITE_PEOPLE, SITE_URL } from "@/lib/site";
+import { SHARE_IMAGE, SITE_PEOPLE, SITE_URL } from "@/shared/site";
 import { aboutGraph } from "@/lib/structured-data";
 
 const TITLE = "About GoUplift";

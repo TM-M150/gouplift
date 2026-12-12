@@ -4,7 +4,7 @@ import {
   commentCountLabel,
   type CommentEmailData,
 } from "./lib/commentEmail";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 const data: CommentEmailData = {
   fundraiserId: "k17abc",

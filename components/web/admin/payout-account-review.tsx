@@ -28,7 +28,7 @@ import {
   PAYOUT_METHOD_LABELS,
   PAYOUT_PROOF_SLOT,
   type PayoutAccountReviewCheck,
-} from "@/lib/payout-accounts";
+} from "@/shared/payout-accounts";
 
 type ReviewData = NonNullable<
   FunctionReturnType<typeof api.payoutAccountReview.getPayoutAccountForReview>

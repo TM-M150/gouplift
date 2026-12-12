@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import {
   ACCEPTED_FILE_INPUT,
   validateDocumentFile,
-} from "@/lib/organization-verification";
+} from "@/shared/organization-verification";
 
 /** What the slot needs to show. Organization and individual (KYC) slots both fit. */
 interface UploadSlot {

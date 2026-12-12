@@ -28,7 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
 import { errorMessage, formatDate } from "@/components/web/admin/utils";
 import { formatKes } from "@/components/web/kyc/format";
-import { HOME_COUNTRY, countryName, countryOptions } from "@/lib/countries";
+import { HOME_COUNTRY, countryName, countryOptions } from "@/shared/countries";
 import {
   BEHAVIOUR_LABELS,
   EDD_REASON_LABELS,
@@ -43,12 +43,12 @@ import {
   type RiskAssessment,
   type RiskFactors,
   type RiskLevel,
-} from "@/lib/risk";
-import { MAX_EXPECTED_AMOUNT_KES } from "@/lib/validations/kyc";
+} from "@/shared/risk";
+import { MAX_EXPECTED_AMOUNT_KES } from "@/shared/validations/kyc";
 
 // The risk side of reviewing an individual fundraiser (AML policy 4.3, 7, 8):
 // what the reviewer decides before approving, what the rating comes to, and the
-// MLRO's tools afterwards. The rules themselves are in lib/risk.ts, which the
+// MLRO's tools afterwards. The rules themselves are in shared/risk.ts, which the
 // server also uses, so what is previewed here is what gets saved.
 
 type ReviewData = NonNullable<

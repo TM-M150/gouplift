@@ -5,7 +5,7 @@ import {
   RESERVING_PAYOUT_STATUSES,
   roundMoney,
   settlesAt,
-} from "../lib/payouts";
+} from "../shared/payouts";
 import { settleDonationBalance } from "./lib/payoutBalance";
 
 // A fundraiser is rebuilt inside one transaction so a donation completing at

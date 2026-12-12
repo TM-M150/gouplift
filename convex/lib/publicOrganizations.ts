@@ -1,8 +1,8 @@
 import type { QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
-import { isCountryCode } from "../../lib/countries";
-import type { OrganizationType } from "../../lib/organization-verification";
-import { organizationTotals } from "../../lib/organization-stats";
+import { isCountryCode } from "../../shared/countries";
+import type { OrganizationType } from "../../shared/organization-verification";
+import { organizationTotals } from "../../shared/organization-stats";
 import { isPubliclyVisible as isFundraiserPubliclyVisible } from "./fundraiserAccess";
 
 // The single place that decides what the outside world may see of an

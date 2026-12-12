@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { ORGANIZATION_REVIEW_CHECKS } from "../lib/organization-verification";
-import { DAY_MS } from "../lib/time";
+import { ORGANIZATION_REVIEW_CHECKS } from "../shared/organization-verification";
+import { DAY_MS } from "../shared/time";
 import { getPayoutBlockers } from "./lib/payoutEligibility";
 import { toMemberOrganization } from "./organizations";
 import {

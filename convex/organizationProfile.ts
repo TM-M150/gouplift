@@ -6,7 +6,7 @@ import { isOrganizationManager, requireManagerAccess } from "./lib/orgAccess";
 import { toPublicOrganization } from "./lib/publicOrganizations";
 import { claimRegisteredImage, deleteStoredImage } from "./lib/profileImages";
 import { getCurrentUserDoc } from "./lib/staff";
-import { organizationProfileSchema } from "../lib/validations/organization-profile";
+import { organizationProfileSchema } from "../shared/validations/organization-profile";
 
 // What an organization shows the public about itself: a logo, a banner, a
 // description and a website. Its owner and its admins may change these; the

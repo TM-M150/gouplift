@@ -1,13 +1,13 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
-import { checkReportDetails } from "../lib/fundraiser-reports";
+import { checkReportDetails } from "../shared/fundraiser-reports";
 import {
   MAX_ORGANIZATION_REPORTS_PER_DAY,
   MIN_HANDLED_NOTE_LENGTH,
   ORGANIZATION_REPORT_REASONS,
   ORGANIZATION_REPORT_WINDOW_MS,
-} from "../lib/organization-reports";
+} from "../shared/organization-reports";
 import { cleanNote, logAction } from "./lib/adminAudit";
 import { isPartOfOrganization } from "./lib/orgAccess";
 import { resolveOpenOrganizationReports } from "./lib/organizationReportResolution";

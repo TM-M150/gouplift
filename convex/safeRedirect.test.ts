@@ -4,7 +4,7 @@ import {
   safeNextPath,
   signInHref,
   signUpHref,
-} from "../lib/safe-redirect";
+} from "../shared/safe-redirect";
 
 describe("where to go after signing in", () => {
   it("goes to the profile when nothing was asked for", () => {

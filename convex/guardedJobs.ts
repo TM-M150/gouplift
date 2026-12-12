@@ -9,7 +9,7 @@ import { accumulatorValidator } from "./platformStats";
 // rolls back everything it did, and on its own it only writes a line in the
 // dashboard's logs. The guard also records an alert, which staff see on the
 // System alerts page and, for the serious ones, in an email. See
-// lib/system-alerts.ts for what each alert says.
+// shared/system-alerts.ts for what each alert says.
 //
 // Every one of these is an action that runs the real job as a mutation, so the
 // job is exactly what it was and can still be run by hand

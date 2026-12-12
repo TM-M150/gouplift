@@ -1,4 +1,7 @@
-import { formatMoney, type OrganizationTotals } from "@/lib/organization-stats";
+import {
+  formatMoney,
+  type OrganizationTotals,
+} from "@/shared/organization-stats";
 import { cn } from "@/lib/utils";
 
 /**

@@ -13,7 +13,7 @@ import {
   ORGANIZATION_REPORT_REASONS,
   ORGANIZATION_REPORT_WINDOW_MS,
   type OrganizationReportReason,
-} from "../lib/organization-reports";
+} from "../shared/organization-reports";
 
 // The real auth component needs a running Better Auth deployment. These tests
 // only need `safeGetAuthUser`, so it reads the identity convex-test attaches.
