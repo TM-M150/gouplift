@@ -6,6 +6,10 @@ name: CI
 # There is no build step on purpose: `next build` prerenders pages by calling
 # Convex, so building here would call the live backend. Vercel's preview build
 # on each pull request is the build check.
+#
+# The repo is an npm workspace (apps/web, apps/mobile, packages/backend,
+# packages/shared): `npm ci` at the root installs all of it, `npm run typecheck`
+# runs tsc in each package, and eslint and vitest cover every package at once.
 
 on:
   pull_request:
@@ -42,7 +46,7 @@ jobs:
       # The three checks below run even if an earlier one failed, so one run
       # shows everything that is wrong rather than the first thing.
       - name: Types
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Lint
         if: ${{ !cancelled() }}

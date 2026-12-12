@@ -1,0 +1,230 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Turnstile } from "@marsidev/react-turnstile";
+
+import {
+  AuthHeading,
+  AuthNotice,
+  FormPasswordField,
+  FormTextField,
+  GoogleButton,
+  OrDivider,
+  SubmitButton,
+} from "@/components/web/auth/auth-form-parts";
+import { signUpSchema, SignUpValues } from "@gouplift/shared/validations/auth";
+import { authClient } from "@/lib/auth-client";
+import { confirmationCallbackURL } from "@gouplift/shared/email-confirmation";
+import {
+  AFTER_SIGN_IN_DEFAULT,
+  safeNextPath,
+  signInHref,
+} from "@gouplift/shared/safe-redirect";
+import { FORM_PATH } from "@/lib/fundraiser-draft";
+import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
+
+// Helper to format names
+function toProperCase(str: string): string {
+  if (!str) return "";
+  return str
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function SignupForm() {
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const router = useRouter();
+  // Where to go afterwards: the page that sent them here, if it was one of ours.
+  const requestedNext = useSearchParams().get("next");
+  const next = safeNextPath(requestedNext);
+  // Sent here from the fundraiser form, which is holding their answers.
+  const publishing = useKeptFundraiserDraft() && next === FORM_PATH;
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignUpValues>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      firstName: "",
+      middleName: "",
+      lastName: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  const onSubmit = async (data: SignUpValues) => {
+    setServerError(null);
+
+    if (!turnstileToken) {
+      setServerError("Please complete the CAPTCHA.");
+      return;
+    }
+
+    const firstName = toProperCase(data.firstName);
+    const middleName = data.middleName ? toProperCase(data.middleName) : "";
+    const lastName = toProperCase(data.lastName);
+    const fullName = [firstName, middleName, lastName]
+      .filter(Boolean)
+      .join(" ");
+
+    const { error } = await authClient.signUp.email({
+      email: data.email,
+      password: data.password,
+      name: fullName,
+      // Where the link in the confirmation email lands.
+      callbackURL: confirmationCallbackURL(requestedNext),
+    });
+
+    if (error) {
+      const errorMsg = error.message || "Failed to create account.";
+      setServerError(errorMsg);
+      toast.error("Sign up failed", { description: errorMsg });
+    } else {
+      toast.success("Account created successfully!", {
+        description: `We sent a confirmation link to ${data.email}. ${
+          next === AFTER_SIGN_IN_DEFAULT
+            ? "Redirecting you to your profile..."
+            : "Taking you back..."
+        }`,
+      });
+      router.push(next);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <AuthHeading title="Create your account">
+        {publishing
+          ? "Last step: create your free account to publish your fundraiser. Your answers are waiting for you."
+          : "We'll email you a link to confirm your address."}
+      </AuthHeading>
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-5"
+      >
+        {serverError && <AuthNotice>{serverError}</AuthNotice>}
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormTextField
+            id="firstName"
+            label="First name"
+            placeholder="Wanjiru"
+            autoComplete="given-name"
+            registration={register("firstName")}
+            error={errors.firstName?.message}
+          />
+          <FormTextField
+            id="lastName"
+            label="Last name"
+            placeholder="Kamau"
+            autoComplete="family-name"
+            registration={register("lastName")}
+            error={errors.lastName?.message}
+          />
+        </div>
+
+        <FormTextField
+          id="middleName"
+          label="Middle name (optional)"
+          autoComplete="additional-name"
+          registration={register("middleName")}
+          error={errors.middleName?.message}
+        />
+
+        <FormTextField
+          id="email"
+          type="email"
+          label="Email"
+          placeholder="you@example.com"
+          autoComplete="email"
+          registration={register("email")}
+          error={errors.email?.message}
+        />
+
+        <FormPasswordField
+          id="password"
+          label="Password"
+          hint="At least 8 characters, with a capital letter and a number."
+          registration={register("password")}
+          error={errors.password?.message}
+        />
+
+        <FormPasswordField
+          id="confirmPassword"
+          label="Confirm password"
+          registration={register("confirmPassword")}
+          error={errors.confirmPassword?.message}
+        />
+
+        <Turnstile
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+          onSuccess={setTurnstileToken}
+          onExpire={() => setTurnstileToken(null)}
+        />
+
+        <SubmitButton pending={isSubmitting} pendingLabel="Creating account...">
+          Create account
+        </SubmitButton>
+      </form>
+
+      <OrDivider />
+
+      <GoogleButton
+        onClick={() =>
+          authClient.signIn.social({
+            provider: "google",
+            callbackURL: next,
+            // Google errors are explained on the sign-in page.
+            errorCallbackURL: signInHref(requestedNext),
+          })
+        }
+      />
+
+      <div className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
+        <p>
+          Already have an account?{" "}
+          <Link
+            href={signInHref(requestedNext)}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Sign in
+          </Link>
+        </p>
+        <p className="text-xs">
+          By continuing, you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-4">
+            Terms of Use
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function SignupPage() {
+  // useSearchParams needs a Suspense boundary so the page can still be built
+  // ahead of time.
+  return (
+    <Suspense>
+      <SignupForm />
+    </Suspense>
+  );
+}
