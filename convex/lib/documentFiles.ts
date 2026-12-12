@@ -4,7 +4,7 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
 import {
   ALLOWED_DOCUMENT_CONTENT_TYPES,
   MAX_DOCUMENT_BYTES,
-} from "../../lib/organization-verification";
+} from "../../shared/organization-verification";
 
 export type FileProblem = "MISSING" | "EMPTY" | "TYPE" | "SIZE";
 

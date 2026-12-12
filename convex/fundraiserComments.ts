@@ -17,8 +17,8 @@ import {
   MAX_COMMENTS_PER_DAY,
   MAX_REPORTS_PER_DAY,
   REPORT_RATE_WINDOW_MS,
-} from "../lib/comments";
-import { publicAuthorName } from "../lib/testimonials";
+} from "../shared/comments";
+import { publicAuthorName } from "../shared/testimonials";
 import { noteNewComment } from "./commentEmails";
 import {
   cleanNote,

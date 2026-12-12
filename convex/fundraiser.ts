@@ -7,9 +7,9 @@ import { requireConfirmedPhone } from "./lib/phoneConfirmed";
 import {
   fundraiserSchema,
   fundraiserUpdateSchema,
-} from "../lib/validations/fundraiser";
-import { endDateProblem, hasEnded } from "../lib/fundraiser-dates";
-import { countyProblem } from "../lib/constants/kenya-counties";
+} from "../shared/validations/fundraiser";
+import { endDateProblem, hasEnded } from "../shared/fundraiser-dates";
+import { countyProblem } from "../shared/constants/kenya-counties";
 import { canViewFundraiser } from "./lib/fundraiserAccess";
 import { loadPublicOrganizationById } from "./lib/publicOrganizations";
 import { isActiveAdmin } from "./lib/staff";

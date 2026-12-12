@@ -31,7 +31,7 @@ import {
 import {
   PAYPAL_SETTLEMENT_DELAY_DAYS,
   payoutAmountProblem,
-} from "@/lib/payouts";
+} from "@/shared/payouts";
 
 export type PayoutOverview = NonNullable<
   FunctionReturnType<typeof api.payouts.getMyPayoutOverview>

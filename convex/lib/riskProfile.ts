@@ -1,7 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import type { KycTier, RequestableKycTier } from "../../lib/kyc";
+import type { KycTier, RequestableKycTier } from "../../shared/kyc";
 import {
   assessRisk,
   EDD_REASON_LABELS,
@@ -12,14 +12,14 @@ import {
   type PepOutcome,
   type RiskAssessment,
   type RiskLevel,
-} from "../../lib/risk";
+} from "../../shared/risk";
 import { cleanNote, logAction } from "./adminAudit";
 import { isMlro } from "./mlro";
 
 // The customer risk profile of an individual fundraiser (AML policy 4.3, 7, 8):
 // how it is made from a Level 1 approval, and how it is worked out again when
 // the MLRO changes something or a higher level is approved. The rules
-// themselves are in lib/risk.ts; this is only the part that touches the
+// themselves are in shared/risk.ts; this is only the part that touches the
 // database.
 
 export async function getRiskProfile(

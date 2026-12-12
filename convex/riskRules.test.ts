@@ -5,7 +5,7 @@ import {
   countryName,
   countryOptions,
   isCountryCode,
-} from "../lib/countries";
+} from "../shared/countries";
 import {
   HIGH_RISK_JURISDICTIONS,
   REVIEW_INTERVAL_DAYS,
@@ -18,10 +18,10 @@ import {
   maxRisk,
   nextReviewDue,
   type RiskInputs,
-} from "../lib/risk";
-import { tierPayoutLimitKes } from "../lib/kyc";
+} from "../shared/risk";
+import { tierPayoutLimitKes } from "../shared/kyc";
 
-// The rules of AML policy 4.3, 5.10, 7 and 8, as lib/risk.ts states them. The
+// The rules of AML policy 4.3, 5.10, 7 and 8, as shared/risk.ts states them. The
 // backend and the review screen both use that file, so what is pinned here is
 // what staff see and what the server enforces.
 

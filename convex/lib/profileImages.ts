@@ -5,7 +5,7 @@ import {
   checkProfileImage,
   describeImageProblem,
   type ProfileImageKind,
-} from "../../lib/organization-images";
+} from "../../shared/organization-images";
 import { findPendingUpload } from "./documentFiles";
 
 // A logo or banner goes through the same upload pipeline as the verification

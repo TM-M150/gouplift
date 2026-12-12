@@ -7,7 +7,7 @@ import { AdditionalInfoTab } from "./additional-info-tab";
 import { FundraisersTab } from "./fundraisers-tab";
 import { ImpactTab } from "./impact-tab";
 import { SettingsTab } from "./settings-tab";
-import { profileTabFromParam } from "@/lib/profile-tabs";
+import { profileTabFromParam } from "@/shared/profile-tabs";
 
 // The tab you are on is the logo's deep green with the bright green on top
 // (7.2:1); the others are deep green at 70% on white (5.8:1).

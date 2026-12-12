@@ -15,7 +15,7 @@ import {
   shareMessage,
   whatsappShareUrl,
   xShareUrl,
-} from "@/lib/share-links";
+} from "@/shared/share-links";
 
 async function copyText(text: string): Promise<boolean> {
   try {

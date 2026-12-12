@@ -17,7 +17,7 @@ import {
   type ReceiptData,
 } from "./lib/receiptEmail";
 import { newToken } from "./lib/randomToken";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 // The receipt email for a completed donation.
 //

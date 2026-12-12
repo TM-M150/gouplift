@@ -20,8 +20,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { COUNTY_CHOICES, FUNDRAISER_TYPE_CHOICES } from "./form-questions";
-import { countyProblem, isKenyaCounty } from "@/lib/constants/kenya-counties";
-import { fundraiserUpdateSchema } from "@/lib/validations/fundraiser";
+import {
+  countyProblem,
+  isKenyaCounty,
+} from "@/shared/constants/kenya-counties";
+import { fundraiserUpdateSchema } from "@/shared/validations/fundraiser";
 
 interface EditFundraiserFormProps {
   fundraiser: Doc<"fundraisers"> & { coverImageUrl: string | null };

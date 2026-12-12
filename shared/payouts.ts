@@ -1,7 +1,7 @@
 // Single source of truth for how money leaves a fundraiser. Imported by the
 // Convex payout code, to enforce it, and by the payout screens, to show it, so
 // the two can never drift apart. Who may be paid at all is decided by
-// convex/lib/payoutEligibility.ts; where it goes by lib/payout-accounts.ts.
+// convex/lib/payoutEligibility.ts; where it goes by shared/payout-accounts.ts.
 
 import { tierPayoutLimitKes, type KycTier } from "./kyc";
 

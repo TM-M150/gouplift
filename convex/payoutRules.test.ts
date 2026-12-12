@@ -10,7 +10,7 @@ import {
   settlesAt,
   tierRemainingKes,
   withdrawableKes,
-} from "../lib/payouts";
+} from "../shared/payouts";
 import {
   toOwnerPayoutView,
   ownerSafePayoutMessage,

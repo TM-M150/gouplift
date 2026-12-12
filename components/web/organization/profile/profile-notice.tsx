@@ -11,7 +11,7 @@ import { formatDate, errorMessage } from "@/components/web/admin/utils";
 import {
   listProfileFields,
   type ProfileField,
-} from "@/lib/organization-profile-fields";
+} from "@/shared/organization-profile-fields";
 import { cn } from "@/lib/utils";
 
 export type ProfileNoticeData = {

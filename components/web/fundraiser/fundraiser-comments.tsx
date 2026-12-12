@@ -38,8 +38,8 @@ import {
   REPORT_REASON_LABELS,
   REPORT_REASONS,
   type ReportReason,
-} from "@/lib/comments";
-import { signInHref } from "@/lib/safe-redirect";
+} from "@/shared/comments";
+import { signInHref } from "@/shared/safe-redirect";
 
 export type CommentRow = FunctionReturnType<
   typeof api.fundraiserComments.list

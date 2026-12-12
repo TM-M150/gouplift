@@ -11,7 +11,7 @@ import {
   tallyImpact,
   type ImpactDonation,
   type ImpactFundraiser,
-} from "../lib/impact";
+} from "../shared/impact";
 
 // The real auth component needs a running Better Auth deployment. These tests
 // only need `safeGetAuthUser`, so it reads the identity convex-test attaches.

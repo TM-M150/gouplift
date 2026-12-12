@@ -2,7 +2,7 @@ import {
   PROFILE_IMAGES,
   describeImageProblem,
   type ProfileImageKind,
-} from "./organization-images";
+} from "../shared/organization-images";
 
 /**
  * The size to show a picture at so its longer side is at most `maxSide`, with

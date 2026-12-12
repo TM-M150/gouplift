@@ -1,7 +1,7 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { addMoney, settlesAt } from "../../lib/payouts";
+import { addMoney, settlesAt } from "../../shared/payouts";
 
 // The running figures behind a fundraiser's withdrawable balance (see the
 // fundraiserBalances table). Every change goes through here so the rules live

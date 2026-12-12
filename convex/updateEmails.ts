@@ -21,7 +21,7 @@ import {
   type UpdateEmailData,
 } from "./lib/updateEmail";
 import { isOptedOut, normalizeEmail } from "./lib/updateOptOuts";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 // Emailing donors when a fundraiser posts an update.
 //

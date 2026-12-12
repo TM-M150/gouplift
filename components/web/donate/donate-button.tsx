@@ -18,8 +18,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MAX_DONOR_NAME_LENGTH } from "@/lib/donation-activity";
-import { AMOUNT_PRESETS_KES, AMOUNT_PRESETS_USD } from "@/lib/donation-amounts";
+import { MAX_DONOR_NAME_LENGTH } from "@/shared/donation-activity";
+import {
+  AMOUNT_PRESETS_KES,
+  AMOUNT_PRESETS_USD,
+} from "@/shared/donation-amounts";
 
 // The longest message the box takes.
 const MAX_MESSAGE_LENGTH = 300;

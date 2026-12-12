@@ -17,7 +17,7 @@ import { formatDateTime } from "@/components/web/admin/utils";
 import {
   MIN_HANDLED_NOTE_LENGTH,
   ORGANIZATION_REPORT_REASON_LABELS,
-} from "@/lib/organization-reports";
+} from "@/shared/organization-reports";
 
 type ReportsData = NonNullable<
   FunctionReturnType<typeof api.organizationReports.getForStaff>

@@ -1,5 +1,5 @@
 import type { Doc } from "../_generated/dataModel";
-import { COMMENT_STATUSES } from "../../lib/comments";
+import { COMMENT_STATUSES } from "../../shared/comments";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { getCurrentUserDoc, isActiveStaff } from "./staff";
 

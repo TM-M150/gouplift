@@ -1,4 +1,4 @@
-import { SITE_URL } from "../../lib/site";
+import { SITE_URL } from "../../shared/site";
 import { escapeHtml, firstName, type BuiltEmail } from "./receiptEmail";
 
 // The email that asks someone to confirm the address they signed up with. Pure,

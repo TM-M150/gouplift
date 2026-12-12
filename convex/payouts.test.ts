@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { PAYOUT_ACCOUNT_CHANGE_HOLD_MS } from "../lib/payout-accounts";
+import { PAYOUT_ACCOUNT_CHANGE_HOLD_MS } from "../shared/payout-accounts";
 import { GENERIC_PAYOUT_BLOCKED_MESSAGE } from "./lib/payouts";
 import {
   addFundraiser,

@@ -9,7 +9,7 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 // Unsubscribing from the emails about new comments. Every one carries a link
 // with a random token that belongs to one delivery, which knows the organizer.

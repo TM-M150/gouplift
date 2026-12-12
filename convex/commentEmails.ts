@@ -12,7 +12,7 @@ import {
   COMMENT_EMAIL_MAX_COUNT,
   COMMENT_EMAIL_MIN_GAP_MS,
   COMMENT_EMAIL_STALE_MS,
-} from "../lib/comment-emails";
+} from "../shared/comment-emails";
 import { buildCommentEmail, type CommentEmailData } from "./lib/commentEmail";
 import {
   EMAIL_RETRY_DELAYS_MS,
@@ -23,7 +23,7 @@ import {
 import { isPubliclyVisible } from "./lib/fundraiserAccess";
 import { isPlausibleEmail } from "./lib/receiptEmail";
 import { SEND_SPACING_MS } from "./lib/updateEmail";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 // Emailing a fundraiser's organizer when donors comment on it.
 //

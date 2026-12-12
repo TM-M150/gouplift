@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation } from "./_generated/server";
 import { consumeRateLimit } from "./lib/rateLimit";
-import { newsletterEmailSchema } from "../lib/validations/newsletter";
+import { newsletterEmailSchema } from "../shared/validations/newsletter";
 
 // Convex can't see who is calling, so the only handle on abuse is a cap on the
 // form as a whole. It is set far above what real visitors will reach, and a

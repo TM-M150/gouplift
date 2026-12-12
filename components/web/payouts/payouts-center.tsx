@@ -36,7 +36,7 @@ import {
   PAYOUT_ACCOUNT_CHANGE_HOLD_MS,
   PAYOUT_HOLDER_LABELS,
   payoutChangeHeldUntil,
-} from "@/lib/payout-accounts";
+} from "@/shared/payout-accounts";
 
 type Accounts = NonNullable<
   FunctionReturnType<typeof api.payoutAccounts.getMyPayoutAccounts>

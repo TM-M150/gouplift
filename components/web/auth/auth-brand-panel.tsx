@@ -2,7 +2,7 @@ import Link from "next/link";
 import { IconCheck } from "@tabler/icons-react";
 import Logo from "@/components/icons/logo";
 import { ContourLines } from "@/components/web/auth/contour-lines";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/shared/site";
 import { cn } from "@/lib/utils";
 
 // What a person gets, in the words the rest of the site uses. Keep these to

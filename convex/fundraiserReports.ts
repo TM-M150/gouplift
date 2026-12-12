@@ -6,7 +6,7 @@ import {
   FUNDRAISER_REPORT_REASONS,
   FUNDRAISER_REPORT_WINDOW_MS,
   MAX_FUNDRAISER_REPORTS_PER_DAY,
-} from "../lib/fundraiser-reports";
+} from "../shared/fundraiser-reports";
 import {
   cleanNote,
   logAction,
@@ -32,7 +32,7 @@ import {
   requireStaff,
 } from "./lib/staff";
 import { literalUnion } from "./lib/organizationValidators";
-import { availableBalance } from "../lib/payouts";
+import { availableBalance } from "../shared/payouts";
 
 // Reporting a fundraiser, and what staff do about it.
 //

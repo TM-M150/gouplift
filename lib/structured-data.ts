@@ -6,7 +6,7 @@ import {
   SITE_PEOPLE,
   SITE_URL,
   SOCIAL_LINKS,
-} from "./site";
+} from "../shared/site";
 
 // What search engines (and anything else that reads a page's data, such as an
 // AI assistant) are told about a page beyond its title and description:

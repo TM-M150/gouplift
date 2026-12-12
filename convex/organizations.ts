@@ -13,8 +13,8 @@ import { authComponent } from "./auth";
 import {
   getDocumentSlots,
   type DocumentType,
-} from "../lib/organization-verification";
-import { organizationDetailsSchema } from "../lib/validations/organization";
+} from "../shared/organization-verification";
+import { organizationDetailsSchema } from "../shared/validations/organization";
 import {
   checkStoredDocument,
   describeFileProblem,

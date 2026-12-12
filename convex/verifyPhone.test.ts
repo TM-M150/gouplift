@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { afterConfirmationPath, verifyPhoneHref } from "../lib/verify-phone";
-import { codeFailureMessage, formatKenyanMobile } from "../lib/phone";
-import { safeNextPath } from "../lib/safe-redirect";
+import { afterConfirmationPath, verifyPhoneHref } from "../shared/verify-phone";
+import { codeFailureMessage, formatKenyanMobile } from "../shared/phone";
+import { safeNextPath } from "../shared/safe-redirect";
 import { parsePendingPhone } from "../lib/pending-phone";
 
 describe("sending someone to confirm their number", () => {

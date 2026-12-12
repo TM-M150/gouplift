@@ -2,7 +2,7 @@
 // signing and the event payloads (including what they must never contain).
 // convex/webhooks.test.ts covers the functions that use them.
 import { describe, expect, it } from "vitest";
-import { checkWebhookUrl } from "../lib/validations/webhook";
+import { checkWebhookUrl } from "../shared/validations/webhook";
 import {
   buildSignatureHeader,
   generateWebhookSecret,

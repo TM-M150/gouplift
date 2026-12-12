@@ -27,20 +27,20 @@ import {
   BENEFICIAL_OWNER_THRESHOLD_PERCENT,
   MAX_BENEFICIAL_OWNERS,
   type BeneficialOwnerBasis,
-} from "@/lib/beneficial-ownership";
-import { HOME_COUNTRY, countryOptions } from "@/lib/countries";
-import { KYC_ID_TYPES, KYC_ID_TYPE_LABELS, type KycIdType } from "@/lib/kyc";
+} from "@/shared/beneficial-ownership";
+import { HOME_COUNTRY, countryOptions } from "@/shared/countries";
+import { KYC_ID_TYPES, KYC_ID_TYPE_LABELS, type KycIdType } from "@/shared/kyc";
 import {
   EXPECTED_TIMELINES,
   EXPECTED_TIMELINE_LABELS,
   type ExpectedTimeline,
-} from "@/lib/risk";
+} from "@/shared/risk";
 
 // The parts of the organization form that answer the AML policy's questions
 // (5.7, 5.8, 6, 7, 9): where it is registered, what it expects to raise, who
 // owns or controls it, whether any of its people hold a senior public position,
 // and that its purpose isn't a prohibited one. The form checks the answers with
-// lib/validations/organization.ts, and the server checks them again.
+// shared/validations/organization.ts, and the server checks them again.
 
 const COUNTRIES = countryOptions();
 const COUNTRY_ITEMS: Record<string, string> = Object.fromEntries(

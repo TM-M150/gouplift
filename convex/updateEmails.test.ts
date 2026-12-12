@@ -10,7 +10,7 @@ import {
   MAX_RECIPIENTS_PER_UPDATE,
   SEND_SPACING_MS,
 } from "./lib/updateEmail";
-import { SITE_URL } from "../lib/site";
+import { SITE_URL } from "../shared/site";
 
 // Nothing here signs anyone in.
 vi.mock("./auth", () => ({

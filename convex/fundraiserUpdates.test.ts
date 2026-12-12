@@ -10,7 +10,7 @@ import {
   MAX_UPDATES_PER_DAY,
   MIN_UPDATE_LENGTH,
   normalizeUpdateBody,
-} from "../lib/updates";
+} from "../shared/updates";
 
 // The real auth component needs a running Better Auth deployment. These tests
 // only need `safeGetAuthUser`, so it reads the identity convex-test attaches.

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/components/web/admin/utils";
-import { newsletterEmailSchema } from "@/lib/validations/newsletter";
+import { newsletterEmailSchema } from "@/shared/validations/newsletter";
 
 export function NewsletterForm() {
   const subscribe = useMutation(api.newsletter.subscribe);

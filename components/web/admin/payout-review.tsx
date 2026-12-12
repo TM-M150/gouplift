@@ -29,12 +29,12 @@ import {
 import {
   PAYOUT_HOLDER_LABELS,
   PAYOUT_METHOD_LABELS,
-} from "@/lib/payout-accounts";
+} from "@/shared/payout-accounts";
 import {
   MAX_PAYOUT_REFERENCE_LENGTH,
   MIN_PAYOUT_REFERENCE_LENGTH,
   roundMoney,
-} from "@/lib/payouts";
+} from "@/shared/payouts";
 
 export type PayoutReviewData = NonNullable<
   FunctionReturnType<typeof api.payouts.getPayoutForStaff>

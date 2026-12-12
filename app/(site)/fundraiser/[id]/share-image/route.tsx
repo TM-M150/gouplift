@@ -14,10 +14,10 @@ import {
   shareCardFigures,
   shareCardKind,
   shareCardTitle,
-} from "@/lib/share-card";
+} from "@/shared/share-card";
 
 // The picture shown when a link to this fundraiser is shared. See
-// lib/share-card.ts for what it says, components/web/fundraiser/share-card.tsx
+// shared/share-card.ts for what it says, components/web/fundraiser/share-card.tsx
 // for how it looks and lib/share-image-server.ts for how it is sent.
 
 async function loadFundraiser(id: string) {

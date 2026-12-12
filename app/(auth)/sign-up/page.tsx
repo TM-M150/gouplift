@@ -17,14 +17,14 @@ import {
   OrDivider,
   SubmitButton,
 } from "@/components/web/auth/auth-form-parts";
-import { signUpSchema, SignUpValues } from "@/lib/validations/auth";
+import { signUpSchema, SignUpValues } from "@/shared/validations/auth";
 import { authClient } from "@/lib/auth-client";
-import { confirmationCallbackURL } from "@/lib/email-confirmation";
+import { confirmationCallbackURL } from "@/shared/email-confirmation";
 import {
   AFTER_SIGN_IN_DEFAULT,
   safeNextPath,
   signInHref,
-} from "@/lib/safe-redirect";
+} from "@/shared/safe-redirect";
 import { FORM_PATH } from "@/lib/fundraiser-draft";
 import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
 

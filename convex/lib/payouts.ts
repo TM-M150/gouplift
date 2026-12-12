@@ -2,7 +2,7 @@ import type { Doc } from "../_generated/dataModel";
 import {
   maskAccountNumber,
   PAYOUT_METHOD_LABELS,
-} from "../../lib/payout-accounts";
+} from "../../shared/payout-accounts";
 import type { PayoutBlocker, PayoutBlockerCode } from "./payoutEligibility";
 
 /** Where a payout goes, as shown back to the owner and recorded on the payout. */

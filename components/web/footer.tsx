@@ -2,7 +2,7 @@ import Link from "next/link";
 import Logo from "../icons/logo";
 import { NewsletterForm } from "./newsletter-form";
 import { FooterStartLink } from "./footer-start-link";
-import { SOCIAL_LINKS, SUPPORT_EMAIL } from "@/lib/site";
+import { SOCIAL_LINKS, SUPPORT_EMAIL } from "@/shared/site";
 
 // Only links that go somewhere. A page that doesn't exist yet doesn't get a
 // link: add it here once it does.

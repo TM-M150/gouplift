@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { fundraiserFrontend } from "../lib/validations/fundraiser";
+import { fundraiserFrontend } from "../shared/validations/fundraiser";
 import {
   addDays,
   DEFAULT_CAMPAIGN_DAYS,
@@ -20,7 +20,7 @@ import {
   maxEndDateString,
   minEndDateString,
   nairobiDateString,
-} from "../lib/fundraiser-dates";
+} from "../shared/fundraiser-dates";
 
 // The real auth component needs a running Better Auth deployment, so the
 // mutations here read the identity convex-test attaches instead.

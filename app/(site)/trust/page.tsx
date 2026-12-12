@@ -9,8 +9,8 @@ import {
   KYC_REVIEW_CHECK_LABELS,
   REQUIRED_KYC_REVIEW_CHECKS,
   tierPayoutLimitKes,
-} from "@/lib/kyc";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+} from "@/shared/kyc";
+import { SHARE_IMAGE, SITE_URL } from "@/shared/site";
 
 const TITLE = "Trust & Verification | GoUplift";
 const DESCRIPTION =

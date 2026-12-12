@@ -10,8 +10,8 @@ import {
   COMMENT_EMAIL_MAX_COUNT,
   COMMENT_EMAIL_MIN_GAP_MS,
   COMMENT_EMAIL_STALE_MS,
-} from "../lib/comment-emails";
-import { SITE_URL } from "../lib/site";
+} from "../shared/comment-emails";
+import { SITE_URL } from "../shared/site";
 
 // Identity comes from convex-test; the HTTP router registers the sign-in
 // routes when it loads, so the mock offers that too.

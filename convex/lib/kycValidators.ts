@@ -3,10 +3,10 @@ import {
   KYC_DOCUMENT_TYPES,
   KYC_ID_TYPES,
   KYC_REVIEW_CHECKS,
-} from "../../lib/kyc";
+} from "../../shared/kyc";
 import { literalUnion } from "./organizationValidators";
 
-// Derived from the lists in lib/kyc.ts, which the form and review screen also
+// Derived from the lists in shared/kyc.ts, which the form and review screen also
 // use, so adding a document type or a review check there is all it takes.
 export const kycIdTypeValidator = literalUnion(KYC_ID_TYPES);
 export const kycDocumentTypeValidator = literalUnion(KYC_DOCUMENT_TYPES);

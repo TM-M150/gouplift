@@ -10,7 +10,7 @@ import { FundraiserCard } from "@/components/web/fundraiser/fundraiser-card";
 import {
   formatFundraiserType,
   fundraiserTypeAnchor,
-} from "@/lib/fundraiser-type";
+} from "@/shared/fundraiser-type";
 
 export const dynamic = "force-static";
 export const revalidate = 30;

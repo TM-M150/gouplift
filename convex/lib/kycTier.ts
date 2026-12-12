@@ -1,6 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import type { KycTier } from "../../lib/kyc";
+import type { KycTier } from "../../shared/kyc";
 
 // A person has at most one approved submission per tier, so this is far more
 // than enough; it only keeps the read bounded.

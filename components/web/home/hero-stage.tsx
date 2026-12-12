@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import Logo from "@/components/icons/logo";
 import type { FundraiserCardData } from "@/components/web/fundraiser/fundraiser-card";
-import { AMOUNT_PRESETS_KES } from "@/lib/donation-amounts";
+import { AMOUNT_PRESETS_KES } from "@/shared/donation-amounts";
 import { cn } from "@/lib/utils";
 
 const kes = new Intl.NumberFormat("en-KE", {

@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import Logo from "@/components/icons/logo";
 import { AuthBrandPanel } from "@/components/web/auth/auth-brand-panel";
 import { ContourLines } from "@/components/web/auth/contour-lines";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/shared/site";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

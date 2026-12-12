@@ -6,8 +6,8 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
-import { tierPayoutLimitKes } from "../lib/kyc";
-import { payoutChangeHeldUntil } from "../lib/payout-accounts";
+import { tierPayoutLimitKes } from "../shared/kyc";
+import { payoutChangeHeldUntil } from "../shared/payout-accounts";
 import {
   addMoney,
   availableBalance,
@@ -22,7 +22,7 @@ import {
   tierRemainingKes,
   withdrawableKes,
   type PayoutStatus,
-} from "../lib/payouts";
+} from "../shared/payouts";
 import {
   cleanNote,
   logAction,

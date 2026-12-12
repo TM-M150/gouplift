@@ -1,6 +1,6 @@
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { historyFromActive } from "@/lib/organization-stats";
+import { historyFromActive } from "@/shared/organization-stats";
 import {
   ShareCard,
   SHARE_CARD_BADGE,
@@ -13,14 +13,14 @@ import {
   organizationShareFigures,
   organizationShareKind,
 } from "@/lib/organization-share";
-import { shareCardTitle } from "@/lib/share-card";
+import { shareCardTitle } from "@/shared/share-card";
 import {
   loadLogo,
   loadPhoto,
   loadSharp,
   shareCardResponse,
 } from "@/lib/share-image-server";
-import { getInitials } from "@/lib/utils";
+import { getInitials } from "@/shared/text";
 
 // The picture shown when a link to this organization is shared. See
 // lib/organization-share.ts for what it says, components/web/fundraiser/share-card.tsx

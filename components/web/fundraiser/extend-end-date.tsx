@@ -20,7 +20,7 @@ import {
   maxEndDateString,
   minEndDateString,
   nairobiDateString,
-} from "@/lib/fundraiser-dates";
+} from "@/shared/fundraiser-dates";
 
 interface ExtendEndDateProps {
   fundraiserId: Id<"fundraisers">;

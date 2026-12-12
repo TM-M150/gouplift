@@ -6,7 +6,7 @@ import {
   publicDonorName,
   RECENT_DONATIONS_SHOWN,
   RECENT_DONATIONS_WINDOW,
-} from "../lib/donation-activity";
+} from "../shared/donation-activity";
 
 /**
  * What the fundraiser page keeps up to date while it is open: how much has

@@ -5,8 +5,8 @@ import type { Doc, Id } from "./_generated/dataModel";
 import {
   KYC_REVIEW_CHECK_LABELS,
   REQUIRED_KYC_REVIEW_CHECKS,
-} from "../lib/kyc";
-import { assessRisk, isEddOutstanding } from "../lib/risk";
+} from "../shared/kyc";
+import { assessRisk, isEddOutstanding } from "../shared/risk";
 import {
   cleanNote,
   logAction,

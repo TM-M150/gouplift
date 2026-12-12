@@ -41,7 +41,7 @@ import {
   formatDateTime,
 } from "@/components/web/admin/utils";
 import { formatKes } from "@/components/web/payouts/format";
-import { FUNDRAISER_REPORT_REASON_LABELS } from "@/lib/fundraiser-reports";
+import { FUNDRAISER_REPORT_REASON_LABELS } from "@/shared/fundraiser-reports";
 
 export type FundraiserReviewData = NonNullable<
   FunctionReturnType<typeof api.fundraiserReports.getForStaff>

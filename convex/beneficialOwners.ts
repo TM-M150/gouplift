@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation } from "./_generated/server";
-import { MAX_BENEFICIAL_OWNERS } from "../lib/beneficial-ownership";
-import { beneficialOwnerSchema } from "../lib/validations/beneficial-owner";
+import { MAX_BENEFICIAL_OWNERS } from "../shared/beneficial-ownership";
+import { beneficialOwnerSchema } from "../shared/validations/beneficial-owner";
 import { logAction } from "./lib/adminAudit";
 import { beneficialOwnerInputValidator } from "./lib/beneficialOwnerValidators";
 import {

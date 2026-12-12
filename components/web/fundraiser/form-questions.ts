@@ -1,4 +1,4 @@
-import { KENYA_COUNTIES_A_TO_Z } from "@/lib/constants/kenya-counties";
+import { KENYA_COUNTIES_A_TO_Z } from "@/shared/constants/kenya-counties";
 
 export interface FundraiserChoice {
   value: string;

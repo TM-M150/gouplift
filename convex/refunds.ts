@@ -14,7 +14,7 @@ import {
 import { refundCompletedDonation } from "./lib/refunds";
 import { getAdminUser, requireAdmin } from "./lib/staff";
 import { getBalance } from "./lib/payoutBalance";
-import { balanceShortfall } from "../lib/payouts";
+import { balanceShortfall } from "../shared/payouts";
 
 // Recording that a donation was refunded or reversed. The money itself is
 // sent back outside GoUplift (M-Pesa or SasaPay by hand, PayPal from the

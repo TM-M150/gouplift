@@ -13,8 +13,8 @@ import {
   useResendConfirmation,
 } from "@/components/web/email-confirmation-banner";
 import { authClient } from "@/lib/auth-client";
-import { confirmationResult } from "@/lib/email-confirmation";
-import { safeNextPath, signInHref } from "@/lib/safe-redirect";
+import { confirmationResult } from "@/shared/email-confirmation";
+import { safeNextPath, signInHref } from "@/shared/safe-redirect";
 import { cn } from "@/lib/utils";
 
 // Where the link in the confirmation email lands. better-auth has already

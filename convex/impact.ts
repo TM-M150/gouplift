@@ -5,12 +5,12 @@ import {
   MAX_IMPACT_DONATIONS,
   MAX_IMPACT_FUNDRAISERS,
   tallyImpact,
-} from "../lib/impact";
+} from "../shared/impact";
 
 /**
  * The signed-in person's impact, for the Impact tab on their profile: what
  * they gave, what their own fundraisers raised, and how many donations those
- * fundraisers received. See lib/impact.ts for what each figure means.
+ * fundraisers received. See shared/impact.ts for what each figure means.
  *
  * It reads their most recent completed donations and their fundraisers, up to
  * a limit each. Past a limit the figures are a floor, not the whole truth, and

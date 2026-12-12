@@ -16,21 +16,21 @@ import {
   OrDivider,
   SubmitButton,
 } from "@/components/web/auth/auth-form-parts";
-import { signInSchema, SignInValues } from "@/lib/validations/auth";
+import { signInSchema, SignInValues } from "@/shared/validations/auth";
 import { authClient } from "@/lib/auth-client";
 import {
   NOT_CONFIRMED_SIGN_IN_MESSAGE,
   PHONE_NOT_CONFIRMED_CODE,
   SIGN_IN_IDENTIFIER_MESSAGE,
   parseSignInIdentifier,
-} from "@/lib/phone";
+} from "@/shared/phone";
 import {
   AFTER_SIGN_IN_DEFAULT,
   safeNextPath,
   signInHref,
   signUpHref,
-} from "@/lib/safe-redirect";
-import { signInErrorNotice, type SignInNotice } from "@/lib/sign-in-errors";
+} from "@/shared/safe-redirect";
+import { signInErrorNotice, type SignInNotice } from "@/shared/sign-in-errors";
 import { FORM_PATH } from "@/lib/fundraiser-draft";
 import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
 

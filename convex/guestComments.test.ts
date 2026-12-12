@@ -11,7 +11,7 @@ import {
   MAX_COMMENTS_PER_DAY,
   MAX_GUEST_NAME_LENGTH,
   suggestedGuestName,
-} from "../lib/comments";
+} from "../shared/comments";
 import { newToken } from "./lib/randomToken";
 
 // The real auth component needs a running Better Auth deployment. These tests

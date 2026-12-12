@@ -10,7 +10,7 @@ import {
 } from "./_generated/server";
 import type { ActionCtx, MutationCtx } from "./_generated/server";
 import { authComponent } from "./auth";
-import { checkWebhookUrl } from "../lib/validations/webhook";
+import { checkWebhookUrl } from "../shared/validations/webhook";
 import {
   NOT_ORGANIZATION_OWNER,
   getOwnerAccess,

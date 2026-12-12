@@ -8,8 +8,8 @@ import {
   shareMetadata,
   SHARE_DESCRIPTION_LENGTH,
 } from "../lib/share";
-import { SHARE_CARD_SIZE } from "../lib/share-card";
-import { SHARE_IMAGE, SITE_NAME, SITE_URL } from "../lib/site";
+import { SHARE_CARD_SIZE } from "../shared/share-card";
+import { SHARE_IMAGE, SITE_NAME, SITE_URL } from "../shared/site";
 
 const STORED = "https://happy-animal-123.convex.cloud/api/storage/abc-def";
 

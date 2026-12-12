@@ -9,7 +9,7 @@ import {
 // A report only tells staff to take a look. Nothing happens to an organization
 // because of how many reports it has: a person on staff decides, so a crowd
 // (or a rival) can't damage an organization just by clicking. What a report
-// may say is the same as for a fundraiser (see lib/fundraiser-reports.ts).
+// may say is the same as for a fundraiser (see shared/fundraiser-reports.ts).
 
 export const ORGANIZATION_REPORT_REASONS = [
   "NOT_REAL",

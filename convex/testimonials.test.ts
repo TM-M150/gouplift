@@ -14,7 +14,7 @@ import {
   MIN_TESTIMONIAL_LENGTH,
   publicAuthorName,
   TESTIMONIAL_RATE_WINDOW_MS,
-} from "../lib/testimonials";
+} from "../shared/testimonials";
 
 // The real auth component needs a running Better Auth deployment. These tests
 // only need `safeGetAuthUser`, so it reads the identity convex-test attaches.

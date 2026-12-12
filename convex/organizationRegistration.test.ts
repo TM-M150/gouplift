@@ -7,7 +7,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import {
   ORGANIZATION_REVIEW_CHECKS,
   getDocumentSlots,
-} from "../lib/organization-verification";
+} from "../shared/organization-verification";
 import {
   ORG_DECLARATIONS,
   OWNER_MAJORITY,

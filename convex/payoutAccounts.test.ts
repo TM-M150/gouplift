@@ -7,7 +7,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import {
   MAX_OPEN_PAYOUT_ACCOUNTS,
   PAYOUT_ACCOUNT_CHANGE_HOLD_MS,
-} from "../lib/payout-accounts";
+} from "../shared/payout-accounts";
 import { assertPayoutEligible } from "./lib/payoutEligibility";
 import { insertRiskProfile } from "./risk.fixtures";
 

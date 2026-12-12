@@ -9,10 +9,10 @@ import {
   MAX_OPEN_PAYOUT_ACCOUNTS,
   PAYOUT_ACCOUNT_CHANGE_HOLD_MS,
   PAYOUT_METHOD_LABELS,
-} from "@/lib/payout-accounts";
-import { tierPayoutLimitKes } from "@/lib/kyc";
-import { MIN_PAYOUT_KES, PAYPAL_SETTLEMENT_DELAY_DAYS } from "@/lib/payouts";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+} from "@/shared/payout-accounts";
+import { tierPayoutLimitKes } from "@/shared/kyc";
+import { MIN_PAYOUT_KES, PAYPAL_SETTLEMENT_DELAY_DAYS } from "@/shared/payouts";
+import { SHARE_IMAGE, SITE_URL } from "@/shared/site";
 
 const TITLE = "Payout Accounts | GoUplift";
 const DESCRIPTION =

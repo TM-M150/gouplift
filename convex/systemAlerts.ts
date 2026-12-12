@@ -12,8 +12,8 @@ import {
   SYSTEM_ALERT_KEEP_RESOLVED_MS,
   SYSTEM_ALERT_KINDS,
   SYSTEM_ALERTS,
-} from "../lib/system-alerts";
-import { SITE_URL } from "../lib/site";
+} from "../shared/system-alerts";
+import { SITE_URL } from "../shared/site";
 import { cleanNote } from "./lib/adminAudit";
 import { sendEmail as sendViaResend } from "./lib/email";
 import { literalUnion } from "./lib/organizationValidators";

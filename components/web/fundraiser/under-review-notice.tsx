@@ -6,7 +6,7 @@ import { ShieldAlert } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { buttonVariants } from "@/components/ui/button";
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { SUPPORT_EMAIL } from "@/shared/site";
 
 /** Who is looking: anyone, the organizer (told why), or staff. */
 export type UnderReviewViewer = "public" | "organizer" | "staff";

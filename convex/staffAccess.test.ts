@@ -16,7 +16,7 @@ import { insertPayout, seedPayoutWorld, type T } from "./payouts.fixtures";
 
 // Who may use a staff role. A role is granted by hand, and holding it is not
 // enough: the account's email must be confirmed, and, once STAFF_EMAIL_DOMAINS
-// is set, be on a company domain (lib/staff-access.ts has the rules). These
+// is set, be on a company domain (shared/staff-access.ts has the rules). These
 // tests check that the server applies them everywhere it decides "is this
 // person staff?", including the places that used to read the role directly,
 // and that roles can only be given to an account that could use them.

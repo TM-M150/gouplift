@@ -11,7 +11,10 @@ import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { phoneNumber } from "better-auth/plugins";
 import { googleLinkingOptions } from "./lib/googleAutoLink";
-import { AUTH_NOTICE_COOKIE, GOOGLE_LINKED_NOTICE } from "../lib/auth-notices";
+import {
+  AUTH_NOTICE_COOKIE,
+  GOOGLE_LINKED_NOTICE,
+} from "../shared/auth-notices";
 
 const BASE = "http://localhost:3000";
 const EMAIL = "wanjiru@example.test";

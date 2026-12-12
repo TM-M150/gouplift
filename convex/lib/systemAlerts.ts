@@ -8,10 +8,10 @@ import {
   SYSTEM_ALERT_THROTTLE_MS,
   SYSTEM_ALERTS,
   type SystemAlertKind,
-} from "../../lib/system-alerts";
+} from "../../shared/system-alerts";
 
 // Recording a problem with a payment so staff find out about it. See
-// lib/system-alerts.ts for what the kinds mean.
+// shared/system-alerts.ts for what the kinds mean.
 //
 // Two ways in. `recordAlert` is for code that is already in a mutation and
 // returns normally (it is rolled back with everything else if the mutation
@@ -31,7 +31,7 @@ export interface AlertInput {
   detail?: string;
 }
 
-// Kept here, not in lib/system-alerts.ts: that file is also sent to staff's
+// Kept here, not in shared/system-alerts.ts: that file is also sent to staff's
 // browsers, and these patterns (lookbehind) don't parse in older Safari.
 // A Kenyan mobile number as people write it (0712 345 678, +254712345678), or
 // any number that starts with a plus sign. It must not start in the middle of

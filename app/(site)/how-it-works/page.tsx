@@ -5,7 +5,7 @@ import {
   InfoPage,
   InfoSection,
 } from "@/components/web/info/info-page";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { SHARE_IMAGE, SITE_URL } from "@/shared/site";
 
 const TITLE = "How It Works | GoUplift";
 const DESCRIPTION =

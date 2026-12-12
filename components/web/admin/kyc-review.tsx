@@ -35,13 +35,13 @@ import {
   type Screening,
 } from "@/components/web/admin/risk-panels";
 import { formatKes } from "@/components/web/kyc/format";
-import { countryName } from "@/lib/countries";
+import { countryName } from "@/shared/countries";
 import {
   EDD_REASON_LABELS,
   EXPECTED_TIMELINE_LABELS,
   assessRisk,
   type PepOutcome,
-} from "@/lib/risk";
+} from "@/shared/risk";
 import {
   KYC_DOCUMENT_TYPES,
   KYC_ID_TYPE_LABELS,
@@ -50,7 +50,7 @@ import {
   tierPayoutLimitKes,
   type KycDocumentType,
   type KycReviewCheck,
-} from "@/lib/kyc";
+} from "@/shared/kyc";
 
 type ReviewData = NonNullable<
   FunctionReturnType<typeof api.kycReview.getKycForReview>
@@ -178,7 +178,7 @@ export function KycReview({ submissionId }: { submissionId: string }) {
     data.details.legalName ?? data.applicant?.name ?? "this applicant";
 
   // The rating the server will arrive at, from what the applicant declared and
-  // what the reviewer found. Same rules, same file (lib/risk.ts).
+  // what the reviewer found. Same rules, same file (shared/risk.ts).
   const declared = data.declarations;
   const declaredPep = declared?.pepDeclared ?? false;
   const screening: Screening = {

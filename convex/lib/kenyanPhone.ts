@@ -1,5 +1,8 @@
 import { APIError } from "better-auth/api";
-import { KENYAN_MOBILE_MESSAGE, normalizeKenyanMobile } from "../../lib/phone";
+import {
+  KENYAN_MOBILE_MESSAGE,
+  normalizeKenyanMobile,
+} from "../../shared/phone";
 
 // Phone numbers on accounts must be Kenyan mobile numbers, kept as
 // +254XXXXXXXXX. The forms say so, but a form can't stop a request that doesn't

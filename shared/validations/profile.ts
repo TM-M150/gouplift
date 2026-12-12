@@ -1,6 +1,6 @@
 // schemas/profile.ts
 import { z } from "zod";
-import { countWords } from "../utils";
+import { countWords } from "../text";
 
 export const profileSchema = z.object({
   username: z.string().trim().min(3).max(20).optional(),

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { canOptimizeImage } from "@/lib/share";
-import { cn, getInitials } from "@/lib/utils";
+import { getInitials } from "@/shared/text";
+import { cn } from "@/lib/utils";
 
 /**
  * An organization's logo, or its first letters when it has none. It fills the

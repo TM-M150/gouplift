@@ -1,4 +1,4 @@
-import { SITE_URL } from "../../lib/site";
+import { SITE_URL } from "../../shared/site";
 import { escapeHtml, kes, type BuiltEmail } from "./receiptEmail";
 
 // The email donors get when the fundraiser they gave to posts an update. Pure,

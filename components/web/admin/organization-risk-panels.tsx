@@ -48,17 +48,17 @@ import {
   BENEFICIAL_OWNER_BASIS_LABELS,
   MAX_BENEFICIAL_OWNERS,
   hasNoIdentifiedOwner,
-} from "@/lib/beneficial-ownership";
-import { HOME_COUNTRY, countryName, countryOptions } from "@/lib/countries";
-import { KYC_ID_TYPE_LABELS } from "@/lib/kyc";
-import { assessOrganizationRisk } from "@/lib/risk";
-import { beneficialOwnerSchema } from "@/lib/validations/beneficial-owner";
-import { MAX_EXPECTED_AMOUNT_KES } from "@/lib/validations/kyc";
+} from "@/shared/beneficial-ownership";
+import { HOME_COUNTRY, countryName, countryOptions } from "@/shared/countries";
+import { KYC_ID_TYPE_LABELS } from "@/shared/kyc";
+import { assessOrganizationRisk } from "@/shared/risk";
+import { beneficialOwnerSchema } from "@/shared/validations/beneficial-owner";
+import { MAX_EXPECTED_AMOUNT_KES } from "@/shared/validations/kyc";
 
 // The organization side of the compliance review (AML policy 4.3, 6, 7, 8): the
 // register of who owns or controls it, what the reviewer found, and the MLRO's
-// tools once it is rated. The rules are in lib/risk.ts and
-// lib/beneficial-ownership.ts, which the server uses too.
+// tools once it is rated. The rules are in shared/risk.ts and
+// shared/beneficial-ownership.ts, which the server uses too.
 
 type ReviewData = NonNullable<
   FunctionReturnType<typeof api.admin.getOrganizationForReview>
@@ -325,7 +325,7 @@ export function OrganizationFindingsFields({
 
 /**
  * The rating the server will arrive at for what the organization declared and
- * the reviewer found. Same rules, same file (lib/risk.ts).
+ * the reviewer found. Same rules, same file (shared/risk.ts).
  */
 export function previewOrganizationRisk({
   expectedAmountKes,

@@ -1,11 +1,11 @@
 import { v } from "convex/values";
-import { BENEFICIAL_OWNER_BASES } from "../../lib/beneficial-ownership";
-import { ORGANIZATION_REVIEW_CHECKS } from "../../lib/organization-verification";
+import { BENEFICIAL_OWNER_BASES } from "../../shared/beneficial-ownership";
+import { ORGANIZATION_REVIEW_CHECKS } from "../../shared/organization-verification";
 import { kycIdTypeValidator } from "./kycValidators";
 import { literalUnion } from "./organizationValidators";
 
-// Derived from the lists in lib/beneficial-ownership.ts and
-// lib/organization-verification.ts, which the forms and review screens also use.
+// Derived from the lists in shared/beneficial-ownership.ts and
+// shared/organization-verification.ts, which the forms and review screens also use.
 export const beneficialOwnerBasisValidator = literalUnion(
   BENEFICIAL_OWNER_BASES,
 );

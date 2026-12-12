@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
-import { EMAIL_CONFIRMED_PATH } from "@/lib/email-confirmation";
+import { EMAIL_CONFIRMED_PATH } from "@/shared/email-confirmation";
 
 /** Set on the page while the banner shows, to the height it takes. */
 export const BANNER_HEIGHT_VAR = "--email-banner-height";

@@ -6,7 +6,7 @@ import {
   PAYOUT_ACCOUNT_REVIEW_CHECK_LABELS,
   PAYOUT_METHOD_LABELS,
   requiredPayoutAccountChecks,
-} from "../lib/payout-accounts";
+} from "../shared/payout-accounts";
 import {
   cleanNote,
   logAction,

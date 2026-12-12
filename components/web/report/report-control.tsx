@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   checkReportDetails,
   MAX_REPORT_DETAILS_LENGTH,
-} from "@/lib/fundraiser-reports";
+} from "@/shared/fundraiser-reports";
 
 // The small "Report" control and its dialog, shared by the things people can
 // report (a fundraiser, an organization). What differs between them is passed

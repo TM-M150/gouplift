@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { availableBalance } from "../lib/payouts";
+import { availableBalance } from "../shared/payouts";
 import { markReservationPaid, reserveForPayout } from "./lib/payoutBalance";
 import {
   addOrganizationFundraiser,

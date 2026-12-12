@@ -28,8 +28,8 @@ import {
   isVerifiedKycPhone,
   type PayoutHolder,
   type PayoutMethod,
-} from "@/lib/payout-accounts";
-import { payoutAccountDetailsSchema } from "@/lib/validations/payout-account";
+} from "@/shared/payout-accounts";
+import { payoutAccountDetailsSchema } from "@/shared/validations/payout-account";
 
 interface AddAccountFormProps {
   /** Set to add an account for an organization the person owns. */

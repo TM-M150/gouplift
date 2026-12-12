@@ -4,7 +4,7 @@ import {
   SHARE_CARD_SIZE,
   shareCardTitleSize,
   type ShareCardFigures,
-} from "@/lib/share-card";
+} from "@/shared/share-card";
 
 // The brand colours, as the hex values Satori needs (the site's own are oklch).
 // The bright green is only ever used on the dark green here (7.2:1), and the

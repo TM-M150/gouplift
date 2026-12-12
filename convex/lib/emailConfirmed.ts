@@ -1,7 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { authComponent } from "../auth";
-import { EMAIL_NOT_CONFIRMED_MESSAGE } from "../../lib/email-confirmation";
+import { EMAIL_NOT_CONFIRMED_MESSAGE } from "../../shared/email-confirmation";
 
 /**
  * Stops anyone whose email address has not been confirmed. Used where money

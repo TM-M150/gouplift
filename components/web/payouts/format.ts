@@ -1,5 +1,5 @@
-import type { PayoutMethod } from "@/lib/payout-accounts";
-import { PAYOUT_STATUS_LABELS, type PayoutStatus } from "@/lib/payouts";
+import type { PayoutMethod } from "@/shared/payout-accounts";
+import { PAYOUT_STATUS_LABELS, type PayoutStatus } from "@/shared/payouts";
 
 /** "M-Pesa +254712345678" or "Equity Bank ••••8901", for lists and menus. */
 export function describeAccount(account: {

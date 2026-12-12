@@ -26,8 +26,8 @@ import {
   KENYAN_MOBILE_MESSAGE,
   SIGN_IN_IDENTIFIER_MESSAGE,
   parseSignInIdentifier,
-} from "../lib/phone";
-import { signInSchema, signUpSchema } from "../lib/validations/auth";
+} from "../shared/phone";
+import { signInSchema, signUpSchema } from "../shared/validations/auth";
 import {
   PASSWORD,
   askForCode,

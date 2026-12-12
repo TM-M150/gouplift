@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import { api } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { KycDocumentType } from "../lib/kyc";
+import type { KycDocumentType } from "../shared/kyc";
 import { getPayoutBlockers } from "./lib/payoutEligibility";
 import { insertRiskProfile } from "./risk.fixtures";
 

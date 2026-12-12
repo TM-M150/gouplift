@@ -1,9 +1,9 @@
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import type { KycTier } from "../../lib/kyc";
-import { payoutChangeHeldUntil } from "../../lib/payout-accounts";
-import { isEddOutstanding, type EddState } from "../../lib/risk";
+import type { KycTier } from "../../shared/kyc";
+import { payoutChangeHeldUntil } from "../../shared/payout-accounts";
+import { isEddOutstanding, type EddState } from "../../shared/risk";
 import { getKycTier } from "./kycTier";
 import {
   getFundraiserPayoutSelection,

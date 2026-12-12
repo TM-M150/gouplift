@@ -3,8 +3,8 @@
 import * as React from "react";
 import { HeartHandshake, X } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
-import { formatKesWhole } from "@/lib/fundraiser-progress";
-import { timeAgo, trackNewDonations } from "@/lib/donation-activity";
+import { formatKesWhole } from "@/shared/fundraiser-progress";
+import { timeAgo, trackNewDonations } from "@/shared/donation-activity";
 import {
   useLiveActivity,
   type FundraiserActivity,
