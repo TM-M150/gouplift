@@ -1,4 +1,8 @@
-# Commits that only changed formatting. GitHub skips them in "blame" automatically;
+# Commits that only changed formatting, or moved files and rewrote their imports. GitHub skips them in "blame" automatically;
 # locally run: git config blame.ignoreRevsFile .git-blame-ignore-revs
 # Format the whole repo with Prettier
 1c5e4d12a5eabd6a7eb3f36f369051d99020267c
+# Move the pure lib/ files into shared/
+279191ab5898dcbd811875296d0e07e46180204b
+# Turn the repo into an npm workspace: apps/ and packages/
+fa5316c44d3b58fd894d6c31d01af61c73614112
