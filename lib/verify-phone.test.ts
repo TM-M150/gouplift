@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { afterConfirmationPath, verifyPhoneHref } from "../shared/verify-phone";
 import { codeFailureMessage, formatKenyanMobile } from "../shared/phone";
 import { safeNextPath } from "../shared/safe-redirect";
-import { parsePendingPhone } from "../lib/pending-phone";
+import { parsePendingPhone } from "./pending-phone";
 
 describe("sending someone to confirm their number", () => {
   it("remembers where they were going", () => {

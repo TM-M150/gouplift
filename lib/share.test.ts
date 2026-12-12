@@ -7,7 +7,7 @@ import {
   shareImage,
   shareMetadata,
   SHARE_DESCRIPTION_LENGTH,
-} from "../lib/share";
+} from "./share";
 import { SHARE_CARD_SIZE } from "../shared/share-card";
 import { SHARE_IMAGE, SITE_NAME, SITE_URL } from "../shared/site";
 

@@ -9,7 +9,7 @@ import {
   PRIVATE_PATHS,
   REDIRECTED_HOSTS,
   STATIC_PAGES,
-} from "../lib/seo";
+} from "./seo";
 import { SITE_URL } from "../shared/site";
 
 // How a crawler reads a robots.txt rule: a prefix, where `*` is any run of
