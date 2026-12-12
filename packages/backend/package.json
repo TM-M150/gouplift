@@ -1,0 +1,30 @@
+{
+  "name": "@gouplift/backend",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./api": {
+      "types": "./convex/_generated/api.d.ts",
+      "default": "./convex/_generated/api.js"
+    },
+    "./dataModel": "./convex/_generated/dataModel.d.ts",
+    "./auth": "./convex/auth.ts"
+  },
+  "scripts": {
+    "dev": "convex dev",
+    "deploy": "convex deploy",
+    "codegen": "convex codegen",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@convex-dev/better-auth": "^0.13.1",
+    "@gouplift/shared": "*",
+    "better-auth": "~1.7.29",
+    "convex": "^1.51.1"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "convex-test": "^0.0.76"
+  }
+}
