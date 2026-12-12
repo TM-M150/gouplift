@@ -13,7 +13,7 @@ import { TrustSection } from "@/components/web/home/trust-section";
 import { WaysToGive } from "@/components/web/home/ways-to-give";
 import { JsonLd } from "@/components/web/json-ld";
 import { api } from "@/convex/_generated/api";
-import { PLATFORM_FEE_RATE } from "@/convex/lib/constants";
+import { PLATFORM_FEE_RATE } from "@/shared/constants/platform-fee";
 import {
   SHARE_IMAGE,
   SITE_DESCRIPTION,

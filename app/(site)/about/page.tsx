@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PLATFORM_FEE_RATE } from "@/convex/lib/constants";
+import { PLATFORM_FEE_RATE } from "@/shared/constants/platform-fee";
 import {
   InfoCta,
   InfoPage,

@@ -11,7 +11,8 @@ import { internal } from "./_generated/api";
 import { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
 import { getUsdToKesRate } from "./lib/fx";
-import { PLATFORM_FEE_RATE, resolveReturnOrigin } from "./lib/constants";
+import { PLATFORM_FEE_RATE } from "../shared/constants/platform-fee";
+import { resolveReturnOrigin } from "./lib/constants";
 import { assertAcceptsDonations } from "./lib/donationGate";
 import {
   clientDonationSourceValidator,
