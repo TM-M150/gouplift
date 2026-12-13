@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "prettier": "3.10.2",
     "typescript": "^5",
@@ -31,5 +31,16 @@
   },
   "allowScripts": {
     "esbuild": false
+  },
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }
