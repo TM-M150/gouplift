@@ -73,6 +73,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Showing a picture starts with the server downloading it from Convex
+  // storage, and Next gives up on that after 7 seconds. On a slow home
+  // connection a 3 MB phone photo takes longer, so no pictures appear while
+  // developing. The hosted site downloads them inside a data centre, so the
+  // default stays there. Typed and checked by Next, but not in its docs yet.
+  ...(process.env.NODE_ENV === "development" && {
+    experimental: { imgOptTimeoutInSeconds: 60 },
+  }),
 };
 
 export default withSentryConfig(nextConfig, {
