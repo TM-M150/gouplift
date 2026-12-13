@@ -55,6 +55,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import {
+  COVER_PHOTO,
+  checkChosenPhoto,
+  preparePhoto,
+} from "@/lib/image-resize";
+import {
   FORM_PATH,
   answersFromForm,
   clearDraft,
@@ -71,7 +76,6 @@ import { verifyPhoneHref } from "@gouplift/shared/verify-phone";
 import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "@gouplift/shared/phone";
 
 const OTHER_ORGANIZATION = "OTHER";
-const MAX_COVER_BYTES = 5 * 1024 * 1024; // 5MB, same cap as profile photos
 
 const ROLE_LABELS: Record<string, string> = {
   OWNER: "Owner",
@@ -246,6 +250,11 @@ function FundraiserFormBody({
   const [coverPreviewUrl, setCoverPreviewUrl] = React.useState<string | null>(
     null,
   );
+  // A chosen photo is made smaller first (see preparePhoto). The count tells a
+  // photo chosen a moment ago from one chosen since, so a slow one finishing
+  // late can't replace the newer choice.
+  const [coverPreparing, setCoverPreparing] = React.useState(false);
+  const coverChoice = React.useRef(0);
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
   // Read once, so the suggested date and the allowed range don't shift while
@@ -351,31 +360,50 @@ function FundraiserFormBody({
     router.push(verifyPhoneHref(FORM_PATH));
   }
 
-  function handleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
     const input = event.target;
     const file = input.files?.[0] ?? null;
+    const choice = ++coverChoice.current;
 
-    if (file) {
-      const problem = !file.type.startsWith("image/")
-        ? "Please choose an image file."
-        : file.size > MAX_COVER_BYTES
-          ? "Image must be smaller than 5MB."
-          : null;
-
-      if (problem) {
-        toast.error(problem);
-        input.value = ""; // clear the picker so the same file can be retried
-        setCoverFile(null);
-        setCoverPreviewUrl(null);
-        return;
-      }
+    function clearCover(message?: string) {
+      if (message) toast.error(message);
+      input.value = ""; // clear the picker so the same file can be retried
+      setCoverFile(null);
+      setCoverPreviewUrl(null);
     }
 
-    setCoverFile(file);
-    setCoverPreviewUrl(file ? URL.createObjectURL(file) : null);
+    if (!file) {
+      setCoverPreparing(false);
+      clearCover();
+      return;
+    }
+
+    const problem = checkChosenPhoto(file, COVER_PHOTO);
+    if (problem) {
+      setCoverPreparing(false);
+      clearCover(problem);
+      return;
+    }
+
+    setCoverPreparing(true);
+    try {
+      const prepared = await preparePhoto(file, COVER_PHOTO);
+      if (choice !== coverChoice.current) return;
+      setCoverFile(prepared);
+      setCoverPreviewUrl(URL.createObjectURL(prepared));
+    } catch (error) {
+      if (choice !== coverChoice.current) return;
+      clearCover(
+        error instanceof Error ? error.message : "We couldn't use that photo.",
+      );
+    } finally {
+      if (choice === coverChoice.current) setCoverPreparing(false);
+    }
   }
 
   function removeCover() {
+    coverChoice.current++; // a photo still being made ready is no longer wanted
+    setCoverPreparing(false);
     if (coverInputRef.current) coverInputRef.current.value = "";
     setCoverFile(null);
     setCoverPreviewUrl(null);
@@ -384,6 +412,13 @@ function FundraiserFormBody({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
+
+    if (coverPreparing) {
+      // The cover is optional once a draft is resumed, so without this a photo
+      // still being made ready would be left out without a word.
+      setFormError("Your cover photo is still getting ready. One moment.");
+      return;
+    }
 
     const formData = new FormData(event.currentTarget);
     const goalRaw = formData.get("goal");
@@ -823,8 +858,8 @@ function FundraiserFormBody({
               Add a cover photo
             </QuestionnaireTitle>
             <QuestionnaireDescription>
-              A clear photo helps donors trust your fundraiser. Images only, up
-              to 5MB.
+              A clear photo helps donors trust your fundraiser. A large photo is
+              fine: we make it smaller for you.
               {resumed &&
                 " You can skip this and add one later, by editing your fundraiser."}
             </QuestionnaireDescription>
@@ -868,6 +903,14 @@ function FundraiserFormBody({
                     Tap here to pick one from your phone or computer
                   </span>
                 </>
+              )}
+              {coverPreparing && (
+                <span
+                  role="status"
+                  className="absolute inset-0 grid place-items-center bg-black/60 px-4 text-sm font-medium text-white"
+                >
+                  Getting your photo ready…
+                </span>
               )}
             </label>
             {coverPreviewUrl && (
@@ -971,7 +1014,7 @@ function FundraiserFormBody({
             <IconArrowRight aria-hidden />
           </QuestionnaireNext>
           <QuestionnaireSubmit
-            disabled={submitting}
+            disabled={submitting || coverPreparing}
             className="h-11 grow px-4 sm:grow-0 sm:px-6"
           >
             {signedIn

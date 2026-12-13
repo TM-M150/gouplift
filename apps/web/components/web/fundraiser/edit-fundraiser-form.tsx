@@ -25,6 +25,11 @@ import {
   isKenyaCounty,
 } from "@gouplift/shared/constants/kenya-counties";
 import { fundraiserUpdateSchema } from "@gouplift/shared/validations/fundraiser";
+import {
+  COVER_PHOTO,
+  checkChosenPhoto,
+  preparePhoto,
+} from "@/lib/image-resize";
 
 interface EditFundraiserFormProps {
   fundraiser: Doc<"fundraisers"> & { coverImageUrl: string | null };
@@ -47,6 +52,11 @@ export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
   const [coverPreviewUrl, setCoverPreviewUrl] = React.useState<string | null>(
     null,
   );
+  // A chosen photo is made smaller first (see preparePhoto). The count tells a
+  // photo chosen a moment ago from one chosen since, so a slow one finishing
+  // late can't replace the newer choice.
+  const [coverPreparing, setCoverPreparing] = React.useState(false);
+  const coverChoice = React.useRef(0);
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
 
@@ -56,15 +66,57 @@ export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
     };
   }, [coverPreviewUrl]);
 
-  function handleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null;
-    setCoverFile(file);
-    setCoverPreviewUrl(file ? URL.createObjectURL(file) : null);
+  async function handleCoverChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0] ?? null;
+    const choice = ++coverChoice.current;
+
+    function clearCover(message?: string) {
+      if (message) setFormError(message);
+      input.value = ""; // clear the picker so the same file can be retried
+      setCoverFile(null);
+      setCoverPreviewUrl(null);
+    }
+
+    setFormError(null);
+    if (!file) {
+      setCoverPreparing(false);
+      clearCover();
+      return;
+    }
+
+    const problem = checkChosenPhoto(file, COVER_PHOTO);
+    if (problem) {
+      setCoverPreparing(false);
+      clearCover(problem);
+      return;
+    }
+
+    setCoverPreparing(true);
+    try {
+      const prepared = await preparePhoto(file, COVER_PHOTO);
+      if (choice !== coverChoice.current) return;
+      setCoverFile(prepared);
+      setCoverPreviewUrl(URL.createObjectURL(prepared));
+    } catch (error) {
+      if (choice !== coverChoice.current) return;
+      clearCover(
+        error instanceof Error ? error.message : "We couldn't use that photo.",
+      );
+    } finally {
+      if (choice === coverChoice.current) setCoverPreparing(false);
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
+
+    if (coverPreparing) {
+      // Without this a photo still being made ready would be left out of the save.
+      setFormError("Your cover photo is still getting ready. One moment.");
+      return;
+    }
 
     const candidate = {
       title: title.trim(),
@@ -152,6 +204,11 @@ export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
           />
         </div>
         <Input type="file" accept="image/*" onChange={handleCoverChange} />
+        {coverPreparing && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Getting your photo ready…
+          </p>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -259,7 +316,7 @@ export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={submitting}>
+      <Button type="submit" size="lg" disabled={submitting || coverPreparing}>
         {submitting ? "Saving..." : "Save changes"}
       </Button>
     </form>
