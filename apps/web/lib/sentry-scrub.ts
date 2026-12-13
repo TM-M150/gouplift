@@ -145,6 +145,14 @@ export function scrubEvent<T extends ErrorEvent>(event: T): T {
     }
   }
 
+  // For an error on the server, the SDK also notes the path of the request
+  // that failed here. It already leaves out what follows a "?", but a token
+  // that is part of the path would be sent as it is.
+  const nextjs = event.contexts?.nextjs;
+  if (typeof nextjs?.request_path === "string") {
+    nextjs.request_path = scrubUrl(nextjs.request_path);
+  }
+
   for (const breadcrumb of event.breadcrumbs ?? []) {
     scrubBreadcrumbWith(breadcrumb, tokens);
   }

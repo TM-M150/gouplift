@@ -209,6 +209,85 @@ describe("scrubEvent", () => {
     });
   });
 
+  describe("the path the server records for a failed request", () => {
+    // What the SDK adds to an error thrown while the server handled a request
+    // (see captureRequestError in @sentry/nextjs).
+    const failedRequest = (request_path: unknown) =>
+      event({
+        contexts: {
+          nextjs: {
+            request_path,
+            router_kind: "App Router",
+            router_path: "/comment/[token]",
+            route_type: "render",
+          },
+        },
+      });
+
+    it("hides a private token in the path and keeps the rest", () => {
+      const result = scrubEvent(failedRequest("/comment/Tok3n-Secret-9z"));
+      expect(result.contexts?.nextjs).toEqual({
+        request_path: "/comment/[token]",
+        router_kind: "App Router",
+        router_path: "/comment/[token]",
+        route_type: "render",
+      });
+    });
+
+    it("covers every kind of token page", () => {
+      for (const [path, expected] of [
+        ["/comment/Tok3n-Secret-9z", "/comment/[token]"],
+        ["/unsubscribe/Tok3n-Secret-9z", "/unsubscribe/[token]"],
+        [
+          "/unsubscribe/comments/Tok3n-Secret-9z",
+          "/unsubscribe/comments/[token]",
+        ],
+        [
+          "/api/auth/reset-password/Tok3n-Secret-9z",
+          "/api/auth/reset-password/[token]",
+        ],
+      ]) {
+        const result = scrubEvent(failedRequest(path));
+        expect(result.contexts?.nextjs?.request_path, path).toBe(expected);
+      }
+    });
+
+    it("also drops a query string that came with it", () => {
+      const result = scrubEvent(
+        failedRequest("/sign-in?token=Tok3n-Secret-9z"),
+      );
+      expect(result.contexts?.nextjs?.request_path).toBe("/sign-in");
+    });
+
+    it("leaves an ordinary page alone", () => {
+      const result = scrubEvent(failedRequest("/fundraiser/jh7abc123def"));
+      expect(result.contexts?.nextjs?.request_path).toBe(
+        "/fundraiser/jh7abc123def",
+      );
+    });
+
+    it("copes with a path that is missing or not text", () => {
+      expect(scrubEvent(failedRequest(undefined)).contexts?.nextjs).toEqual({
+        request_path: undefined,
+        router_kind: "App Router",
+        router_path: "/comment/[token]",
+        route_type: "render",
+      });
+      expect(scrubEvent(failedRequest(42)).contexts?.nextjs?.request_path).toBe(
+        42,
+      );
+      expect(scrubEvent(event({ contexts: {} })).contexts).toEqual({});
+      expect(
+        scrubEvent(event({ contexts: { os: { name: "Android" } } })).contexts,
+      ).toEqual({ os: { name: "Android" } });
+    });
+
+    it("is cleaned when the event goes through prepareEvent", () => {
+      const result = prepareEvent(failedRequest("/comment/Tok3n-Secret-9z"));
+      expect(result?.contexts?.nextjs?.request_path).toBe("/comment/[token]");
+    });
+  });
+
   it("copes with an event that has almost nothing in it", () => {
     expect(scrubEvent(event({}))).toEqual({ type: undefined });
     expect(scrubEvent(event({ request: {} }))).toEqual({
