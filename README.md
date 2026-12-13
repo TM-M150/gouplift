@@ -12,7 +12,7 @@ A crowdfunding platform for Kenya. People start fundraisers, tell their story an
 
 ## Getting started
 
-You need Node 24 (see `.nvmrc`).
+You need Node 26 (see `.nvmrc`). Vercel runs the website on the same version, set by `engines` in `apps/web/package.json`.
 
 ```bash
 npm ci                # installs every package in the repo
