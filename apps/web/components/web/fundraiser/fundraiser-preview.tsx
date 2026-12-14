@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
 import { IconPhoto } from "@tabler/icons-react";
 import { ContourLines } from "@/components/web/auth/contour-lines";
 import { FUNDRAISER_TYPE_CHOICES } from "./form-questions";
 import { cn } from "@/lib/utils";
 
-// The page around the create form: the questions on the left and, on wide
-// screens, a deep-green panel on the right (the same look as the sign-in
-// pages) that shows the fundraiser taking shape as it is answered.
+// The panel beside the create form (the page around it is FormShell): on wide
+// screens it shows the fundraiser taking shape as it is answered.
 
 // The same format the fundraiser cards use.
 const currencyFormatter = new Intl.NumberFormat("en-KE", {
@@ -27,37 +25,6 @@ function formatEndDate(value: string): string | null {
     month: "short",
     year: "numeric",
   });
-}
-
-/**
- * The questions (children) beside the preview panel. The panel is only shown
- * from wide screens up; on a phone the cover photo question shows its own
- * picture instead.
- */
-export function FormShell({
-  children,
-  preview,
-}: {
-  children: ReactNode;
-  /** Left out while the form is loading: the panel is shown empty. */
-  preview?: ReactNode;
-}) {
-  return (
-    <div className="grid rounded-2xl border bg-card shadow-sm lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      {children}
-      {/* Not an <aside>: it would be a page landmark inside the page's main one. */}
-      <div className="relative hidden rounded-r-2xl bg-sidebar text-sidebar-foreground lg:block">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 overflow-hidden rounded-r-2xl"
-        >
-          <ContourLines className="size-full text-sidebar-primary" />
-        </div>
-        {/* Stays in view while the questions are scrolled. */}
-        <div className="sticky top-24 p-8 xl:p-10">{preview}</div>
-      </div>
-    </div>
-  );
 }
 
 export interface FundraiserPreviewProps {

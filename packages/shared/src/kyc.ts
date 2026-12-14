@@ -26,6 +26,18 @@ export function tierPayoutLimitKes(tier: KycTier): number {
   return TIER_PAYOUT_LIMIT_KES[tier];
 }
 
+/**
+ * The lowest level whose total payout limit covers `amountKes`: 1 or 2, or 3
+ * when the amount is above Level 2's limit and so needs the extra checks and
+ * approval. Used to tell a fundraiser, before they apply, which level the
+ * amount they expect to raise will need.
+ */
+export function tierNeededForAmount(amountKes: number): 1 | 2 | 3 {
+  if (amountKes <= tierPayoutLimitKes(1)) return 1;
+  if (amountKes <= tierPayoutLimitKes(2)) return 2;
+  return 3;
+}
+
 // ---- Identity -------------------------------------------------------------
 
 export const KYC_ID_TYPES = ["NATIONAL_ID", "PASSPORT"] as const;
