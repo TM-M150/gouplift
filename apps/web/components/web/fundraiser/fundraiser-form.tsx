@@ -8,10 +8,8 @@ import {
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { AuthNotice } from "@/components/web/auth/auth-form-parts";
-import {
-  FormShell,
-  FundraiserPreview,
-} from "@/components/web/fundraiser/fundraiser-preview";
+import { FormShell } from "@/components/web/form-shell";
+import { FundraiserPreview } from "@/components/web/fundraiser/fundraiser-preview";
 import { cn } from "@/lib/utils";
 import {
   Questionnaire,

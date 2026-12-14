@@ -58,7 +58,9 @@ export function AuthNotice({
       className={cn(
         "rounded-2xl border p-4 text-sm",
         tone === "error"
-          ? "border-destructive/25 bg-destructive/10 text-destructive"
+          ? // The plain red is just under the contrast minimum on its own pale
+            // red box, so the text is a shade darker (the dark theme is fine).
+            "border-destructive/25 bg-destructive/10 text-[color-mix(in_oklch,var(--destructive),black_30%)] dark:text-destructive"
           : "border-border bg-mint text-foreground",
       )}
     >

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FileText, Upload, X } from "lucide-react";
+import { CheckCircle2, FileText, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,76 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+// Twice the size it is shown at, so it stays sharp on a phone screen.
+const THUMBNAIL_PIXELS = 96;
+
+/**
+ * A small picture of a photographed document, so the person can see it is the
+ * right one and that it is readable. Drawn at a small size, so a 6 MB photo
+ * doesn't sit in memory as one. Null for a PDF, and for a picture the browser
+ * can't read (some phone formats): those get an icon.
+ */
+function useThumbnail(file: File): string | null {
+  const [thumbnail, setThumbnail] = React.useState<{
+    file: File;
+    url: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    if (!file.type.startsWith("image/")) return;
+    let stale = false;
+    createImageBitmap(file)
+      .then((bitmap) => {
+        if (stale) {
+          bitmap.close();
+          return;
+        }
+        const scale = Math.min(
+          1,
+          THUMBNAIL_PIXELS / Math.max(bitmap.width, bitmap.height),
+        );
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext("2d");
+        if (context) {
+          // A transparent PNG would turn black as a JPEG.
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          setThumbnail({ file, url: canvas.toDataURL("image/jpeg", 0.7) });
+        }
+        bitmap.close();
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [file]);
+
+  return thumbnail?.file === file ? thumbnail.url : null;
+}
+
+function FileThumbnail({ file }: { file: File }) {
+  const url = useThumbnail(file);
+  if (!url) {
+    return (
+      <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-muted">
+        <FileText className="size-5 text-muted-foreground" aria-hidden />
+      </span>
+    );
+  }
+  return (
+    // A small picture drawn in the browser, which next/image can't show.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt=""
+      className="size-12 shrink-0 rounded-lg border object-cover"
+    />
+  );
+}
+
 interface DocumentUploadSlotProps {
   slot: UploadSlot;
   files: File[];
@@ -42,13 +112,12 @@ export function DocumentUploadSlot({
 }: DocumentUploadSlotProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const titleId = React.useId();
+  const [dragging, setDragging] = React.useState(false);
   const isSingle = slot.maxFiles === 1;
   const remaining = slot.maxFiles - files.length;
+  const full = !isSingle && remaining <= 0;
 
-  function handleSelect(event: React.ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(event.target.files ?? []);
-    // Clear the input so choosing the same file again (after removing it) still fires.
-    event.target.value = "";
+  function addFiles(picked: File[]) {
     if (picked.length === 0) return;
 
     const accepted: File[] = [];
@@ -83,6 +152,20 @@ export function DocumentUploadSlot({
     onChange([...files, ...fresh.slice(0, remaining)]);
   }
 
+  function handleSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(event.target.files ?? []);
+    // Clear the input so choosing the same file again (after removing it) still fires.
+    event.target.value = "";
+    addFiles(picked);
+  }
+
+  function handleDrop(event: React.DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragging(false);
+    if (disabled || full) return;
+    addFiles(Array.from(event.dataTransfer.files));
+  }
+
   function removeFile(index: number) {
     onChange(files.filter((_, i) => i !== index));
   }
@@ -98,33 +181,53 @@ export function DocumentUploadSlot({
   return (
     <div
       className={cn(
-        "space-y-3 rounded-xl border p-4",
+        "space-y-3 rounded-2xl border p-4 transition-colors",
+        files.length > 0 && "border-primary/30 bg-mint/40",
         invalid && "border-destructive",
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <p id={titleId} className="text-sm font-medium">
-            {slot.label}
-          </p>
-          <p className="text-xs text-muted-foreground">{slot.description}</p>
+        <div className="flex min-w-0 items-start gap-2.5">
+          {files.length > 0 && (
+            <CheckCircle2
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              aria-hidden
+            />
+          )}
+          <div className="min-w-0 space-y-1">
+            <p id={titleId} className="text-sm font-medium">
+              {slot.label}
+            </p>
+            <p className="text-xs text-pretty text-muted-foreground">
+              {slot.description}
+            </p>
+          </div>
         </div>
         <Badge variant={slot.required ? "secondary" : "outline"}>
           {slot.required ? "Required" : "Optional"}
         </Badge>
       </div>
 
+      {invalid && (
+        <p role="alert" className="text-xs font-medium text-destructive">
+          {isSingle ? "Choose a file" : "Choose at least one file"} for this
+          document.
+        </p>
+      )}
+
       {files.length > 0 && (
         <ul className="space-y-2">
           {files.map((file, index) => (
             <li
               key={`${file.name}-${file.size}-${index}`}
-              className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm"
+              className="flex items-center gap-3 rounded-xl border bg-background p-2 pr-3 text-sm"
             >
-              <FileText className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate">{file.name}</span>
-              <span className="shrink-0 text-xs text-muted-foreground">
-                {formatSize(file.size)}
+              <FileThumbnail file={file} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{file.name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {formatSize(file.size)}
+                </span>
               </span>
               <Button
                 type="button"
@@ -152,16 +255,33 @@ export function DocumentUploadSlot({
         aria-labelledby={titleId}
         onChange={handleSelect}
       />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={disabled || (!isSingle && remaining <= 0)}
-        onClick={() => inputRef.current?.click()}
+      {/* Files can be dropped anywhere on this strip, or chosen with the button. */}
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!disabled && !full) setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={handleDrop}
+        className={cn(
+          "flex flex-wrap items-center gap-3 rounded-xl border border-dashed px-3 py-2.5 transition-colors",
+          dragging && "border-primary bg-mint",
+        )}
       >
-        <Upload data-icon="inline-start" />
-        {buttonLabel}
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled || full}
+          onClick={() => inputRef.current?.click()}
+        >
+          <Upload data-icon="inline-start" />
+          {buttonLabel}
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          {full ? "That is the most you can add." : "or drop it here"}
+        </span>
+      </div>
     </div>
   );
 }
