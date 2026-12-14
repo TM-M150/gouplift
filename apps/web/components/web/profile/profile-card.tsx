@@ -29,8 +29,11 @@ import { toast } from "sonner";
 import { getInitials } from "@gouplift/shared/text";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
-
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
+import {
+  PROFILE_PHOTO,
+  checkChosenPhoto,
+  preparePhoto,
+} from "@/lib/image-resize";
 
 /**
  * Who you are, on the deep green band at the top of the profile page: photo,
@@ -91,23 +94,32 @@ export function ProfileCard() {
     e.target.value = ""; // lets the same file be re-selected later
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file.");
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      toast.error("Image must be smaller than 5MB.");
+    const problem = checkChosenPhoto(file, PROFILE_PHOTO);
+    if (problem) {
+      toast.error(problem);
       return;
     }
 
+    // The spinner covers making the photo smaller as well as uploading it.
     setIsUploadingImage(true);
+    let photo: File;
+    try {
+      photo = await preparePhoto(file, PROFILE_PHOTO);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "We couldn't use that photo.",
+      );
+      setIsUploadingImage(false);
+      return;
+    }
+
     try {
       const postUrl = await generateUploadUrl();
 
       const result = await fetch(postUrl, {
         method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file,
+        headers: { "Content-Type": photo.type },
+        body: photo,
       });
       if (!result.ok) throw new Error("Upload failed");
 
