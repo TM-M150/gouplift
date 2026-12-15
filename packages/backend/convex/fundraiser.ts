@@ -11,6 +11,7 @@ import {
 import { endDateProblem, hasEnded } from "@gouplift/shared/fundraiser-dates";
 import { countyProblem } from "@gouplift/shared/constants/kenya-counties";
 import { canViewFundraiser } from "./lib/fundraiserAccess";
+import { claimRegisteredImage, deleteStoredImage } from "./lib/profileImages";
 import { loadPublicOrganizationById } from "./lib/publicOrganizations";
 import { isActiveAdmin } from "./lib/staff";
 
@@ -119,6 +120,18 @@ export const createFundraiser = mutation({
     }
     const endProblem = endDateProblem(args.endDate, now);
     if (endProblem) throw new ConvexError(endProblem);
+
+    // The cover photo must be a picture this person uploaded and registered
+    // (see lib/profileImages.ts); anything else is turned away before the
+    // fundraiser is created.
+    if (args.coverImageStorageId) {
+      await claimRegisteredImage(
+        ctx,
+        user._id,
+        args.coverImageStorageId,
+        "cover",
+      );
+    }
 
     const newFundraiser = await ctx.db.insert("fundraisers", {
       creatorId: user._id,
@@ -459,14 +472,17 @@ export const updateFundraiser = mutation({
     );
     if (placeProblem) throw new ConvexError(placeProblem);
 
-    // Swap the cover image only if a new one was actually uploaded, and
-    // clean up the old storage file so it doesn't linger orphaned.
-    if (
+    // Swap the cover image only if a new one was actually uploaded. It must be
+    // a picture this person uploaded and registered; the old file is deleted so
+    // it doesn't linger orphaned.
+    const newCover =
       args.coverImageStorageId &&
-      fundraiser.coverImageStorageId &&
-      fundraiser.coverImageStorageId !== args.coverImageStorageId
-    ) {
-      await ctx.storage.delete(fundraiser.coverImageStorageId);
+      args.coverImageStorageId !== fundraiser.coverImageStorageId
+        ? args.coverImageStorageId
+        : undefined;
+    if (newCover) {
+      await claimRegisteredImage(ctx, user._id, newCover, "cover");
+      await deleteStoredImage(ctx, fundraiser.coverImageStorageId);
     }
 
     await ctx.db.patch(args.fundraiserId, {
@@ -476,9 +492,7 @@ export const updateFundraiser = mutation({
       type: parsed.data.type,
       location: parsed.data.location,
       goalAmount: parsed.data.goalAmount,
-      ...(args.coverImageStorageId
-        ? { coverImageStorageId: args.coverImageStorageId }
-        : {}),
+      ...(newCover ? { coverImageStorageId: newCover } : {}),
       updatedAt: Date.now(),
     });
 

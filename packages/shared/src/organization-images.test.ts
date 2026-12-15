@@ -78,3 +78,39 @@ describe("a picture someone has just chosen", () => {
     ).toBe("The logo must be a JPG, PNG or WebP picture.");
   });
 });
+
+describe("what a cover photo or profile photo may be", () => {
+  it("accepts a JPG, PNG or WebP of up to 5 MB", () => {
+    for (const kind of ["cover", "profile"] as const) {
+      for (const type of ["image/jpeg", "image/png", "image/webp"]) {
+        expect(checkProfileImage({ type, size: 5 * MB }, kind)).toBeNull();
+      }
+      expect(
+        checkProfileImage({ type: "image/jpeg", size: 5 * MB + 1 }, kind),
+      ).toBe("SIZE");
+    }
+  });
+
+  it.each(["image/svg+xml", "image/gif", "application/pdf", "text/html", ""])(
+    "refuses %j",
+    (type) => {
+      expect(checkProfileImage({ type, size: 1000 }, "cover")).toBe("TYPE");
+      expect(checkProfileImage({ type, size: 1000 }, "profile")).toBe("TYPE");
+    },
+  );
+
+  it("refuses an empty file", () => {
+    expect(checkProfileImage({ type: "image/jpeg", size: 0 }, "cover")).toBe(
+      "EMPTY",
+    );
+  });
+
+  it("names the picture in what it says", () => {
+    expect(describeImageProblem("SIZE", "cover")).toBe(
+      "The cover photo is larger than 5 MB.",
+    );
+    expect(describeImageProblem("TYPE", "profile")).toBe(
+      "The profile photo must be a JPG, PNG or WebP picture.",
+    );
+  });
+});

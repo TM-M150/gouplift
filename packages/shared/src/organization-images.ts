@@ -1,7 +1,8 @@
-// What an organization's logo and banner may be. The browser uses this to say
-// so before anything is uploaded; the server uses the same rules again on what
-// actually reached storage (packages/backend/convex/lib/profileImages.ts), so the two can't
-// drift apart.
+// What the pictures people upload may be: an organization's logo and banner,
+// a fundraiser's cover photo and a person's profile photo. The browser uses this
+// to say so before anything is uploaded; the server uses the same rules again on
+// what actually reached storage (packages/backend/convex/lib/profileImages.ts),
+// so the two can't drift apart.
 //
 // No SVG: it can carry scripts, and a logo is shown on a page people trust.
 
@@ -23,6 +24,21 @@ export const PROFILE_IMAGES = {
   banner: { label: "banner", maxBytes: 5 * MB, maxSide: 1600 },
 } as const;
 
+// Photos that are not an organization's. The cover photo is shown about two
+// thirds as wide as the page, which on a high-resolution screen wants nearly
+// 2000 pixels; a profile photo is shown at 128 at the most.
+export const PHOTOS = {
+  cover: { label: "cover photo", maxBytes: 5 * MB, maxSide: 1920 },
+  profile: { label: "profile photo", maxBytes: 5 * MB, maxSide: 512 },
+} as const;
+
+export type PhotoKind = keyof typeof PHOTOS;
+
+/** Every kind of picture the server checks. */
+export type ImageKind = ProfileImageKind | PhotoKind;
+
+const IMAGE_RULES = { ...PROFILE_IMAGES, ...PHOTOS } as const;
+
 /** A photo straight from a phone camera can be this big: it is made smaller before it is uploaded. */
 export const MAX_SOURCE_IMAGE_BYTES = 25 * MB;
 
@@ -30,8 +46,8 @@ export type ImageProblem = "EMPTY" | "TYPE" | "SIZE";
 
 export function checkProfileImage(
   image: { type: string; size: number },
-  kind: ProfileImageKind,
-  maxBytes: number = PROFILE_IMAGES[kind].maxBytes,
+  kind: ImageKind,
+  maxBytes: number = IMAGE_RULES[kind].maxBytes,
 ): ImageProblem | null {
   if (image.size === 0) return "EMPTY";
   if (!(PROFILE_IMAGE_TYPES as readonly string[]).includes(image.type)) {
@@ -43,10 +59,10 @@ export function checkProfileImage(
 
 export function describeImageProblem(
   problem: ImageProblem,
-  kind: ProfileImageKind,
-  maxBytes: number = PROFILE_IMAGES[kind].maxBytes,
+  kind: ImageKind,
+  maxBytes: number = IMAGE_RULES[kind].maxBytes,
 ): string {
-  const label = PROFILE_IMAGES[kind].label;
+  const label = IMAGE_RULES[kind].label;
   switch (problem) {
     case "EMPTY":
       return `That ${label} is empty. Please choose the right file.`;
@@ -60,7 +76,7 @@ export function describeImageProblem(
 /** The message to show for a file the person has just chosen, or null when it can be used. */
 export function validateChosenImage(
   file: { type: string; size: number },
-  kind: ProfileImageKind,
+  kind: ImageKind,
 ): string | null {
   const problem = checkProfileImage(file, kind, MAX_SOURCE_IMAGE_BYTES);
   return problem

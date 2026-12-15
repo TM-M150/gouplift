@@ -1,5 +1,6 @@
 import {
   MAX_SOURCE_IMAGE_BYTES,
+  PHOTOS,
   PROFILE_IMAGES,
   describeImageProblem,
   type ProfileImageKind,
@@ -28,17 +29,13 @@ export type PhotoSpec = {
  * 2000 pixels, so it is a little larger than an organization banner.
  */
 export const COVER_PHOTO: PhotoSpec = {
-  label: "cover photo",
-  maxBytes: 5 * MB,
-  maxSide: 1920,
+  ...PHOTOS.cover,
   smallEnough: 1 * MB,
 };
 
 /** A person's profile photo. It is shown at 128 pixels at the most, so 512 is sharp on any screen. */
 export const PROFILE_PHOTO: PhotoSpec = {
-  label: "profile photo",
-  maxBytes: 5 * MB,
-  maxSide: 512,
+  ...PHOTOS.profile,
   smallEnough: 200 * 1024,
 };
 

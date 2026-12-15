@@ -64,10 +64,13 @@ export function describeFileProblem(
 
 /**
  * Whether a stored file already belongs to something: an organization's
- * documents or its logo or banner, an individual fundraiser's KYC documents or
- * a payout account's proof. Anything that decides a file is "unclaimed"
- * (registering it, sweeping it) has to ask this, so a file attached to one
- * kind of submission is never mistaken for a stray.
+ * documents or its logo or banner, an individual fundraiser's KYC documents, a
+ * payout account's proof, a person's profile photo or a fundraiser's cover
+ * photo. Anything that decides a file is "unclaimed" (registering it, sweeping
+ * it) has to ask this, so a file attached to one kind of submission is never
+ * mistaken for a stray. Photos matter most: their addresses are public, so
+ * without this anyone could register someone else's photo as their own upload
+ * and have the clean-up delete it.
  */
 export async function isStorageAttached(
   ctx: QueryCtx | MutationCtx,
@@ -79,6 +82,8 @@ export async function isStorageAttached(
     payoutProof,
     organizationLogo,
     organizationBanner,
+    profilePhoto,
+    coverPhoto,
   ] = await Promise.all([
     ctx.db
       .query("organizationDocuments")
@@ -102,13 +107,25 @@ export async function isStorageAttached(
         q.eq("heroImageStorageId", storageId),
       )
       .first(),
+    ctx.db
+      .query("users")
+      .withIndex("by_imageStorageId", (q) => q.eq("imageStorageId", storageId))
+      .first(),
+    ctx.db
+      .query("fundraisers")
+      .withIndex("by_coverImageStorageId", (q) =>
+        q.eq("coverImageStorageId", storageId),
+      )
+      .first(),
   ]);
   return (
     organizationDocument !== null ||
     kycDocument !== null ||
     payoutProof !== null ||
     organizationLogo !== null ||
-    organizationBanner !== null
+    organizationBanner !== null ||
+    profilePhoto !== null ||
+    coverPhoto !== null
   );
 }
 
