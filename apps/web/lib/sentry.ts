@@ -22,6 +22,16 @@ const APP_ENV = process.env.NEXT_PUBLIC_APP_ENV ?? "development";
 // Names of the integrations Sentry adds on its own that report sessions.
 const VISIT_REPORTING = new Set(["BrowserSession", "ProcessSession"]);
 
+/**
+ * Sentry's own list of integrations without the two that report visits. The
+ * server adds one of its own to this (sentry.server.config.ts).
+ */
+export function withoutVisitReporting<T extends { name: string }>(
+  integrations: T[],
+): T[] {
+  return integrations.filter(({ name }) => !VISIT_REPORTING.has(name));
+}
+
 export const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN || DEFAULT_DSN;
 
 // On the live site only. Preview deployments and laptops stay quiet so they
@@ -59,8 +69,7 @@ export const sentryOptions: SentryOptions = {
   // Sentry also reports on visits, not only on errors: once the live site has
   // a release name, the browser pings Sentry on every page view with the
   // visitor's browser type. Those two are switched off.
-  integrations: (defaults) =>
-    defaults.filter(({ name }) => !VISIT_REPORTING.has(name)),
+  integrations: withoutVisitReporting,
   // Scrubs every event, and drops the errors of scrapers that run the site in
   // a headless engine, which only look like bugs (see lib/sentry-scrub.ts).
   beforeSend: prepareEvent,
