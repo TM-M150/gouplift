@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { COUNTY_CHOICES, FUNDRAISER_TYPE_CHOICES } from "./form-questions";
+import { useDocumentUpload } from "@/components/web/kyc/use-document-upload";
 import {
   countyProblem,
   isKenyaCounty,
@@ -38,7 +39,10 @@ interface EditFundraiserFormProps {
 export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
   const router = useRouter();
   const updateFundraiser = useMutation(api.fundraiser.updateFundraiser);
-  const generateUploadUrl = useMutation(api.users.generateUploadUrl);
+  // The photo goes through the checked upload flow: upload, then register, so
+  // the server confirms it is a real picture of an allowed size before the
+  // fundraiser is saved with it.
+  const { upload } = useDocumentUpload();
 
   const [title, setTitle] = React.useState(fundraiser.title);
   const [tagline, setTagline] = React.useState(fundraiser.tagline ?? "");
@@ -149,20 +153,7 @@ export function EditFundraiserForm({ fundraiser }: EditFundraiserFormProps) {
     try {
       let coverImageStorageId: Id<"_storage"> | undefined;
 
-      if (coverFile) {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": coverFile.type },
-          body: coverFile,
-        });
-        if (!result.ok)
-          throw new Error("The cover photo upload failed. Please try again.");
-        const { storageId } = (await result.json()) as {
-          storageId: Id<"_storage">;
-        };
-        coverImageStorageId = storageId;
-      }
+      if (coverFile) coverImageStorageId = await upload(coverFile);
 
       await updateFundraiser({
         fundraiserId: fundraiser._id,

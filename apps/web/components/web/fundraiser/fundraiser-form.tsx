@@ -54,6 +54,7 @@ import { Id } from "@gouplift/backend/dataModel";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
+import { useDocumentUpload } from "@/components/web/kyc/use-document-upload";
 import {
   COVER_PHOTO,
   checkChosenPhoto,
@@ -221,7 +222,9 @@ function FundraiserFormBody({
 }) {
   const router = useRouter();
   const createFundraiser = useMutation(api.fundraiser.createFundraiser);
-  const generateUploadUrl = useMutation(api.users.generateUploadUrl);
+  // The cover photo goes through the checked upload flow: upload, then
+  // register, so the server confirms it is a real picture of an allowed size.
+  const { upload } = useDocumentUpload();
   // Signed out, there are no organizations of the person's own to list.
   const myOrganizations = useQuery(
     api.organizations.listMyOrganizations,
@@ -489,19 +492,7 @@ function FundraiserFormBody({
       let coverImageStorageId: Id<"_storage"> | undefined;
 
       if (parsed.data.coverImageFile) {
-        const uploadUrl = await generateUploadUrl();
-        const result = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": parsed.data.coverImageFile.type },
-          body: parsed.data.coverImageFile,
-        });
-        if (!result.ok) {
-          throw new Error("The cover photo upload failed. Please try again.");
-        }
-        const { storageId } = (await result.json()) as {
-          storageId: Id<"_storage">;
-        };
-        coverImageStorageId = storageId;
+        coverImageStorageId = await upload(parsed.data.coverImageFile);
       }
 
       await createFundraiser({

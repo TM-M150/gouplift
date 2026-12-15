@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { Upload, Loader2, EyeOff, Eye, Info } from "lucide-react";
-import { useAction, useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "@gouplift/backend/api";
 import { authClient } from "@/lib/auth-client";
 
@@ -34,6 +35,7 @@ import {
   checkChosenPhoto,
   preparePhoto,
 } from "@/lib/image-resize";
+import { useDocumentUpload } from "@/components/web/kyc/use-document-upload";
 
 /**
  * Who you are, on the deep green band at the top of the profile page: photo,
@@ -50,8 +52,10 @@ export function ProfileCard() {
   );
   const profile = useQuery(api.users.getCurrentUserProfile);
   const updateProfile = useMutation(api.users.updateProfile);
-  const generateUploadUrl = useMutation(api.users.generateUploadUrl);
-  const processImage = useAction(api.users.processProfileImageAction);
+  // The photo goes through the checked upload flow: upload, then register, then
+  // save it as the profile photo. The server checks it at each step.
+  const { upload } = useDocumentUpload();
+  const setProfileImage = useMutation(api.users.setProfileImage);
 
   const { name = "" } = currentUser ?? {};
   const avatarUrl = profile?.image || currentUser?.image || "";
@@ -114,21 +118,20 @@ export function ProfileCard() {
     }
 
     try {
-      const postUrl = await generateUploadUrl();
-
-      const result = await fetch(postUrl, {
-        method: "POST",
-        headers: { "Content-Type": photo.type },
-        body: photo,
-      });
-      if (!result.ok) throw new Error("Upload failed");
-
-      const { storageId } = await result.json();
-      await processImage({ storageId });
+      const storageId = await upload(photo);
+      await setProfileImage({ storageId });
 
       toast.success("Profile photo updated!");
-    } catch {
-      toast.error("Failed to update photo. Please try again.");
+    } catch (error) {
+      // The server's own message says what is wrong with the photo, when it is
+      // the photo that is the problem.
+      toast.error(
+        error instanceof ConvexError
+          ? String(error.data)
+          : error instanceof Error
+            ? error.message
+            : "Failed to update photo. Please try again.",
+      );
     } finally {
       setIsUploadingImage(false);
     }

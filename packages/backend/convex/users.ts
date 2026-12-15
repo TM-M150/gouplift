@@ -1,8 +1,9 @@
 import { ConvexError, v } from "convex/values";
-import { action, internalMutation, mutation, query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import { claimRegisteredImage, deleteStoredImage } from "./lib/profileImages";
+import { getCurrentUserDoc } from "./lib/staff";
 import { profileSchema } from "@gouplift/shared/validations/profile";
-import { internal } from "./_generated/api";
 
 export const getCurrentUser = query({
   args: {},
@@ -205,57 +206,32 @@ export const getUserById = query({
   },
 });
 
-export const generateUploadUrl = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
-    if (!authUser) {
-      throw new ConvexError("You must be signed in to upload a photo");
-    }
-    return await ctx.storage.generateUploadUrl();
-  },
-});
-
-export const saveProfileImage = internalMutation({
-  args: {
-    authUserId: v.string(),
-    storageId: v.id("_storage"),
-    url: v.string(),
-  },
-  handler: async (ctx, { authUserId, storageId, url }) => {
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_authUserId", (q) => q.eq("authUserId", authUserId))
-      .unique();
-    if (!user) throw new ConvexError("Profile not found");
-
-    if (user.imageStorageId) {
-      await ctx.storage.delete(user.imageStorageId);
-    }
-
-    await ctx.db.patch(user._id, {
-      image: url,
-      imageStorageId: storageId,
-      updatedAt: Date.now(),
-    });
-  },
-});
-
-export const processProfileImageAction = action({
+// A profile photo goes through the checked upload flow in documentUploads.ts:
+// the browser asks for an upload URL there, uploads the file and registers it,
+// then calls this with the file's id. Claiming it checks the file is theirs and
+// is really a picture of an allowed type and size, so nobody can save another
+// person's file (or anything that isn't a picture) as their photo.
+export const setProfileImage = mutation({
   args: { storageId: v.id("_storage") },
-  handler: async (ctx, { storageId }) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
-    if (!authUser) {
+  handler: async (ctx, { storageId }): Promise<string> => {
+    const user = await getCurrentUserDoc(ctx);
+    if (!user) {
       throw new ConvexError("You must be signed in to upload a photo");
+    }
+
+    if (storageId !== user.imageStorageId) {
+      await claimRegisteredImage(ctx, user._id, storageId, "profile");
+      // The photo it replaces is no longer used.
+      await deleteStoredImage(ctx, user.imageStorageId);
     }
 
     const url = await ctx.storage.getUrl(storageId);
     if (!url) throw new ConvexError("Upload failed, please try again");
 
-    await ctx.runMutation(internal.users.saveProfileImage, {
-      authUserId: authUser._id,
-      storageId,
-      url,
+    await ctx.db.patch(user._id, {
+      image: url,
+      imageStorageId: storageId,
+      updatedAt: Date.now(),
     });
 
     return url;

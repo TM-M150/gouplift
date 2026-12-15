@@ -75,7 +75,10 @@ export default defineSchema({
     // lookup for ADMIN or MODERATOR reads only the few who hold one. Adding it
     // makes Convex index the existing users once, which is quick while the table
     // is small; on a table of hundreds of thousands add it with `staged: true`.
-    .index("by_role", ["role"]),
+    .index("by_role", ["role"])
+    // Asks whether a stored file is somebody's profile photo, so an uploaded
+    // file is never mistaken for a stray (lib/documentFiles.ts).
+    .index("by_imageStorageId", ["imageStorageId"]),
 
   follows: defineTable({
     followerId: v.string(),
@@ -167,6 +170,8 @@ export default defineSchema({
       "status",
       "isPrivate",
     ])
+    // Same question for cover photos (lib/documentFiles.ts).
+    .index("by_coverImageStorageId", ["coverImageStorageId"])
     .searchIndex("search_title", {
       searchField: "title",
       filterFields: ["status", "isPrivate"],
