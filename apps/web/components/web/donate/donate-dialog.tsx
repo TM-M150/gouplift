@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useAction, useQuery } from "convex/react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { api } from "@gouplift/backend/api";
 import type { Id } from "@gouplift/backend/dataModel";
 import {
@@ -10,7 +11,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -29,23 +29,34 @@ const MAX_MESSAGE_LENGTH = 300;
 
 type Provider = "SASAPAY" | "PAYPAL";
 
-interface DonateButtonProps {
+/**
+ * What joins a donate button to the dialog it opens. The dialog is drawn once
+ * and any number of buttons can open it, so the donate buttons on a phone (the
+ * one up by the title, the bar that follows the page, the one in the card)
+ * all open the same form, with whatever the donor has typed so far.
+ */
+export type DonateHandle = DialogPrimitive.Handle<unknown>;
+
+export function createDonateHandle(): DonateHandle {
+  return DialogPrimitive.createHandle();
+}
+
+interface DonateDialogProps {
   fundraiserId: Id<"fundraisers">;
-  disabled?: boolean;
+  handle: DonateHandle;
   // Where the donor came from, recorded on the donation. Leave out for a
   // normal visit to the fundraiser page.
   source?: "WEB" | "EMBED";
 }
 
-export function DonateButton({
+export function DonateDialog({
   fundraiserId,
-  disabled,
+  handle,
   source,
-}: DonateButtonProps) {
+}: DonateDialogProps) {
   const startDonationCheckout = useAction(api.donations.startDonationCheckout);
   const startPayPalCheckout = useAction(api.paypal.startPayPalCheckout);
 
-  const [open, setOpen] = React.useState(false);
   const [provider, setProvider] = React.useState<Provider>("SASAPAY");
   const [amount, setAmount] = React.useState<number | "">("");
   // Null until the donor types in the box, so that until then it shows the
@@ -127,12 +138,7 @@ export function DonateButton({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={<Button className="w-full" size="lg" disabled={disabled} />}
-      >
-        {disabled ? "Donations closed" : "Donate now"}
-      </DialogTrigger>
+    <Dialog handle={handle}>
       {/* Taller than a short phone screen once the options are shown, so it
           scrolls inside the screen instead of running off the top and bottom. */}
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-sm">
