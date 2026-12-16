@@ -1,23 +1,44 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# GoUplift
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+A for-profit crowdfunding platform for Kenya. Next.js 16 (App Router), Convex,
+better-auth, zod 4, and shadcn components built on Base UI.
 
-<!-- BEGIN:convex-agent-rules -->
+## Where things are
 
-## This is NOT the Convex you know
+- `apps/web`: the website. `@/` means `apps/web/`.
+- `apps/mobile`: a placeholder. There is no mobile app yet.
+- `packages/backend`: the Convex backend. Its tests (`convex/*.test.ts`) use
+  `convex-test`, with `./auth` mocked.
+- `packages/shared`: rules, zod schemas and constants used by both the website
+  and the backend, imported as `@gouplift/shared/<file>`. It is plain
+  TypeScript: it may import only its own files, `zod` and `convex/values`
+  (ESLint enforces this, see `packages/shared/eslint-rules.mjs`).
 
-<!-- prettier-ignore -->
-This version of Convex may differ from your training data: APIs, conventions and
-recommended components may all have changed. Before writing any Convex code,
-read `node_modules/convex/docs/what-to-use-when.md` first, then the relevant
-guide in `node_modules/convex/docs/`. They match the installed version.
+## Rules
 
-`node_modules/convex/docs/index.md` lists every page.
+- **Base UI, not Radix: never use `asChild`.** It does nothing here. Use the
+  `render` prop instead, for example `<Button render={<Link href="/x" />}>`.
+- **Next.js and Convex here are newer than what you know.** Before writing
+  Next.js code, read the relevant guide in `node_modules/next/dist/docs/`.
+  Before writing Convex code, read `node_modules/convex/docs/what-to-use-when.md`
+  and then the guide it points to. They match the installed versions.
+- Comments are short and say why, not what.
+- Never commit `.env*` files.
 
-`npx convex dev` adds this block back if it's removed, so commit it with your
-work.
+## Before you open a pull request
 
-<!-- To turn this off, run npx convex ai-files disable. -->
-<!-- END:convex-agent-rules -->
+Node 26 (`.nvmrc`). CI runs the first three; run all four.
+
+```
+npm run typecheck
+npx eslint --max-warnings 0
+npm test
+npm run format:check
+```
+
+## Files that tools write
+
+`apps/web/AGENTS.md` is written by `next dev` and `packages/backend/AGENTS.md`
+by `convex dev`. They hold each tool's own notes, and each tool puts them back
+if they are removed. Don't edit them by hand; if one changes, commit the change.
+Each has a `CLAUDE.md` next to it that points to it.
