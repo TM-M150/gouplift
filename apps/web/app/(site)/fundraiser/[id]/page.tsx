@@ -182,10 +182,10 @@ export default async function FundraiserPage({
   if (!fundraiser) {
     if (await loadUnderReview(id)) {
       return (
-        <main className="min-h-screen max-w-5xl mx-auto w-full pt-24 px-4 pb-16">
+        <div className="min-h-screen max-w-5xl mx-auto w-full pt-24 px-4 pb-16">
           {donationId && <DonationStatusBanner donationId={donationId} />}
           <UnderReviewNotice fundraiserId={id as Id<"fundraisers">} />
-        </main>
+        </div>
       );
     }
     notFound();
@@ -239,7 +239,7 @@ export default async function FundraiserPage({
           : null;
 
   return (
-    <main className="min-h-screen max-w-5xl mx-auto w-full pt-24 px-4 pb-16">
+    <div className="min-h-screen max-w-5xl mx-auto w-full pt-24 px-4 pb-16">
       {/* For a fundraiser anyone can open: what the page says, nothing about
           the people involved. A private or suspended one gets none. */}
       {canShare && (
@@ -444,6 +444,6 @@ export default async function FundraiserPage({
       </DonateProvider>
 
       <DonationPopup fundraiserId={fundraiser._id} ownDonationId={donationId} />
-    </main>
+    </div>
   );
 }

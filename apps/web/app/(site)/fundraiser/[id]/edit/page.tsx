@@ -25,18 +25,18 @@ export default function EditFundraiserPage() {
 
   if (currentUser === undefined || fundraiser === undefined) {
     return (
-      <main className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16">
+      <div className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16">
         <Skeleton className="mb-6 h-8 w-64" />
         <Skeleton className="h-96 w-full" />
-      </main>
+      </div>
     );
   }
 
   if (fundraiser === null) {
     return (
-      <main className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16 text-center">
+      <div className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16 text-center">
         <h1 className="text-2xl font-semibold">Fundraiser not found</h1>
-      </main>
+      </div>
     );
   }
 
@@ -44,29 +44,29 @@ export default function EditFundraiserPage() {
 
   if (!isOwner) {
     return (
-      <main className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16 text-center">
+      <div className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16 text-center">
         <h1 className="text-2xl font-semibold">
           You don&apos;t have access to this page
         </h1>
-      </main>
+      </div>
     );
   }
 
   if (LOCKED_STATUSES.has(fundraiser.status)) {
     return (
-      <main className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16 text-center">
+      <div className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16 text-center">
         <h1 className="text-2xl font-semibold">
           This fundraiser can no longer be edited
         </h1>
         <p className="mt-2 text-muted-foreground">
           Its status is {fundraiser.status.toLowerCase()}.
         </p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16">
+    <div className="min-h-screen max-w-3xl mx-auto w-full pt-24 px-4 pb-16">
       <h1 className="mb-8 text-3xl font-semibold">Edit fundraiser</h1>
       <ExtendEndDate
         fundraiserId={fundraiser._id}
@@ -74,6 +74,6 @@ export default function EditFundraiserPage() {
         endDate={fundraiser.endDate}
       />
       <EditFundraiserForm fundraiser={fundraiser} />
-    </main>
+    </div>
   );
 }

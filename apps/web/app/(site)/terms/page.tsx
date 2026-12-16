@@ -130,7 +130,7 @@ export default function TermsOfServicePage() {
   });
 
   return (
-    <main className="min-h-screen pt-24 px-4 pb-16 bg-background">
+    <div className="min-h-screen pt-24 px-4 pb-16 bg-background">
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
         {/* Header */}
         <header className="mx-auto mb-12 max-w-4xl">
@@ -215,7 +215,7 @@ export default function TermsOfServicePage() {
                   <Separator className="mb-3" />
 
                   <ScrollArea className="h-[calc(100vh-180px)] pr-4">
-                    <nav>
+                    <nav aria-label="On this page">
                       <ul className="space-y-1">
                         {headings.map((heading) => (
                           <li key={heading.id}>
@@ -243,6 +243,6 @@ export default function TermsOfServicePage() {
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
