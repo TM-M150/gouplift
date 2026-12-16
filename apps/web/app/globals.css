@@ -34,6 +34,7 @@
   --color-mint: var(--mint);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-ink: var(--secondary-ink);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
@@ -71,7 +72,9 @@
   --secondary: oklch(0.7393 0.2018 150.07);
   --secondary-foreground: oklch(0 0 0);
   --muted: oklch(0.97 0.001 106.424);
-  --muted-foreground: oklch(0.553 0.013 58.071);
+  /* Greyed text on --muted (a placeholder, a caption) needs 4.5:1 to be read
+     comfortably; the shade this replaced was 4.4:1 on it. */
+  --muted-foreground: oklch(0.54 0.013 58.071);
   --accent: oklch(0.7393 0.2018 150.07);
   --accent-foreground: oklch(0.987 0.022 95.277);
   --destructive: oklch(0.577 0.245 27.325);
@@ -87,7 +90,10 @@
   /* A light tint of the brand green, for section backgrounds and icon chips.
      Brand colours: --primary is the deep forest green of the logo, --secondary
      the bright green of the logo. Bright green is too light for text on white
-     (2.1:1), so use it as a fill with --primary text on top (7.2:1). */
+     (2.1:1), so use it as a fill with --primary text on top (7.2:1). Where it
+     has to be a text colour on white (the LIFT in the logo), use --secondary-ink:
+     the same green, deeper, 3.5:1, enough for large text only. */
+  --secondary-ink: oklch(0.61 0.16 150.07);
   --mint: oklch(0.97 0.025 152);
   /* The organization dashboard's sidebar is always the logo's deep green with
      the bright green marking where you are, in light and dark alike. */

@@ -5,6 +5,8 @@ import { Footer } from "@/components/web/footer";
 /**
  * The header and footer around every public page. Shared by the public layout
  * and by the 404 page, which sits outside that layout and needs the same frame.
+ * It supplies the page's <main>, so a page inside it uses a plain div: two
+ * <main>s on one page confuse screen readers.
  */
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (

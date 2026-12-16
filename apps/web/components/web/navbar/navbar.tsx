@@ -44,7 +44,7 @@ export function Navbar({ children }: { children?: React.ReactNode }) {
 
   return (
     <header>
-      <nav className="bg-background fixed top-0 z-20 w-full border-b">
+      <div className="bg-background fixed top-0 z-20 w-full border-b">
         <div className="mx-auto max-w-7xl px-6">
           <div className="relative flex flex-wrap items-center justify-between py-4">
             <div className="flex w-full justify-between lg:w-auto">
@@ -57,7 +57,7 @@ export function Navbar({ children }: { children?: React.ReactNode }) {
 
                 <span className="hidden text-4xl font-extrabold tracking-tight sm:inline">
                   <span className="text-primary">GOUP</span>
-                  <span className="text-secondary">LIFT</span>
+                  <span className="text-secondary-ink">LIFT</span>
                 </span>
               </Link>
 
@@ -128,7 +128,7 @@ export function Navbar({ children }: { children?: React.ReactNode }) {
 
             {/* Desktop Navigation Menu */}
             <div className="absolute inset-0 m-auto size-fit max-lg:hidden">
-              <NavigationMenu align="center">
+              <NavigationMenu align="center" aria-label="Main">
                 <NavigationMenuList>
                   <NavigationSection
                     triggerLabel="Donate"
@@ -163,7 +163,7 @@ export function Navbar({ children }: { children?: React.ReactNode }) {
         </div>
         {/* Anything that belongs directly under the bar, and moves with it. */}
         {children}
-      </nav>
+      </div>
     </header>
   );
 }
