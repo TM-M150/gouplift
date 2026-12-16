@@ -17,7 +17,7 @@
     "@convex-dev/better-auth": "^0.13.1",
     "@gouplift/backend": "*",
     "@gouplift/shared": "*",
-    "@hookform/resolvers": "^5.5.7",
+    "@hookform/resolvers": "^7.0.20",
     "@marsidev/react-turnstile": "^1.7.0",
     "@sentry/nextjs": "^11.27.0",
     "@shadcn/react": "^0.3.0",
