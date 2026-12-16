@@ -10,7 +10,14 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/web/json-ld";
 import { DonationStatusBanner } from "@/components/web/donate/donation-status-banner";
-import { DonateButton } from "@/components/web/donate/donate-button";
+import {
+  DonateProvider,
+  DonateTrigger,
+} from "@/components/web/donate/donate-provider";
+import {
+  MobileDonateBar,
+  MobileDonateSummary,
+} from "@/components/web/donate/mobile-donate";
 import { DonationPopup } from "@/components/web/fundraiser/donation-popup";
 import { EditFundraiserButton } from "@/components/web/fundraiser/edit-fundraiser-button";
 import { FundraiserComments } from "@/components/web/fundraiser/fundraiser-comments";
@@ -265,114 +272,78 @@ export default async function FundraiserPage({
           }
         />
       )}
-      {/* grid-cols-1, not the implicit auto column: that one grows to fit its
-          widest unbreakable content (a long link in an update, say), and the
-          whole page then scrolls sideways on a phone. */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <section className="space-y-6 lg:col-span-2">
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
-            {fundraiser.coverImageUrl ? (
-              <Image
-                src={fundraiser.coverImageUrl}
-                alt={fundraiser.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                priority
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                No photo
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{formatType(fundraiser.type)}</Badge>
-              {showStatusBadge && (
-                <Badge variant="outline">
-                  {STATUS_LABELS[status] ?? status}
-                </Badge>
+      <DonateProvider
+        fundraiserId={fundraiser._id}
+        // The embed widget links here with ?source=embed. This only labels the
+        // donation; it grants nothing.
+        source={source === "embed" ? "EMBED" : undefined}
+      >
+        {/* grid-cols-1, not the implicit auto column: that one grows to fit its
+            widest unbreakable content (a long link in an update, say), and the
+            whole page then scrolls sideways on a phone. */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <section className="space-y-6 lg:col-span-2">
+            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
+              {fundraiser.coverImageUrl ? (
+                <Image
+                  src={fundraiser.coverImageUrl}
+                  alt={fundraiser.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  priority
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                  No photo
+                </div>
               )}
             </div>
 
-            <PayoutVerificationNotice
-              creatorId={fundraiser.creatorId}
-              organizationId={fundraiser.organizationId}
-            />
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="secondary">{formatType(fundraiser.type)}</Badge>
+                {showStatusBadge && (
+                  <Badge variant="outline">
+                    {STATUS_LABELS[status] ?? status}
+                  </Badge>
+                )}
+              </div>
 
-            <WithdrawNotice
-              fundraiserId={fundraiser._id}
-              creatorId={fundraiser.creatorId}
-            />
+              <PayoutVerificationNotice
+                creatorId={fundraiser.creatorId}
+                organizationId={fundraiser.organizationId}
+              />
 
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                {fundraiser.title}
-              </h1>
-
-              <EditFundraiserButton
+              <WithdrawNotice
                 fundraiserId={fundraiser._id}
                 creatorId={fundraiser.creatorId}
               />
-            </div>
 
-            {fundraiser.tagline && (
-              <p className="text-lg text-muted-foreground">
-                {fundraiser.tagline}
-              </p>
-            )}
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                  {fundraiser.title}
+                </h1>
 
-            {metaLine && (
-              <p className="text-sm text-muted-foreground">{metaLine}</p>
-            )}
+                <EditFundraiserButton
+                  fundraiserId={fundraiser._id}
+                  creatorId={fundraiser.creatorId}
+                />
+              </div>
 
-            {organization && (
-              <FundraiserOrganization
-                organization={organization}
-                label={
-                  fundraiser.beneficiaryType === "ORGANIZATION"
-                    ? "Raising funds for"
-                    : "Organized by"
-                }
-              />
-            )}
+              {fundraiser.tagline && (
+                <p className="text-lg text-muted-foreground">
+                  {fundraiser.tagline}
+                </p>
+              )}
 
-            {/* On a phone the donate card is below the whole story, so the
-                share row is here too. The desktop one is in the card. */}
-            {canShare && (
-              <ShareFundraiser
-                layout="inline"
-                title={fundraiser.title}
-                url={shareUrl}
-                className="pt-1 lg:hidden"
-              />
-            )}
-          </div>
+              {metaLine && (
+                <p className="text-sm text-muted-foreground">{metaLine}</p>
+              )}
 
-          <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
-            {fundraiser.story}
-          </p>
-
-          <FundraiserUpdates
-            fundraiserId={fundraiser._id}
-            creatorId={fundraiser.creatorId}
-            canPost={UPDATE_POSTING_STATUSES.has(fundraiser.status)}
-            hasDonors={fundraiser.donorCount > 0}
-          />
-
-          <FundraiserComments
-            fundraiserId={fundraiser._id}
-            creatorId={fundraiser.creatorId}
-          />
-        </section>
-
-        <section className="lg:col-span-1">
-          {/* Sticky as one piece, so the report link stays under the card. */}
-          <div className="sticky top-20 space-y-3">
-            <Card className="py-6">
-              <CardContent className="space-y-4">
+              {/* The card these figures and Donate are in on a wide screen is
+                below the whole story on a phone, so they are here too. */}
+              <MobileDonateSummary disabled={status !== "ACTIVE"}>
                 <LiveFundraiserStats
                   fundraiserId={fundraiser._id}
                   initial={activity}
@@ -381,37 +352,96 @@ export default async function FundraiserPage({
                     <p className="text-sm text-muted-foreground">{endNote}</p>
                   )}
                 </LiveFundraiserStats>
+              </MobileDonateSummary>
 
-                <DonateButton
-                  fundraiserId={fundraiser._id}
-                  disabled={status !== "ACTIVE"}
-                  // The embed widget links here with ?source=embed. This only
-                  // labels the donation; it grants nothing.
-                  source={source === "embed" ? "EMBED" : undefined}
+              {organization && (
+                <FundraiserOrganization
+                  organization={organization}
+                  label={
+                    fundraiser.beneficiaryType === "ORGANIZATION"
+                      ? "Raising funds for"
+                      : "Organized by"
+                  }
                 />
+              )}
 
-                {canShare && (
-                  <ShareFundraiser
-                    title={fundraiser.title}
-                    url={shareUrl}
-                    className="border-t pt-4"
-                  />
-                )}
-
-                <RecentDonations
-                  fundraiserId={fundraiser._id}
-                  initial={activity}
+              {/* On a phone the donate card is below the whole story, so the
+                share row is here too. The desktop one is in the card. */}
+              {canShare && (
+                <ShareFundraiser
+                  layout="inline"
+                  title={fundraiser.title}
+                  url={shareUrl}
+                  className="pt-1 lg:hidden"
                 />
-              </CardContent>
-            </Card>
+              )}
+            </div>
 
-            <ReportFundraiser
+            <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
+              {fundraiser.story}
+            </p>
+
+            <FundraiserUpdates
+              fundraiserId={fundraiser._id}
+              creatorId={fundraiser.creatorId}
+              canPost={UPDATE_POSTING_STATUSES.has(fundraiser.status)}
+              hasDonors={fundraiser.donorCount > 0}
+            />
+
+            <FundraiserComments
               fundraiserId={fundraiser._id}
               creatorId={fundraiser.creatorId}
             />
-          </div>
-        </section>
-      </div>
+          </section>
+
+          <section className="lg:col-span-1">
+            {/* Sticky as one piece, so the report link stays under the card. */}
+            <div className="sticky top-20 space-y-3">
+              <Card className="py-6">
+                <CardContent className="space-y-4">
+                  {/* On a phone these are up by the title instead. */}
+                  <div className="hidden space-y-4 lg:block">
+                    <LiveFundraiserStats
+                      fundraiserId={fundraiser._id}
+                      initial={activity}
+                    >
+                      {endNote && (
+                        <p className="text-sm text-muted-foreground">
+                          {endNote}
+                        </p>
+                      )}
+                    </LiveFundraiserStats>
+
+                    <DonateTrigger disabled={status !== "ACTIVE"} />
+                  </div>
+
+                  {canShare && (
+                    <ShareFundraiser
+                      title={fundraiser.title}
+                      url={shareUrl}
+                      className="lg:border-t lg:pt-4"
+                    />
+                  )}
+
+                  <RecentDonations
+                    fundraiserId={fundraiser._id}
+                    initial={activity}
+                  />
+                </CardContent>
+              </Card>
+
+              <ReportFundraiser
+                fundraiserId={fundraiser._id}
+                creatorId={fundraiser.creatorId}
+              />
+            </div>
+          </section>
+        </div>
+
+        {status === "ACTIVE" && (
+          <MobileDonateBar fundraiserId={fundraiser._id} initial={activity} />
+        )}
+      </DonateProvider>
 
       <DonationPopup fundraiserId={fundraiser._id} ownDonationId={donationId} />
     </main>

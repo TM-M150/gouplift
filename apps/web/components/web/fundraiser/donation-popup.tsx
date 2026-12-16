@@ -83,12 +83,14 @@ export function DonationPopup({
   const popup = state.popup;
   if (!popup) return null;
 
+  // On a phone the donate bar runs along the bottom of the screen, so this
+  // sits above it.
   return (
     <div
       key={popup.id}
       role="status"
       aria-live="polite"
-      className="fixed inset-x-4 bottom-4 z-40 rounded-2xl border bg-card p-4 text-card-foreground shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none sm:right-auto sm:w-80"
+      className="fixed inset-x-4 bottom-24 z-40 lg:bottom-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none sm:right-auto sm:w-80"
     >
       <button
         type="button"
