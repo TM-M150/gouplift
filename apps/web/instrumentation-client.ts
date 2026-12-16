@@ -5,6 +5,10 @@
 import * as Sentry from "@sentry/nextjs";
 import { sentryOptions } from "./lib/sentry";
 
-Sentry.init(sentryOptions);
+// `tunnel: true` sends the errors to our own server, which passes them on to
+// Sentry, so an ad-blocker that blocks requests to Sentry can't drop them. The
+// server's half is serveTunnelIntegration() in sentry.server.config.ts. Only the
+// browser has a tunnel, so it is set here and not in the shared settings.
+Sentry.init({ ...sentryOptions, tunnel: true });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

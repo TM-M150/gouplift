@@ -3,6 +3,16 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
-import { sentryOptions } from "./lib/sentry";
+import { sentryOptions, withoutVisitReporting } from "./lib/sentry";
 
-Sentry.init(sentryOptions);
+// serveTunnelIntegration() lets this server pass on the errors the browser
+// sends to it (`tunnel: true` in instrumentation-client.ts). It forwards only
+// the error report, for our own Sentry project, and none of the visitor's
+// headers such as cookies.
+Sentry.init({
+  ...sentryOptions,
+  integrations: (defaults) => [
+    ...withoutVisitReporting(defaults),
+    Sentry.serveTunnelIntegration(),
+  ],
+});

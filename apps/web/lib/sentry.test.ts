@@ -113,9 +113,30 @@ describe("the files that start Sentry", () => {
   it("all use the shared settings, and none sets its own", () => {
     expect(Object.keys(rootFiles)).toHaveLength(3);
     for (const [file, text] of Object.entries(rootFiles)) {
-      expect(text, file).toContain("Sentry.init(sentryOptions)");
+      expect(text, file).toMatch(/\.\.\.sentryOptions|\(sentryOptions\)/);
       expect(text, file).not.toMatch(/dsn:|replayIntegration|tracesSampleRate/);
     }
+  });
+
+  // The browser sends its errors to our server, which passes them on, so an
+  // ad-blocker can't drop them. Each half does nothing without the other.
+  it("sets up both halves of the tunnel, and only in the browser and server", () => {
+    const file = (name: string) =>
+      Object.entries(rootFiles).find(([path]) => path.endsWith(name))?.[1] ??
+      "";
+    // The code itself, not a comment that mentions it.
+    expect(file("instrumentation-client.ts")).toMatch(
+      /^Sentry\.init\(\{\s*\.\.\.sentryOptions,\s*tunnel: true\s*\}\);$/m,
+    );
+    expect(file("sentry.server.config.ts")).toMatch(
+      /^\s+Sentry\.serveTunnelIntegration\(\),$/m,
+    );
+    expect(file("sentry.edge.config.ts")).not.toMatch(/tunnel/i);
+  });
+
+  it("leaves the tunnel out of the shared settings", async () => {
+    const { sentryOptions } = await load();
+    expect(sentryOptions.tunnel).toBeUndefined();
   });
 
   // Sentry's setup wizard adds a page and a route that throw an error whenever
