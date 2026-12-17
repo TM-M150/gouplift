@@ -49,15 +49,17 @@ They live in two places, matching the two folders that use them.
 
 Run these from the repository root.
 
-| Command                       | What it does                                    |
-| ----------------------------- | ----------------------------------------------- |
-| `npm run dev`                 | Starts the website locally                      |
-| `npm run dev:backend`         | Keeps the Convex backend in sync (`convex dev`) |
-| `npm run build` / `npm start` | Production build and server of the website      |
-| `npm run typecheck`           | TypeScript, in every package                    |
-| `npm run lint`                | ESLint, on every package                        |
-| `npm run format`              | Formats the code (Prettier)                     |
-| `npm test`                    | Runs the tests of every package                 |
+| Command                                          | What it does                                    |
+| ------------------------------------------------ | ----------------------------------------------- |
+| `npm run dev`                                    | Starts the website locally                      |
+| `npm run dev:backend`                            | Keeps the Convex backend in sync (`convex dev`) |
+| `npm run build` / `npm start`                    | Production build and server of the website      |
+| `npm run typecheck`                              | TypeScript, in every package                    |
+| `npm run lint`                                   | ESLint, on every package                        |
+| `npm run format`                                 | Formats the code (Prettier)                     |
+| `npm test`                                       | Runs the tests of every package                 |
+| `npm install convex@latest -w @gouplift/backend` | Updates Convex Backend                          |
+| `npx convex ai-files update`                     | Updates Convex AI files                         |
 
 Before opening a pull request, run `npm run format`, `npm run typecheck`, `npx eslint --max-warnings 0` and `npm test`. CI runs the last three. It has no build step on purpose: `next build` calls Convex to prerender pages, and Vercel's preview build on each pull request is the build check.
 

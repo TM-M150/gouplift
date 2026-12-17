@@ -21,7 +21,7 @@
     "@convex-dev/better-auth": "^0.13.1",
     "@gouplift/shared": "*",
     "better-auth": "~1.7.29",
-    "convex": "^1.51.1"
+    "convex": "^1.52.0"
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
