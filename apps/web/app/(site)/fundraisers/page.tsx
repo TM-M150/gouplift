@@ -1,11 +1,13 @@
 import { api } from "@gouplift/backend/api";
 import { fetchQuery } from "convex/nextjs";
+import type { FunctionReturnType } from "convex/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/web/json-ld";
 import { breadcrumbsGraph } from "@/lib/structured-data";
 import { FundraiserSearch } from "@/components/web/fundraiser/fundraiser-search";
+import { BrowseFundraisers } from "@/components/web/fundraiser/browse-fundraisers";
 import { FundraiserCard } from "@/components/web/fundraiser/fundraiser-card";
 import {
   formatFundraiserType,
@@ -37,14 +39,16 @@ export default function FundraisersPage() {
 
       <FundraiserSearch>
         <Suspense fallback={<GroupedSkeleton />}>
-          <FundraiserGroups />
+          <FundraiserBrowser />
         </Suspense>
       </FundraiserSearch>
     </div>
   );
 }
 
-async function FundraiserGroups() {
+type Groups = FunctionReturnType<typeof api.fundraiser.listFundraisersByType>;
+
+async function FundraiserBrowser() {
   const groups = await fetchQuery(api.fundraiser.listFundraisersByType, {});
 
   if (groups.length === 0) {
@@ -55,6 +59,16 @@ async function FundraiserGroups() {
     );
   }
 
+  // The chips are the categories that have a section below, in its order.
+  return (
+    <BrowseFundraisers
+      categories={groups.map((group) => group.type)}
+      grouped={<FundraiserGroups groups={groups} />}
+    />
+  );
+}
+
+function FundraiserGroups({ groups }: { groups: Groups }) {
   return (
     <div className="space-y-12">
       {groups.map((group) => (

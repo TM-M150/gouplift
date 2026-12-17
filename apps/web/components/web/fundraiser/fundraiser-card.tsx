@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import Link from "next/link";
+import { describeTimeLeft } from "@gouplift/shared/fundraiser-dates";
 
 const currencyFormatter = new Intl.NumberFormat("en-KE", {
   style: "currency",
@@ -16,12 +17,16 @@ export interface FundraiserCardData {
   donorCount: number;
   location?: string;
   coverImageUrl: string | null;
+  endDate?: number;
 }
 
 export function FundraiserCard({
   fundraiser,
+  now,
 }: {
   fundraiser: FundraiserCardData;
+  /** When given, and the fundraiser has an end date, the card says how long is left. */
+  now?: number;
 }) {
   const progress =
     fundraiser.goalAmount > 0
@@ -79,9 +84,14 @@ export function FundraiserCard({
             </div>
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            {fundraiser.donorCount}{" "}
-            {fundraiser.donorCount === 1 ? "donation" : "donations"}
+          <p className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+            <span>
+              {fundraiser.donorCount}{" "}
+              {fundraiser.donorCount === 1 ? "donation" : "donations"}
+            </span>
+            {now !== undefined && fundraiser.endDate !== undefined && (
+              <span>{describeTimeLeft(fundraiser.endDate, now)}</span>
+            )}
           </p>
         </CardContent>
       </Card>
