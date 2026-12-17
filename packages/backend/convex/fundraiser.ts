@@ -10,6 +10,11 @@ import {
 } from "@gouplift/shared/validations/fundraiser";
 import { endDateProblem, hasEnded } from "@gouplift/shared/fundraiser-dates";
 import { countyProblem } from "@gouplift/shared/constants/kenya-counties";
+import {
+  BROWSE_MAX,
+  fundraiserSortValidator,
+  sortFundraisers,
+} from "@gouplift/shared/fundraiser-browse";
 import { canViewFundraiser } from "./lib/fundraiserAccess";
 import { claimRegisteredImage, deleteStoredImage } from "./lib/profileImages";
 import { loadPublicOrganizationById } from "./lib/publicOrganizations";
@@ -373,6 +378,66 @@ export const listFeaturedFundraisers = query({
           : (fundraiser.coverImage ?? null),
       })),
     );
+  },
+});
+
+/**
+ * The browse page's list when a category or a sort is picked: one flat list,
+ * not the six-per-category groups. The page shows it a dozen at a time, so
+ * this sends up to BROWSE_MAX and says whether there were more. Like the
+ * groups it looks at the 200 newest active public fundraisers, so a sort ranks
+ * those, not every fundraiser ever.
+ *
+ * Queries must not read the clock, so the caller passes `now` (rounded, so
+ * the result stays cacheable) to leave out ones that have ended or haven't
+ * started.
+ */
+export const browseFundraisers = query({
+  args: {
+    // Unknown text matches nothing, the same as a category with no fundraisers.
+    type: v.optional(v.string()),
+    sort: fundraiserSortValidator,
+    now: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const active = await ctx.db
+      .query("fundraisers")
+      .withIndex("by_status", (q) => q.eq("status", "ACTIVE"))
+      .filter((q) =>
+        q.and(
+          q.eq(q.field("isPrivate"), false),
+          q.neq(q.field("isFlagged"), true),
+        ),
+      )
+      .order("desc")
+      .take(SCAN_LIMIT);
+
+    const open = active.filter(
+      (f) =>
+        (args.type === undefined || f.type === args.type) &&
+        (f.startDate === undefined || f.startDate <= args.now) &&
+        (f.endDate === undefined || f.endDate > args.now),
+    );
+    const sorted = sortFundraisers(open, args.sort);
+
+    return {
+      hasMore: sorted.length > BROWSE_MAX,
+      fundraisers: await Promise.all(
+        sorted.slice(0, BROWSE_MAX).map(async (fundraiser) => ({
+          _id: fundraiser._id,
+          title: fundraiser.title,
+          goalAmount: fundraiser.goalAmount,
+          amountRaised: fundraiser.amountRaised,
+          currency: fundraiser.currency,
+          donorCount: fundraiser.donorCount,
+          location: fundraiser.location,
+          endDate: fundraiser.endDate,
+          coverImageUrl: fundraiser.coverImageStorageId
+            ? await ctx.storage.getUrl(fundraiser.coverImageStorageId)
+            : (fundraiser.coverImage ?? null),
+        })),
+      ),
+    };
   },
 });
 
