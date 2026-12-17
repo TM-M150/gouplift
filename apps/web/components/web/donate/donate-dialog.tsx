@@ -18,7 +18,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MAX_DONOR_NAME_LENGTH } from "@gouplift/shared/donation-activity";
+import { ChevronDown } from "lucide-react";
+import {
+  MAX_DONOR_NAME_LENGTH,
+  publicDonorName,
+} from "@gouplift/shared/donation-activity";
 import {
   AMOUNT_PRESETS_KES,
   AMOUNT_PRESETS_USD,
@@ -75,6 +79,11 @@ export function DonateDialog({
     setAmount("");
     setError(null);
   }
+
+  // How the gift will be named on the fundraiser. The name, message and
+  // anonymous box are folded away on a phone, so this line says what they add
+  // up to; a name filled in from the donor's account shows here too.
+  const shownAs = publicDonorName({ isAnonymous, donorName });
 
   const presets =
     provider === "SASAPAY" ? AMOUNT_PRESETS_KES : AMOUNT_PRESETS_USD;
@@ -146,7 +155,7 @@ export function DonateDialog({
           <DialogTitle>Make a donation</DialogTitle>
           <DialogDescription>
             {provider === "SASAPAY"
-              ? "You'll be redirected to SasaPay to complete payment."
+              ? "Pay with M-Pesa, Airtel Money, your SasaPay wallet or a card. You'll be redirected to SasaPay to complete payment."
               : "You'll be redirected to PayPal to complete payment."}
           </DialogDescription>
         </DialogHeader>
@@ -157,7 +166,7 @@ export function DonateDialog({
         >
           <TabsList className="w-full">
             <TabsTrigger value="SASAPAY" className="flex-1">
-              SasaPay (KES)
+              M-Pesa &amp; card (KES)
             </TabsTrigger>
             <TabsTrigger value="PAYPAL" className="flex-1">
               PayPal (USD)
@@ -181,37 +190,22 @@ export function DonateDialog({
                 </Button>
               ))}
             </div>
+            {/* A number pad on a phone. The arrows and the scroll wheel are
+                for nudging a value, which is not how anyone picks a gift. */}
             <Input
               id="donate-amount"
               type="number"
+              inputMode="numeric"
               min={1}
               placeholder="Custom amount"
+              className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               value={amount}
               onChange={(event) =>
                 setAmount(event.target.value ? Number(event.target.value) : "")
               }
+              onWheel={(event) => event.currentTarget.blur()}
               required
             />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="donate-name">Your name (optional)</Label>
-            <Input
-              id="donate-name"
-              type="text"
-              autoComplete="name"
-              autoCapitalize="words"
-              placeholder="e.g. Wanjiru Kamau"
-              value={donorName}
-              onChange={(event) => setTypedName(event.target.value)}
-              maxLength={MAX_DONOR_NAME_LENGTH}
-              disabled={isAnonymous}
-            />
-            <p className="text-xs text-muted-foreground">
-              {isAnonymous
-                ? "Not shown, because you're giving anonymously."
-                : "Shown on the fundraiser with your gift, as your first name and the first letter of your last (Wanjiru K.). Leave it empty to show as “Someone”."}
-            </p>
           </div>
 
           <div className="space-y-2">
@@ -219,6 +213,13 @@ export function DonateDialog({
             <Input
               id="donate-email"
               type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              // The last box a donor must fill in, so the keyboard's Enter key
+              // sends the form.
+              enterKeyHint="go"
               placeholder="you@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -231,37 +232,83 @@ export function DonateDialog({
             </p>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="donate-message">Message (optional)</Label>
-            <Textarea
-              id="donate-message"
-              placeholder="Leave a message of support…"
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              maxLength={MAX_MESSAGE_LENGTH}
-            />
-          </div>
+          {/* Everything here is optional, so it starts folded: the amount and
+              an email are all it takes to give. */}
+          <details className="group rounded-lg border">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">
+                  Shown as {shownAs}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {message.trim()
+                    ? "Your message is included. Change your name, message or privacy."
+                    : "Add your name or a message, or give anonymously."}
+                </span>
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="size-4 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform"
+              />
+            </summary>
 
-          <div className="flex items-start gap-3 rounded-lg border p-3">
-            <Checkbox
-              id="donate-anonymous"
-              checked={isAnonymous}
-              onCheckedChange={(checked) => setIsAnonymous(checked === true)}
-              className="mt-0.5"
-            />
-            <div className="space-y-1">
-              <Label htmlFor="donate-anonymous" className="leading-snug">
-                Give anonymously
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                Your name isn&apos;t shown with this gift. If all your gifts to
-                a fundraiser are anonymous, your comments on it show as
-                &ldquo;Anonymous donor&rdquo;, and organizations that are told
-                about donations aren&apos;t given your name or message. We still
-                keep your details for your receipt and for legal checks.
-              </p>
+            <div className="space-y-4 border-t p-3">
+              <div className="space-y-2">
+                <Label htmlFor="donate-name">Your name (optional)</Label>
+                <Input
+                  id="donate-name"
+                  type="text"
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  placeholder="e.g. Wanjiru Kamau"
+                  value={donorName}
+                  onChange={(event) => setTypedName(event.target.value)}
+                  maxLength={MAX_DONOR_NAME_LENGTH}
+                  disabled={isAnonymous}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {isAnonymous
+                    ? "Not shown, because you're giving anonymously."
+                    : "Shown on the fundraiser with your gift, as your first name and the first letter of your last (Wanjiru K.). Leave it empty to show as “Someone”."}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="donate-message">Message (optional)</Label>
+                <Textarea
+                  id="donate-message"
+                  placeholder="Leave a message of support…"
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  maxLength={MAX_MESSAGE_LENGTH}
+                />
+              </div>
+
+              <div className="flex items-start gap-3 rounded-lg border p-3">
+                <Checkbox
+                  id="donate-anonymous"
+                  checked={isAnonymous}
+                  onCheckedChange={(checked) =>
+                    setIsAnonymous(checked === true)
+                  }
+                  className="mt-0.5"
+                />
+                <div className="space-y-1">
+                  <Label htmlFor="donate-anonymous" className="leading-snug">
+                    Give anonymously
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Your name isn&apos;t shown with this gift. If all your gifts
+                    to a fundraiser are anonymous, your comments on it show as
+                    &ldquo;Anonymous donor&rdquo;, and organizations that are
+                    told about donations aren&apos;t given your name or message.
+                    We still keep your details for your receipt and for legal
+                    checks.
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
+          </details>
 
           {error && (
             <p role="alert" className="text-sm text-destructive">
