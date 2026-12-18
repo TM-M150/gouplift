@@ -59,7 +59,9 @@ Run these from the repository root.
 | `npm run format`                                 | Formats the code (Prettier)                     |
 | `npm test`                                       | Runs the tests of every package                 |
 | `npm install convex@latest -w @gouplift/backend` | Updates Convex Backend                          |
-| `npx convex ai-files update`                     | Updates Convex AI files                         |
+| `npx convex ai-files update`                     | Updates Convex AI files and skills (see below)  |
+
+Run `npx convex ai-files update` here at the root, not in `packages/backend`: it keeps the Convex skills in `.agents/` and `.claude/` and their lock file at the root (run in `packages/backend`, they would land there instead). It also adds a Convex section to `AGENTS.md` and a state file under `convex/_generated/ai/`; those are expected, commit them.
 
 Before opening a pull request, run `npm run format`, `npm run typecheck`, `npx eslint --max-warnings 0` and `npm test`. CI runs the last three. It has no build step on purpose: `next build` calls Convex to prerender pages, and Vercel's preview build on each pull request is the build check.
 
@@ -71,12 +73,12 @@ Vitest with `convex-test`, next to the code they cover: `packages/backend/convex
 
 The repository is an npm workspace: two apps and two packages. Packages import each other by name (`@gouplift/shared/phone`, `@gouplift/backend/api`), never by a relative path that leaves their own folder.
 
-| Folder              | What is in it                                                                                                                                                                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/`         | The website (Next.js): pages, components and website-only helpers. Its own folders are listed below                                                                                                                                           |
-| `apps/mobile/`      | The mobile app. Empty for now: the folder is already wired to the two packages (see its README)                                                                                                                                               |
-| `packages/backend/` | The Convex backend, in `convex/`: `schema.ts`, one file per area, its own helpers in `convex/lib/`. The website reads its typed API as `@gouplift/backend/api`. Run `convex` commands from this folder                                        |
-| `packages/shared/`  | Plain code the website, the backend and the mobile app all use, in `src/`: rules, validation, constants and helper functions. It may only import other shared files, `zod` and `convex/values`, and ESLint enforces that (`eslint-rules.mjs`) |
+| Folder              | What is in it                                                                                                                                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/`         | The website (Next.js): pages, components and website-only helpers. Its own folders are listed below                                                                                                                                            |
+| `apps/mobile/`      | The mobile app. Empty for now: the folder is already wired to the two packages (see its README)                                                                                                                                                |
+| `packages/backend/` | The Convex backend, in `convex/`: `schema.ts`, one file per area, its own helpers in `convex/lib/`. The website reads its typed API as `@gouplift/backend/api`. Run `convex` commands from this folder, except `ai-files update` (see Scripts) |
+| `packages/shared/`  | Plain code the website, the backend and the mobile app all use, in `src/`: rules, validation, constants and helper functions. It may only import other shared files, `zod` and `convex/values`, and ESLint enforces that (`eslint-rules.mjs`)  |
 
 Inside `apps/web/` (the `@/` alias means this folder):
 

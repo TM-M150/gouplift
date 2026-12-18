@@ -43,6 +43,13 @@ by `convex dev`. They hold each tool's own notes, and each tool puts them back
 if they are removed. Don't edit them by hand; if one changes, commit the change.
 Each has a `CLAUDE.md` next to it that points to it.
 
+`npx convex ai-files update` is run at the repository root on purpose. Here it
+writes the Convex block below, `skills-lock.json`, `.agents/`, `.claude/` and
+`convex/_generated/ai/ai-files.state.json`, which records the installed skills'
+version. Run inside `packages/backend` it puts the skills and lock file there
+instead. The root `convex/` folder is not stray: don't delete it, and don't move
+the block, because the next update writes them back.
+
 <!-- BEGIN:convex-agent-rules -->
 
 ## This is NOT the Convex you know
