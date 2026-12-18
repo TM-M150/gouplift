@@ -75,8 +75,11 @@
   /* Greyed text on --muted (a placeholder, a caption) needs 4.5:1 to be read
      comfortably; the shade this replaced was 4.4:1 on it. */
   --muted-foreground: oklch(0.54 0.013 58.071);
+  /* The highlighted row of a menu or select: the bright green with black text
+     on it (9.8:1), the same pairing as --secondary. The cream this replaced
+     was 2.1:1 on it. */
   --accent: oklch(0.7393 0.2018 150.07);
-  --accent-foreground: oklch(0.987 0.022 95.277);
+  --accent-foreground: oklch(0 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.923 0.003 48.717);
   --input: oklch(0.923 0.003 48.717);
