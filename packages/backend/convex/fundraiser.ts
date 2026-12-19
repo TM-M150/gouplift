@@ -15,6 +15,11 @@ import {
   fundraiserSortValidator,
   sortFundraisers,
 } from "@gouplift/shared/fundraiser-browse";
+import {
+  FEATURED_GRID_COUNT,
+  pickSpotlight,
+  weekNumber,
+} from "@gouplift/shared/featured-fundraisers";
 import { canViewFundraiser } from "./lib/fundraiserAccess";
 import { claimRegisteredImage, deleteStoredImage } from "./lib/profileImages";
 import { loadPublicOrganizationById } from "./lib/publicOrganizations";
@@ -324,17 +329,20 @@ export const listFundraisersByType = query({
 
 const FEATURED_CANDIDATES = 60;
 
-// One for the spotlight in the hero and six for the grid below it.
-const FEATURED_LIMIT = 7;
-
 /**
- * Fundraisers for the homepage. There is no staff "pin" yet, so this ranks
- * the most recent public, active ones: with a photo first, then by how many
- * donations they have, then newest.
+ * Fundraisers for the homepage, in two lists. There is no staff "pin" yet.
+ *
+ * - `spotlight`: up to five for the slideshow in the hero. They are public,
+ *   active ones with a photo, and which five changes every Monday (Nairobi
+ *   time) so each gets a turn: see pickSpotlight. When none has a photo, the
+ *   pool is every open one instead, so a new platform still has a spotlight.
+ * - `more`: up to six others for the grid below, not the ones in the
+ *   slideshow: with a photo first, then by how many donations they have, then
+ *   newest.
  *
  * Queries must not read the clock, so the caller passes `now` (rounded, so
  * the result stays cacheable) to drop fundraisers that have ended or not
- * started yet.
+ * started yet, and to say which week it is.
  */
 export const listFeaturedFundraisers = query({
   args: { now: v.number() },
@@ -349,35 +357,47 @@ export const listFeaturedFundraisers = query({
     const hasCover = (f: Doc<"fundraisers">) =>
       Boolean(f.coverImageStorageId || f.coverImage);
 
-    const featured = candidates
-      .filter(
-        (f) =>
-          f.isFlagged !== true &&
-          (f.startDate === undefined || f.startDate <= args.now) &&
-          (f.endDate === undefined || f.endDate > args.now),
-      )
+    const open = candidates.filter(
+      (f) =>
+        f.isFlagged !== true &&
+        (f.startDate === undefined || f.startDate <= args.now) &&
+        (f.endDate === undefined || f.endDate > args.now),
+    );
+
+    const withPhoto = open.filter(hasCover);
+    const spotlight = pickSpotlight(
+      withPhoto.length > 0 ? withPhoto : open,
+      weekNumber(args.now),
+    );
+    const inSpotlight = new Set(spotlight.map((f) => f._id));
+
+    const more = open
+      .filter((f) => !inSpotlight.has(f._id))
       .sort(
         (a, b) =>
           Number(hasCover(b)) - Number(hasCover(a)) ||
           b.donorCount - a.donorCount ||
           b._creationTime - a._creationTime,
       )
-      .slice(0, FEATURED_LIMIT);
+      .slice(0, FEATURED_GRID_COUNT);
 
-    return Promise.all(
-      featured.map(async (fundraiser) => ({
-        _id: fundraiser._id,
-        title: fundraiser.title,
-        goalAmount: fundraiser.goalAmount,
-        amountRaised: fundraiser.amountRaised,
-        currency: fundraiser.currency,
-        donorCount: fundraiser.donorCount,
-        location: fundraiser.location,
-        coverImageUrl: fundraiser.coverImageStorageId
-          ? await ctx.storage.getUrl(fundraiser.coverImageStorageId)
-          : (fundraiser.coverImage ?? null),
-      })),
-    );
+    const card = async (fundraiser: Doc<"fundraisers">) => ({
+      _id: fundraiser._id,
+      title: fundraiser.title,
+      goalAmount: fundraiser.goalAmount,
+      amountRaised: fundraiser.amountRaised,
+      currency: fundraiser.currency,
+      donorCount: fundraiser.donorCount,
+      location: fundraiser.location,
+      coverImageUrl: fundraiser.coverImageStorageId
+        ? await ctx.storage.getUrl(fundraiser.coverImageStorageId)
+        : (fundraiser.coverImage ?? null),
+    });
+
+    return {
+      spotlight: await Promise.all(spotlight.map(card)),
+      more: await Promise.all(more.map(card)),
+    };
   },
 });
 

@@ -1171,8 +1171,14 @@ describe("suspending a fundraiser", () => {
 // ---- What a suspension takes off the public site ----------------------
 
 describe("what a suspended fundraiser looks like", () => {
-  const feature = (s: S) =>
-    s.t.query(api.fundraiser.listFeaturedFundraisers, { now: NOW });
+  // Both lists the homepage uses: the slideshow and the grid under it.
+  const feature = async (s: S) => {
+    const { spotlight, more } = await s.t.query(
+      api.fundraiser.listFeaturedFundraisers,
+      { now: NOW },
+    );
+    return [...spotlight, ...more];
+  };
 
   it("is gone from the page for everyone but its organizer and staff", async () => {
     const s = await setup();

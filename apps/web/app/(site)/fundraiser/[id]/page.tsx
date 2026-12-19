@@ -44,7 +44,11 @@ import { UPDATE_POSTING_STATUSES } from "@gouplift/shared/updates";
 
 interface PageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ donation?: string; source?: string }>;
+  searchParams: Promise<{
+    donation?: string;
+    source?: string;
+    donate?: string;
+  }>;
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -173,7 +177,7 @@ export default async function FundraiserPage({
   searchParams,
 }: PageProps) {
   const { id } = await params;
-  const { donation: donationId, source } = await searchParams;
+  const { donation: donationId, source, donate } = await searchParams;
   // The page depends on the time of the request (has the end date passed?),
   // so it must never be prerendered or reused.
   await connection();
@@ -277,6 +281,9 @@ export default async function FundraiserPage({
         // The embed widget links here with ?source=embed. This only labels the
         // donation; it grants nothing.
         source={source === "embed" ? "EMBED" : undefined}
+        // The homepage's Donate button links here with ?donate=1. A fundraiser
+        // that can't take donations just opens as a page.
+        openOnArrival={donate === "1" && status === "ACTIVE"}
       >
         {/* grid-cols-1, not the implicit auto column: that one grows to fit its
             widest unbreakable content (a long link in an update, say), and the
