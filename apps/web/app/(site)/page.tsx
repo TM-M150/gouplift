@@ -63,11 +63,20 @@ async function loadHomepageData() {
   // Rounded so repeated renders share one cached query result.
   const now = Math.floor(Date.now() / FIVE_MINUTES) * FIVE_MINUTES;
 
-  const [featured, stats, testimonials] = await Promise.all([
-    fetchQuery(api.fundraiser.listFeaturedFundraisers, { now }).catch(() => []),
+  const [featuredResult, stats, testimonials] = await Promise.all([
+    fetchQuery(api.fundraiser.listFeaturedFundraisers, { now }).catch(
+      () => null,
+    ),
     fetchQuery(api.platformStats.get, {}).catch(() => null),
     fetchQuery(api.testimonials.listPublic, {}).catch(() => []),
   ]);
+
+  // `?? []` as well as `null`: while the backend is being deployed it can still
+  // answer with the old plain list, which has neither of these.
+  const featured = {
+    spotlight: featuredResult?.spotlight ?? [],
+    more: featuredResult?.more ?? [],
+  };
 
   return { featured, stats, testimonials };
 }
@@ -78,11 +87,11 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={homeGraph()} />
-      <HomeHero fundraiser={featured[0]} stats={stats} />
+      <HomeHero fundraisers={featured.spotlight} stats={stats} />
       <HowItWorks feePercent={platformFeePercent} />
       <Causes />
       <FeaturedSection
-        fundraisers={featured.slice(1)}
+        fundraisers={featured.more}
         categories={stats?.categories ?? []}
       />
       <WaysToGive />

@@ -8,14 +8,14 @@ import {
 
 /**
  * The top of the page, on the logo's deep green. The words say what GoUplift
- * is for and how people give. Beside them is a real fundraiser when there is
- * one to show (see HeroStage), and the live totals sit along the bottom.
+ * is for and how people give. Beside them are real fundraisers when there
+ * are some to show (see HeroStage), and the live totals sit along the bottom.
  */
 export function HomeHero({
-  fundraiser,
+  fundraisers,
   stats,
 }: {
-  fundraiser: FundraiserCardData | undefined;
+  fundraisers: FundraiserCardData[];
   stats: PlatformStatsData | null;
 }) {
   return (
@@ -42,7 +42,7 @@ export function HomeHero({
           </p>
         </div>
 
-        <HeroStage fundraiser={fundraiser} />
+        <HeroStage fundraisers={fundraisers} />
       </div>
 
       <PlatformStats stats={stats} />

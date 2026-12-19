@@ -17,7 +17,7 @@ import {
   xShareUrl,
 } from "@gouplift/shared/share-links";
 
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -45,7 +45,7 @@ async function copyText(text: string): Promise<boolean> {
 // person's own apps, so it reaches Telegram, SMS and the rest too. Read this
 // way so the server and the browser draw the same thing first.
 const noop = () => () => {};
-function useCanShareNatively(): boolean {
+export function useCanShareNatively(): boolean {
   return React.useSyncExternalStore(
     noop,
     () => typeof navigator !== "undefined" && "share" in navigator,

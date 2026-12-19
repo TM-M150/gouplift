@@ -29,13 +29,30 @@ const DonateContext = React.createContext<DonateContextValue | null>(null);
 export function DonateProvider({
   fundraiserId,
   source,
+  openOnArrival = false,
   children,
 }: {
   fundraiserId: Id<"fundraisers">;
   source?: "WEB" | "EMBED";
+  /** Open the form as soon as the page is up: the visitor pressed Donate elsewhere. */
+  openOnArrival?: boolean;
   children: React.ReactNode;
 }) {
   const [handle] = React.useState(createDonateHandle);
+
+  // Here, not in a child: a parent's effect runs after the dialog beside it
+  // has attached to the handle, and a call before that is ignored.
+  React.useEffect(() => {
+    if (!openOnArrival) return;
+    handle.open(null);
+    // Drop the flag from the address, so a refresh or Back doesn't open the
+    // form again once it has been closed.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("donate")) {
+      url.searchParams.delete("donate");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [handle, openOnArrival]);
   // True until the page says otherwise, so the bar that follows a phone down
   // the page is not drawn for a moment and taken away again.
   const [topButtonInView, setTopButtonInView] = React.useState(true);
