@@ -155,7 +155,7 @@ function SignInForm() {
           action={
             <Link
               href="/forgot-password"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="-my-3 inline-block py-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               Forgot password?
             </Link>

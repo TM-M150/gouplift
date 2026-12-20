@@ -63,7 +63,7 @@ export function TrustSection({ feePercent }: { feePercent: number }) {
           </p>
           <Link
             href="/trust"
-            className="mt-6 inline-block text-lg font-medium text-secondary underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="mt-4 inline-block py-2 text-lg font-medium text-secondary underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             How verification works
           </Link>

@@ -158,7 +158,7 @@ export function FormPasswordField({
             show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`
           }
           aria-pressed={show}
-          className="absolute inset-y-0 right-1 my-auto grid size-9 place-items-center rounded-xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30"
+          className="absolute inset-y-0 right-1 my-auto grid size-9 place-items-center pointer-coarse:size-11 rounded-xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30"
         >
           {show ? (
             <EyeOff className="size-4" aria-hidden />

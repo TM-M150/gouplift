@@ -204,7 +204,7 @@ function ReportDialog<R extends string>({
 }
 
 export const REPORT_LINK_CLASS =
-  "inline-flex items-center gap-1.5 text-sm text-foreground/70 underline-offset-4 hover:text-foreground hover:underline";
+  "-my-3 inline-flex items-center gap-1.5 py-3 text-sm text-foreground/70 underline-offset-4 hover:text-foreground hover:underline";
 
 /**
  * The small "Report" control. It only draws what it is given, so it can be
