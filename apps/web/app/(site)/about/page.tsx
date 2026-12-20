@@ -7,7 +7,7 @@ import {
   InfoSection,
 } from "@/components/web/info/info-page";
 import { JsonLd } from "@/components/web/json-ld";
-import { SHARE_IMAGE, SITE_PEOPLE, SITE_URL } from "@gouplift/shared/site";
+import { SHARE_IMAGE, SITE_URL } from "@gouplift/shared/site";
 import { aboutGraph } from "@/lib/structured-data";
 
 const TITLE = "About GoUplift";
@@ -80,15 +80,6 @@ export default function AboutPage() {
         <p>
           Money moves to people we have checked. Read how we do it on the{" "}
           <Link href="/trust">Trust &amp; Verification</Link> page.
-        </p>
-      </InfoSection>
-
-      {/* The credit in the page's data (founder, creator) is only there because
-          the page says it too. Change one, change the other. */}
-      <InfoSection title="Who is behind GoUplift">
-        <p>
-          The idea for GoUplift is {SITE_PEOPLE.idea}&apos;s.{" "}
-          {SITE_PEOPLE.builder} built the website.
         </p>
       </InfoSection>
 

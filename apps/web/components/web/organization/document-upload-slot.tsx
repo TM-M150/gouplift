@@ -233,6 +233,7 @@ export function DocumentUploadSlot({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
+                className="max-sm:size-11"
                 disabled={disabled}
                 aria-label={`Remove ${file.name}`}
                 onClick={() => removeFile(index)}
@@ -272,6 +273,7 @@ export function DocumentUploadSlot({
           type="button"
           variant="outline"
           size="sm"
+          className="max-sm:h-11"
           disabled={disabled || full}
           onClick={() => inputRef.current?.click()}
         >

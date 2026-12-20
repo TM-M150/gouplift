@@ -65,7 +65,8 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-4 right-4 bg-secondary"
+                // The tap area reaches 44px or more on a phone; the button looks the same.
+                className="absolute top-4 right-4 bg-secondary max-sm:after:absolute max-sm:after:-inset-2.5"
                 size="icon-sm"
               />
             }
@@ -101,7 +102,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2 max-sm:*:h-11 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

@@ -16,6 +16,9 @@ export function describeAccount(account: {
     : `${account.bankName ?? "Bank"} ${account.bankAccountMasked ?? ""}`.trim();
 }
 
+/** Cards on the payouts page give their content more room on a phone. */
+export const COMPACT_CARD = "max-sm:[--card-spacing:--spacing(4)]";
+
 export const ACCOUNT_STATUS_DISPLAY = {
   PENDING_REVIEW: { label: "Under review", variant: "secondary" },
   VERIFIED: { label: "Verified", variant: "default" },

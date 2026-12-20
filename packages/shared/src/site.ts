@@ -16,8 +16,10 @@ export const SHARE_IMAGE = {
 
 /**
  * The people behind GoUplift, named in every page's metadata (the author tags
- * in the page's head, which search engines and link previews can read). The
- * idea for GoUplift is Darius Densel's; the website was built by Tommy Maro.
+ * in the page's head, which search engines and link previews can read) and
+ * nowhere else: no page shows the names to visitors, and the pages' structured
+ * data doesn't repeat them. The idea for GoUplift is Darius Densel's; the
+ * website was built by Tommy Maro.
  */
 export const SITE_PEOPLE = {
   idea: "Darius Densel",

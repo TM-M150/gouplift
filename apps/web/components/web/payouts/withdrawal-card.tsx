@@ -25,9 +25,11 @@ import {
   formatDateTime,
 } from "@/components/web/admin/utils";
 import {
+  COMPACT_CARD,
   PAYOUT_STATUS_DISPLAY,
   formatKes,
 } from "@/components/web/payouts/format";
+import { cn } from "@/lib/utils";
 import {
   PAYPAL_SETTLEMENT_DELAY_DAYS,
   payoutAmountProblem,
@@ -51,14 +53,16 @@ function Figure({
   amount,
   note,
   large,
+  className,
 }: {
   label: string;
   amount: number;
   note?: string;
   large?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="space-y-0.5">
+    <div className={cn("space-y-0.5", className)}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd
         className={
@@ -69,7 +73,7 @@ function Figure({
       >
         {formatKes(amount)}
       </dd>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+      {note && <dd className="text-xs text-muted-foreground">{note}</dd>}
     </div>
   );
 }
@@ -82,7 +86,7 @@ function Notice({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/40 p-4 text-sm">
+    <div className="flex flex-col items-start gap-3 rounded-xl border bg-muted/40 p-4 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <p className="min-w-0">{children}</p>
       {action}
     </div>
@@ -140,7 +144,7 @@ function WithdrawForm({
     <form onSubmit={handleSubmit} className="space-y-3" noValidate>
       <div className="space-y-2">
         <Label htmlFor={amountId}>Amount to withdraw (KES)</Label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Input
             id={amountId}
             value={amount}
@@ -154,11 +158,12 @@ function WithdrawForm({
             aria-describedby={helpId}
             aria-invalid={error !== null}
             disabled={submitting}
-            className="w-40"
+            className="max-sm:h-11 sm:w-40"
           />
           <Button
             type="button"
             variant="outline"
+            className="max-sm:h-11 max-sm:w-full"
             disabled={submitting}
             onClick={() => {
               setAmount(String(largest));
@@ -168,19 +173,27 @@ function WithdrawForm({
             Withdraw all ({formatKes(largest)})
           </Button>
         </div>
-        <p id={helpId} className="text-xs text-muted-foreground">
+        <p id={helpId} className="text-sm text-muted-foreground">
           {overview.destination ? `Goes to ${overview.destination}. ` : ""}
           The smallest withdrawal is {formatKes(overview.minPayout)}. Any
           transfer charge from the mobile network or bank comes off the amount,
           and you&apos;ll see exactly what reached you once it&apos;s paid.
         </p>
         {overview.limitRemaining !== null && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Your verification level lets you withdraw up to{" "}
             {formatKes(overview.limitRemaining)} more in total.{" "}
             <Link href="/verification" className="underline underline-offset-4">
               Raise your limit
+            </Link>{" "}
+            or{" "}
+            <Link
+              href="/payouts#checks"
+              className="underline underline-offset-4"
+            >
+              see the limits
             </Link>
+            .
           </p>
         )}
       </div>
@@ -191,7 +204,11 @@ function WithdrawForm({
         </p>
       )}
 
-      <Button type="submit" disabled={submitting}>
+      <Button
+        type="submit"
+        disabled={submitting}
+        className="max-sm:h-11 max-sm:w-full"
+      >
         {submitting ? "Requesting…" : "Request withdrawal"}
       </Button>
     </form>
@@ -211,7 +228,9 @@ function OpenRequest({
   return (
     <div className="space-y-3 rounded-xl border p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium">Withdrawal of {formatKes(payout.amount)}</p>
+        <p className="font-medium tabular-nums">
+          Withdrawal of {formatKes(payout.amount)}
+        </p>
         <Badge variant={PAYOUT_STATUS_DISPLAY[payout.status].variant}>
           {PAYOUT_STATUS_DISPLAY[payout.status].label}
         </Badge>
@@ -227,6 +246,7 @@ function OpenRequest({
           type="button"
           variant="outline"
           size="sm"
+          className="max-sm:h-11 max-sm:w-full"
           disabled={cancelling}
           onClick={async () => {
             setCancelling(true);
@@ -274,11 +294,11 @@ function historyDetail(payout: OwnerPayout): string | null {
 function PayoutHistory({ payouts }: { payouts: OwnerPayout[] }) {
   if (payouts.length === 0) return null;
   return (
-    <details className="rounded-xl border px-4 py-3 text-sm">
-      <summary className="cursor-pointer font-medium">
+    <details className="rounded-xl border px-4 text-sm">
+      <summary className="flex min-h-11 cursor-pointer items-center font-medium">
         Withdrawal history ({payouts.length})
       </summary>
-      <ul className="mt-3 divide-y">
+      <ul className="divide-y pb-3 pt-1">
         {payouts.map((payout) => {
           const status = PAYOUT_STATUS_DISPLAY[payout.status];
           const detail = historyDetail(payout);
@@ -345,14 +365,19 @@ export function WithdrawalCardView({
     hasEnough;
 
   return (
-    <Card id={anchorId} className="scroll-mt-24">
+    <Card id={anchorId} className={cn("scroll-mt-24", COMPACT_CARD)}>
       <CardHeader>
         <CardTitle className="text-xl">{title}</CardTitle>
         {subtitle && <CardDescription>{subtitle}</CardDescription>}
       </CardHeader>
       <CardContent className="space-y-5">
-        <dl className="grid gap-4 sm:grid-cols-3">
-          <Figure label="Ready to withdraw" amount={overview.available} large />
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <Figure
+            label="Ready to withdraw"
+            amount={overview.available}
+            large
+            className="col-span-2 sm:col-span-1"
+          />
           <Figure
             label="On its way"
             amount={overview.pending}
@@ -389,7 +414,10 @@ export function WithdrawalCardView({
             action={
               <Link
                 href="/verification"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "max-sm:h-11 max-sm:w-full",
+                )}
               >
                 Raise your limit
               </Link>
