@@ -158,12 +158,12 @@ function WithdrawForm({
             aria-describedby={helpId}
             aria-invalid={error !== null}
             disabled={submitting}
-            className="max-sm:h-11 sm:w-40"
+            className="sm:w-40"
           />
           <Button
             type="button"
             variant="outline"
-            className="max-sm:h-11 max-sm:w-full"
+            className="max-sm:w-full"
             disabled={submitting}
             onClick={() => {
               setAmount(String(largest));
@@ -204,11 +204,7 @@ function WithdrawForm({
         </p>
       )}
 
-      <Button
-        type="submit"
-        disabled={submitting}
-        className="max-sm:h-11 max-sm:w-full"
-      >
+      <Button type="submit" disabled={submitting} className="max-sm:w-full">
         {submitting ? "Requesting…" : "Request withdrawal"}
       </Button>
     </form>
@@ -246,7 +242,7 @@ function OpenRequest({
           type="button"
           variant="outline"
           size="sm"
-          className="max-sm:h-11 max-sm:w-full"
+          className="max-sm:w-full"
           disabled={cancelling}
           onClick={async () => {
             setCancelling(true);
@@ -416,7 +412,7 @@ export function WithdrawalCardView({
                 href="/verification"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "max-sm:h-11 max-sm:w-full",
+                  "max-sm:w-full",
                 )}
               >
                 Raise your limit

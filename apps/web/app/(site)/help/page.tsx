@@ -190,15 +190,15 @@ export default function HelpPage() {
     >
       <div className="divide-y rounded-2xl border">
         {faqs.map((item) => (
-          <details key={item.question} className="group px-5 py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+          <details key={item.question} className="group px-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
               {item.question}
               <ChevronDown
                 aria-hidden
                 className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="mt-3 space-y-3 leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2">
+            <div className="-mt-1 space-y-3 pb-4 leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2">
               {item.answer}
             </div>
           </details>

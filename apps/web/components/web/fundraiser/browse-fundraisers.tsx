@@ -140,7 +140,7 @@ function CategoryChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "h-9 shrink-0 rounded-full px-4",
+        "h-9 shrink-0 rounded-full px-4 pointer-coarse:h-11",
         !selected &&
           "border-primary/20 bg-white text-primary hover:bg-mint hover:text-primary",
       )}

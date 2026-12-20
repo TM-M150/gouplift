@@ -220,7 +220,7 @@ export function ProfileCard() {
               </span>
 
               <Dialog open={open} onOpenChange={handleOpenChange}>
-                <DialogTrigger className="rounded-sm font-semibold underline underline-offset-2 transition-colors hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <DialogTrigger className="-my-3.5 rounded-sm py-3.5 font-semibold underline underline-offset-2 transition-colors hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                   Change visibility
                 </DialogTrigger>
 

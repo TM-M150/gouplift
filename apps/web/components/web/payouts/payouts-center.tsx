@@ -69,7 +69,7 @@ function SectionNav({
               href={`#${section.id}`}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "max-sm:h-11 max-sm:px-4",
+                "max-sm:px-4",
               )}
             >
               {section.label}
@@ -116,7 +116,7 @@ function AccountRow({
           type="button"
           variant="outline"
           size="sm"
-          className="max-sm:h-11 max-sm:w-full"
+          className="max-sm:w-full"
           onClick={() => onRemove(account)}
         >
           Remove
@@ -200,7 +200,7 @@ function UseVerifiedNumber({
       type="button"
       onClick={handleClick}
       disabled={saving}
-      className="max-sm:h-auto max-sm:min-h-11 max-sm:w-full max-sm:py-2 max-sm:whitespace-normal"
+      className="h-auto min-h-8 py-1.5 whitespace-normal pointer-coarse:h-auto pointer-coarse:min-h-11 max-sm:w-full"
     >
       {saving ? "Adding…" : `Use my verified number (${phone})`}
     </Button>
@@ -238,7 +238,7 @@ function AddAccountSection({
         variant="outline"
         onClick={() => setAdding(true)}
         disabled={full}
-        className="max-sm:h-11 max-sm:w-full"
+        className="max-sm:w-full"
       >
         Add an account
       </Button>
@@ -315,7 +315,7 @@ function DestinationRow({
           }}
         >
           <SelectTrigger
-            className="w-full max-sm:data-[size=default]:h-11 sm:w-80"
+            className="w-full sm:w-80"
             aria-label={`Payout account for ${destination.title}`}
           >
             <SelectValue placeholder="Choose an account" />
@@ -378,7 +378,7 @@ export function PayoutsCenter() {
           </p>
           <Link
             href="/sign-in"
-            className={cn(buttonVariants(), "max-sm:h-11 max-sm:w-full")}
+            className={cn(buttonVariants(), "max-sm:w-full")}
           >
             Sign in
           </Link>
@@ -444,7 +444,7 @@ export function PayoutsCenter() {
           <CardContent>
             <Link
               href="/verification"
-              className={cn(buttonVariants(), "max-sm:h-11 max-sm:w-full")}
+              className={cn(buttonVariants(), "max-sm:w-full")}
             >
               {kyc?.pending ? "See your application" : "Verify now"}
             </Link>

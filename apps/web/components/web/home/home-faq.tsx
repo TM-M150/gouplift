@@ -51,7 +51,7 @@ export function HomeFaq({ feePercent }: { feePercent: number }) {
           />
           <Link
             href="/help"
-            className="mt-6 inline-block text-lg font-medium underline underline-offset-4 hover:text-primary/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="mt-4 inline-block py-2 text-lg font-medium underline underline-offset-4 hover:text-primary/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             Open the Help centre
           </Link>
