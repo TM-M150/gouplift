@@ -27,9 +27,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
 import { errorMessage, formatDateTime } from "@/components/web/admin/utils";
 import { AddAccountForm } from "@/components/web/payouts/add-account-form";
+import { PayoutRules } from "@/components/web/payouts/payout-rules";
 import { FundraiserWithdrawal } from "@/components/web/payouts/withdrawal-card";
 import {
   ACCOUNT_STATUS_DISPLAY,
+  COMPACT_CARD,
   describeAccount,
 } from "@/components/web/payouts/format";
 import {
@@ -37,6 +39,7 @@ import {
   PAYOUT_HOLDER_LABELS,
   payoutChangeHeldUntil,
 } from "@gouplift/shared/payout-accounts";
+import { cn } from "@/lib/utils";
 
 type Accounts = NonNullable<
   FunctionReturnType<typeof api.payoutAccounts.getMyPayoutAccounts>
@@ -47,6 +50,36 @@ type Destination = NonNullable<
 >[number];
 
 const HOLD_HOURS = PAYOUT_ACCOUNT_CHANGE_HOLD_MS / (60 * 60 * 1000);
+
+/** The jump links under the title: the page is several screens tall on a phone. */
+function SectionNav({
+  sections,
+}: {
+  sections: Array<{ id: string; label: string }>;
+}) {
+  return (
+    <nav
+      aria-label="On this page"
+      className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
+    >
+      <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+        {sections.map((section) => (
+          <li key={section.id}>
+            <a
+              href={`#${section.id}`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "max-sm:h-11 max-sm:px-4",
+              )}
+            >
+              {section.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 const isOpen = (account: OwnerAccount) =>
   account.status === "PENDING_REVIEW" || account.status === "VERIFIED";
@@ -60,33 +93,34 @@ function AccountRow({
 }) {
   const status = ACCOUNT_STATUS_DISPLAY[account.status];
   return (
-    <li className="space-y-1.5 rounded-xl border p-4 text-sm">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <li className="space-y-3 rounded-xl border p-4 text-sm">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-medium">{describeAccount(account)}</p>
+          <p className="font-medium break-words">{describeAccount(account)}</p>
           <p className="text-muted-foreground">
             {account.accountName} · {PAYOUT_HOLDER_LABELS[account.holder]}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={status.variant}>{status.label}</Badge>
-          {isOpen(account) && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onRemove(account)}
-            >
-              Remove
-            </Button>
-          )}
-        </div>
+        <Badge variant={status.variant} className="shrink-0">
+          {status.label}
+        </Badge>
       </div>
       {account.status === "REJECTED" && (
         <p className="text-muted-foreground">
           {account.rejectionReason ??
             "This account wasn't approved. You can add it again with clearer proof."}
         </p>
+      )}
+      {isOpen(account) && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="max-sm:h-11 max-sm:w-full"
+          onClick={() => onRemove(account)}
+        >
+          Remove
+        </Button>
       )}
     </li>
   );
@@ -106,7 +140,7 @@ function AccountsCard({
   children?: React.ReactNode;
 }) {
   return (
-    <Card>
+    <Card className={COMPACT_CARD}>
       <CardHeader>
         <CardTitle className="text-xl">{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -162,7 +196,12 @@ function UseVerifiedNumber({
   }
 
   return (
-    <Button type="button" onClick={handleClick} disabled={saving}>
+    <Button
+      type="button"
+      onClick={handleClick}
+      disabled={saving}
+      className="max-sm:h-auto max-sm:min-h-11 max-sm:w-full max-sm:py-2 max-sm:whitespace-normal"
+    >
       {saving ? "Adding…" : `Use my verified number (${phone})`}
     </Button>
   );
@@ -199,6 +238,7 @@ function AddAccountSection({
         variant="outline"
         onClick={() => setAdding(true)}
         disabled={full}
+        className="max-sm:h-11 max-sm:w-full"
       >
         Add an account
       </Button>
@@ -275,7 +315,7 @@ function DestinationRow({
           }}
         >
           <SelectTrigger
-            className="w-full sm:w-80"
+            className="w-full max-sm:data-[size=default]:h-11 sm:w-80"
             aria-label={`Payout account for ${destination.title}`}
           >
             <SelectValue placeholder="Choose an account" />
@@ -330,14 +370,20 @@ export function PayoutsCenter() {
 
   if (accounts === null || destinations === null) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-3xl font-bold tracking-tight">Payouts</h1>
-        <p className="text-muted-foreground">
-          Sign in to choose where your money is paid.
-        </p>
-        <Link href="/sign-in" className={buttonVariants()}>
-          Sign in
-        </Link>
+      <div className="space-y-8">
+        <div className="space-y-4">
+          <h1 className="text-3xl font-bold tracking-tight">Payouts</h1>
+          <p className="text-muted-foreground">
+            Sign in to choose where your money is paid.
+          </p>
+          <Link
+            href="/sign-in"
+            className={cn(buttonVariants(), "max-sm:h-11 max-sm:w-full")}
+          >
+            Sign in
+          </Link>
+        </div>
+        <PayoutRules tier={null} />
       </div>
     );
   }
@@ -359,29 +405,48 @@ export function PayoutsCenter() {
         isOpen(account) && account.mpesaNumber === accounts.verifiedPhone,
     );
 
+  const hasAccounts = accounts.tier >= 1 || accounts.organizations.length > 0;
+
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Payouts</h1>
-        <p className="text-muted-foreground">
-          Money is only ever sent to an account we have verified. Add the
-          account, then choose it for each fundraiser.
-        </p>
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Payouts</h1>
+          <p className="text-muted-foreground">
+            Money is only ever sent to an account we have verified. Add the
+            account, then choose it for each fundraiser.
+          </p>
+        </div>
+        <SectionNav
+          sections={[
+            { id: "withdraw", label: "Withdraw" },
+            ...(hasAccounts ? [{ id: "accounts", label: "Accounts" }] : []),
+            { id: "destinations", label: "Where each is paid" },
+            { id: "checks", label: "Checks and limits" },
+          ]}
+        />
       </div>
 
       {needsVerification && (
-        <Card>
+        <Card className={COMPACT_CARD}>
           <CardHeader>
             <CardTitle className="text-xl">
-              Verify your identity first
+              {kyc?.pending
+                ? "We're reviewing your verification"
+                : "Verify your identity first"}
             </CardTitle>
             <CardDescription>
-              We can only pay out to people we have verified.
+              {kyc?.pending
+                ? "You can be paid as soon as it is approved."
+                : "We can only pay out to people we have verified."}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/verification" className={buttonVariants()}>
-              Verify now
+            <Link
+              href="/verification"
+              className={cn(buttonVariants(), "max-sm:h-11 max-sm:w-full")}
+            >
+              {kyc?.pending ? "See your application" : "Verify now"}
             </Link>
           </CardContent>
         </Card>
@@ -406,113 +471,124 @@ export function PayoutsCenter() {
         ))}
       </section>
 
-      {accounts.tier >= 1 && (
-        <AccountsCard
-          title="Your payout accounts"
-          description={
-            accounts.tier === 1
-              ? "At Level 1, payouts go to the mobile number you verified."
-              : "Accounts in your name, or a verified beneficiary's such as a hospital or school."
-          }
-          accounts={accounts.personal}
-          onRemove={setRemoving}
-        >
-          {accounts.tier === 1 ? (
-            <div className="space-y-2">
-              {!hasVerifiedNumber && accounts.verifiedPhone && (
-                <UseVerifiedNumber
-                  phone={accounts.verifiedPhone}
-                  legalName={kyc?.identity?.legalName ?? "Account holder"}
+      {hasAccounts && (
+        <section id="accounts" className="scroll-mt-24 space-y-4">
+          <h2 className="text-xl font-semibold">Payout accounts</h2>
+
+          {accounts.tier >= 1 && (
+            <AccountsCard
+              title="Your accounts"
+              description={
+                accounts.tier === 1
+                  ? "At Level 1, payouts go to the mobile number you verified."
+                  : "Accounts in your name, or a verified beneficiary's such as a hospital or school."
+              }
+              accounts={accounts.personal}
+              onRemove={setRemoving}
+            >
+              {accounts.tier === 1 ? (
+                <div className="space-y-2">
+                  {!hasVerifiedNumber && accounts.verifiedPhone && (
+                    <UseVerifiedNumber
+                      phone={accounts.verifiedPhone}
+                      legalName={kyc?.identity?.legalName ?? "Account holder"}
+                    />
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Reach Level 2 to use a different number or a bank account.{" "}
+                    <Link
+                      href="/verification"
+                      className="underline underline-offset-4"
+                    >
+                      Go to verification
+                    </Link>
+                  </p>
+                </div>
+              ) : (
+                <AddAccountSection
+                  accounts={accounts.personal}
+                  maxOpen={accounts.maxOpenAccounts}
+                  verifiedPhone={accounts.verifiedPhone}
                 />
               )}
-              <p className="text-xs text-muted-foreground">
-                Reach Level 2 to use a different number or a bank account.{" "}
-                <Link
-                  href="/verification"
-                  className="underline underline-offset-4"
-                >
-                  Go to verification
-                </Link>
-              </p>
-            </div>
-          ) : (
-            <AddAccountSection
-              accounts={accounts.personal}
-              maxOpen={accounts.maxOpenAccounts}
-              verifiedPhone={accounts.verifiedPhone}
-            />
+            </AccountsCard>
           )}
-        </AccountsCard>
+
+          {accounts.organizations.map((organization) => (
+            <AccountsCard
+              key={organization._id}
+              title={organization.name}
+              description="Accounts in the organization's name. Only its owner can add or choose them."
+              accounts={organization.accounts}
+              onRemove={setRemoving}
+            >
+              {organization.isVerified ? (
+                <AddAccountSection
+                  organizationId={organization._id}
+                  accounts={organization.accounts}
+                  maxOpen={accounts.maxOpenAccounts}
+                  verifiedPhone={null}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  The organization has to be verified before you can add an
+                  account.
+                </p>
+              )}
+            </AccountsCard>
+          ))}
+        </section>
       )}
 
-      {accounts.organizations.map((organization) => (
-        <AccountsCard
-          key={organization._id}
-          title={`${organization.name}: payout accounts`}
-          description="Accounts in the organization's name. Only its owner can add or choose them."
-          accounts={organization.accounts}
-          onRemove={setRemoving}
-        >
-          {organization.isVerified ? (
-            <AddAccountSection
-              organizationId={organization._id}
-              accounts={organization.accounts}
-              maxOpen={accounts.maxOpenAccounts}
-              verifiedPhone={null}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              The organization has to be verified before you can add an account.
-            </p>
-          )}
-        </AccountsCard>
-      ))}
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">
+      <section id="destinations" className="scroll-mt-24 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold">
             Where each fundraiser is paid
-          </CardTitle>
-          <CardDescription>
+          </h2>
+          <p className="text-sm text-muted-foreground">
             Changing the account of a fundraiser that is already set up pauses
             its payouts for {HOLD_HOURS} hours, and the new account has to be
             verified.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {destinations.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              You don&apos;t have any fundraisers yet.
-            </p>
-          ) : (
-            <ul className="space-y-3">
-              {destinations.map((destination) => (
-                <DestinationRow
-                  key={destination.fundraiserId}
-                  destination={destination}
-                  options={optionsFor(destination)}
-                  now={now}
-                  onChoose={(target, account) => {
-                    // Setting a first account is routine; replacing one is a
-                    // change that pauses payouts, so it is confirmed.
-                    if (target.payoutAccountId) {
-                      setChoosing({ destination: target, account });
-                      return;
-                    }
-                    setAccount({
-                      fundraiserId: target.fundraiserId,
-                      payoutAccountId: account._id,
-                    }).then(
-                      () => toast.success("Payout account chosen"),
-                      (err) => toast.error(errorMessage(err)),
-                    );
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+          </p>
+        </div>
+        <Card className={COMPACT_CARD}>
+          <CardContent>
+            {destinations.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                You don&apos;t have any fundraisers yet.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {destinations.map((destination) => (
+                  <DestinationRow
+                    key={destination.fundraiserId}
+                    destination={destination}
+                    options={optionsFor(destination)}
+                    now={now}
+                    onChoose={(target, account) => {
+                      // Setting a first account is routine; replacing one is a
+                      // change that pauses payouts, so it is confirmed.
+                      if (target.payoutAccountId) {
+                        setChoosing({ destination: target, account });
+                        return;
+                      }
+                      setAccount({
+                        fundraiserId: target.fundraiserId,
+                        payoutAccountId: account._id,
+                      }).then(
+                        () => toast.success("Payout account chosen"),
+                        (err) => toast.error(errorMessage(err)),
+                      );
+                    }}
+                  />
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+
+      <PayoutRules tier={accounts.tier} />
 
       <DecisionDialog
         open={removing !== null}

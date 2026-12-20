@@ -146,9 +146,8 @@ const faqs: Array<{ question: string; answer: React.ReactNode }> = [
     answer: (
       <p>
         Add a payout account, an M-Pesa number or a bank account, from your{" "}
-        <Link href="/payouts">payouts page</Link>. See{" "}
-        <Link href="/withdrawals">Payout accounts</Link> for how they are
-        checked.
+        <Link href="/payouts">payouts page</Link>. It also explains{" "}
+        <Link href="/payouts#checks">how accounts are checked</Link>.
       </p>
     ),
   },

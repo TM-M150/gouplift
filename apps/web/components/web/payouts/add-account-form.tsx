@@ -149,7 +149,10 @@ export function AddAccountForm({
               value={method}
               onValueChange={(value) => isMethod(value) && setMethod(value)}
             >
-              <SelectTrigger id="payout-method" className="w-full">
+              <SelectTrigger
+                id="payout-method"
+                className="w-full max-sm:data-[size=default]:h-11"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -168,7 +171,10 @@ export function AddAccountForm({
               value={holder}
               onValueChange={(value) => isHolder(value) && setHolder(value)}
             >
-              <SelectTrigger id="payout-holder" className="w-full">
+              <SelectTrigger
+                id="payout-holder"
+                className="w-full max-sm:data-[size=default]:h-11"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -189,6 +195,7 @@ export function AddAccountForm({
             value={accountName}
             onChange={(event) => setAccountName(event.target.value)}
             autoComplete="off"
+            className="max-sm:h-11"
             required
           />
         </div>
@@ -203,6 +210,7 @@ export function AddAccountForm({
               onChange={(event) => setMpesaNumber(event.target.value)}
               placeholder="0712 345 678"
               autoComplete="off"
+              className="max-sm:h-11"
               required
             />
           </div>
@@ -216,6 +224,7 @@ export function AddAccountForm({
                 onChange={(event) => setBankName(event.target.value)}
                 placeholder="Equity Bank"
                 autoComplete="off"
+                className="max-sm:h-11"
                 required
               />
             </div>
@@ -227,6 +236,7 @@ export function AddAccountForm({
                 onChange={(event) => setBankAccountNumber(event.target.value)}
                 inputMode="numeric"
                 autoComplete="off"
+                className="max-sm:h-11"
                 required
               />
             </div>
@@ -271,8 +281,8 @@ export function AddAccountForm({
           </p>
         )}
 
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={submitting}>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button type="submit" disabled={submitting} className="max-sm:h-11">
             {submitting
               ? "Saving…"
               : isVerifiedNumber
@@ -282,6 +292,7 @@ export function AddAccountForm({
           <Button
             type="button"
             variant="ghost"
+            className="max-sm:h-11"
             onClick={onCancel}
             disabled={submitting}
           >

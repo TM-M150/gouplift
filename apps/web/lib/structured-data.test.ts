@@ -95,13 +95,13 @@ describe("the About page", () => {
     description: "What GoUplift is.",
   });
 
-  it("credits the idea to Darius Densel and the website to Tommy Maro", () => {
-    expect(nodeOf(about, "Organization")).toMatchObject({
-      founder: { "@type": "Person", name: "Darius Densel" },
-    });
-    expect(nodeOf(about, "WebSite")).toMatchObject({
-      creator: { "@type": "Person", name: "Tommy Maro" },
-    });
+  it("names no one, because the page names no one", () => {
+    const text = JSON.stringify(about);
+    expect(text).not.toContain("Darius");
+    expect(text).not.toContain("Tommy");
+    expect(text).not.toContain("founder");
+    expect(text).not.toContain("creator");
+    expect(text).not.toContain("Person");
   });
 
   it("is an About page for GoUplift, with its place in the site", () => {

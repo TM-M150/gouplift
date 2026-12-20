@@ -3,7 +3,6 @@ import { shareDescription } from "./share";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
-  SITE_PEOPLE,
   SITE_URL,
   SOCIAL_LINKS,
 } from "@gouplift/shared/site";
@@ -66,10 +65,6 @@ function isoDate(ms: number | null | undefined): string | null {
   return new Date(ms).toISOString();
 }
 
-function person(name: string): JsonLd {
-  return { "@type": "Person", name };
-}
-
 /** One level of a trail of links, from the homepage down. */
 export type Crumb = { name: string; path: string };
 
@@ -91,11 +86,11 @@ export function breadcrumbsGraph(...trail: Crumb[]): JsonLd {
 }
 
 /**
- * GoUplift itself. The people are named only where a page names them for
- * visitors too (the About page): the idea is Darius Densel's, the website was
- * built by Tommy Maro.
+ * GoUplift itself. No person is named here: no page tells visitors who is
+ * behind GoUplift, and a page's data may only say what the page says. The
+ * names are in the site's metadata (author tags) instead.
  */
-function siteNodes(options: { credits: boolean }): [JsonLd, JsonLd] {
+function siteNodes(): [JsonLd, JsonLd] {
   const organization: JsonLd = {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
@@ -113,7 +108,6 @@ function siteNodes(options: { credits: boolean }): [JsonLd, JsonLd] {
     ...(SOCIAL_LINKS.length > 0
       ? { sameAs: SOCIAL_LINKS.map((link) => link.href) }
       : {}),
-    ...(options.credits ? { founder: person(SITE_PEOPLE.idea) } : {}),
   };
   const website: JsonLd = {
     "@type": "WebSite",
@@ -123,17 +117,16 @@ function siteNodes(options: { credits: boolean }): [JsonLd, JsonLd] {
     description: SITE_DESCRIPTION,
     inLanguage: "en-KE",
     publisher: { "@id": ORGANIZATION_ID },
-    ...(options.credits ? { creator: person(SITE_PEOPLE.builder) } : {}),
   };
   return [organization, website];
 }
 
 /** The homepage: who runs the site, and the site itself. */
 export function homeGraph(): JsonLd {
-  return graph(...siteNodes({ credits: false }));
+  return graph(...siteNodes());
 }
 
-/** The About page: the same, and who is behind GoUplift, as the page says. */
+/** The About page: the same, with the page itself and its place in the site. */
 export function aboutGraph(input: {
   path: string;
   name: string;
@@ -154,7 +147,7 @@ export function aboutGraph(input: {
         { name: input.name, path: input.path },
       ]),
     },
-    ...siteNodes({ credits: true }),
+    ...siteNodes(),
   );
 }
 
