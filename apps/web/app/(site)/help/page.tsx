@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { PLATFORM_FEE_RATE } from "@gouplift/shared/constants/platform-fee";
-import { InfoCta, InfoPage } from "@/components/web/info/info-page";
+import {
+  InfoCta,
+  InfoPage,
+  READING_STYLES,
+} from "@/components/web/info/info-page";
+import { cn } from "@/lib/utils";
 import { PAYPAL_SETTLEMENT_DELAY_DAYS } from "@gouplift/shared/payouts";
 import { SHARE_IMAGE, SITE_URL, SUPPORT_EMAIL } from "@gouplift/shared/site";
 
@@ -188,17 +193,20 @@ export default function HelpPage() {
       path="/help"
       lead="Quick answers about donating, starting a fundraiser, fees, verification and payouts."
     >
-      <div className="divide-y rounded-2xl border">
+      <div className="divide-y overflow-hidden rounded-2xl border">
         {faqs.map((item) => (
-          <details key={item.question} className="group px-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
+          <details
+            key={item.question}
+            className="group px-4 open:bg-mint/40 sm:px-5"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium text-foreground [&::-webkit-details-marker]:hidden">
               {item.question}
               <ChevronDown
                 aria-hidden
-                className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="-mt-1 space-y-3 pb-4 leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2">
+            <div className={cn("-mt-1 space-y-3 pb-5", READING_STYLES)}>
               {item.answer}
             </div>
           </details>
@@ -206,11 +214,11 @@ export default function HelpPage() {
       </div>
 
       {SUPPORT_EMAIL && (
-        <p className="text-muted-foreground">
+        <p className="text-foreground/80">
           Still stuck? Email{" "}
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
-            className="text-foreground underline underline-offset-2"
+            className="font-medium text-primary underline decoration-secondary decoration-2 underline-offset-4"
           >
             {SUPPORT_EMAIL}
           </a>

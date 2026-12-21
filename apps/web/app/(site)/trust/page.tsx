@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  InfoCard,
   InfoCta,
   InfoPage,
   InfoSection,
@@ -57,22 +58,32 @@ export default function TrustPage() {
           before it is approved, and each one raises the total we can pay out to
           you.
         </p>
-        <ul>
-          <li>
-            <strong>Level 1: confirm who you are.</strong> Your ID (a National
-            ID or passport), a mobile number in your name and what the money is
-            for. Up to {kes(tierPayoutLimitKes(1))} in total.
-          </li>
-          <li>
-            <strong>Level 2: back up your campaign.</strong> Evidence for the
-            campaign, your KRA PIN and proof of your payout account. Up to{" "}
-            {kes(tierPayoutLimitKes(2))} in total.
-          </li>
-          <li>
-            <strong>Above that.</strong> Payouts beyond Level 2 need extra
-            checks, and our compliance team reviews each one individually.
-          </li>
-        </ul>
+        <div className="space-y-3">
+          <InfoCard
+            title="Level 1: confirm who you are"
+            tag={`Up to ${kes(tierPayoutLimitKes(1))} in total`}
+          >
+            <p>
+              Your ID (a National ID or passport), a mobile number in your name
+              and what the money is for.
+            </p>
+          </InfoCard>
+          <InfoCard
+            title="Level 2: back up your campaign"
+            tag={`Up to ${kes(tierPayoutLimitKes(2))} in total`}
+          >
+            <p>
+              Evidence for the campaign, your KRA PIN and proof of your payout
+              account.
+            </p>
+          </InfoCard>
+          <InfoCard title="Above that" tag="Reviewed one by one">
+            <p>
+              Payouts beyond Level 2 need extra checks, and our compliance team
+              reviews each one individually.
+            </p>
+          </InfoCard>
+        </div>
 
         <p>Before approving a level, a reviewer confirms that:</p>
         <ul>

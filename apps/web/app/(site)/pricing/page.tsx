@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PLATFORM_FEE_RATE } from "@gouplift/shared/constants/platform-fee";
 import {
   InfoCta,
+  InfoFigures,
   InfoPage,
   InfoSection,
 } from "@/components/web/info/info-page";
@@ -57,10 +58,14 @@ export default function PricingPage() {
           receives the rest and supporters aren&apos;t charged anything extra by
           GoUplift.
         </p>
-        <p>
-          For example, on a donation of {kes(EXAMPLE_DONATION)}, the fee is{" "}
-          {kes(exampleFee)} and {kes(exampleNet)} goes to the fundraiser.
-        </p>
+        <InfoFigures
+          caption={`For example, one donation of ${kes(EXAMPLE_DONATION)}`}
+          figures={[
+            { label: "Donation", value: kes(EXAMPLE_DONATION) },
+            { label: `Platform fee (${feePercent}%)`, value: kes(exampleFee) },
+            { label: "Goes to the fundraiser", value: kes(exampleNet) },
+          ]}
+        />
       </InfoSection>
 
       <InfoSection title="What the fundraiser page shows">
