@@ -4,32 +4,11 @@ export interface NavigationItem {
   href: string;
 }
 
-export const fundraise: NavigationItem[] = [
-  {
-    title: "How to start a fundraiser",
-    description: "Step-by-step help, examples and more",
-    href: "#",
-  },
-  {
-    title: "Fundraising tips",
-    description: "The ultimate fundraising tips guide",
-    href: "#",
-  },
-  {
-    title: "Fundraising categories",
-    description: "Find the right category for you",
-    href: "#",
-  },
-  {
-    title: "Fundraising ideas",
-    description: "Ideas to spark your creativity",
-    href: "#",
-  },
-];
-
+// Only pages that exist. A link to a page we haven't built yet doesn't go
+// here: add it once the page is live.
 export const donate: NavigationItem[] = [
   {
-    title: "Discover courses to support",
+    title: "Browse fundraisers",
     description: "Find causes that matter to you",
     href: "/fundraisers",
   },
@@ -40,25 +19,43 @@ export const donate: NavigationItem[] = [
   },
 ];
 
+export const fundraise: NavigationItem[] = [
+  {
+    title: "Start a fundraiser",
+    description: "Tell your story, set a goal and share it",
+    href: "/fundraiser-form",
+  },
+  {
+    title: "How it works",
+    description: "From your first draft to money in your account",
+    href: "/how-it-works",
+  },
+  {
+    title: "Payout accounts",
+    description: "Where your money is sent and how it is checked",
+    href: "/withdrawals",
+  },
+  {
+    title: "Pricing and fees",
+    description: "What GoUplift charges, and when",
+    href: "/pricing",
+  },
+];
+
 export const about: NavigationItem[] = [
   {
-    title: "Our Story",
-    description: "Learn about our mission, vision, and how we got started",
-    href: "#",
+    title: "About GoUplift",
+    description: "What GoUplift is and who it is for",
+    href: "/about",
   },
   {
-    title: "Leadership & Team",
-    description: "Meet the people behind our organization driving impact",
-    href: "#",
+    title: "Trust and verification",
+    description: "How we check everyone who receives money",
+    href: "/trust",
   },
   {
-    title: "Impact & Transparency",
-    description: "See how contributions make a difference and our reports",
-    href: "#",
-  },
-  {
-    title: "Careers & Culture",
-    description: "Join our team and help us build a better community",
-    href: "#",
+    title: "Help Center",
+    description: "Answers to common questions",
+    href: "/help",
   },
 ];

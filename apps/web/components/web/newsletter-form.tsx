@@ -41,7 +41,7 @@ export function NewsletterForm() {
 
   if (state === "done") {
     return (
-      <p role="status" className="text-sm">
+      <p role="status" className="text-sm text-primary-foreground">
         Thanks, you&apos;re on the list. We&apos;ll email you GoUplift news.
       </p>
     );
@@ -51,7 +51,7 @@ export function NewsletterForm() {
     <form onSubmit={handleSubmit} noValidate className="w-full space-y-3">
       <div className="space-y-2.5">
         <Label
-          className="block text-sm font-semibold"
+          className="block text-sm font-semibold text-primary-foreground"
           htmlFor="newsletter-email"
         >
           Subscribe to our newsletter
@@ -67,6 +67,7 @@ export function NewsletterForm() {
           aria-invalid={error ? true : undefined}
           aria-describedby="newsletter-help"
           disabled={state === "sending"}
+          className="border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/60 focus-visible:border-secondary focus-visible:ring-secondary/40 aria-invalid:border-red-300 aria-invalid:ring-red-300/30"
         />
         {/* Real visitors never see this. Bots that fill in every field do. */}
         <div
@@ -88,6 +89,7 @@ export function NewsletterForm() {
 
       <Button
         type="submit"
+        variant="secondary"
         size="sm"
         className="w-full"
         disabled={state === "sending"}
@@ -95,14 +97,17 @@ export function NewsletterForm() {
         {state === "sending" ? "Subscribing…" : "Subscribe"}
       </Button>
 
-      <p id="newsletter-help" className="text-xs text-muted-foreground">
+      <p id="newsletter-help" className="text-xs text-primary-foreground/70">
         By subscribing you agree to get GoUplift updates by email. See our{" "}
-        <Link href="/privacy" className="underline underline-offset-2">
+        <Link
+          href="/privacy"
+          className="text-primary-foreground underline underline-offset-2"
+        >
           Privacy Policy
         </Link>
         .
       </p>
-      <p role="alert" className="min-h-4 text-xs text-destructive">
+      <p role="alert" className="min-h-4 text-xs text-red-300">
         {error}
       </p>
     </form>

@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LogOut, ShieldCheck, User, Wallet } from "lucide-react";
+import {
+  ChevronDown,
+  LogOut,
+  Plus,
+  ShieldCheck,
+  User,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "convex/react";
 
@@ -90,7 +97,7 @@ export function ActionButtons({
               onClick={() => handleNavigate("/fundraiser-form")}
               className="cursor-pointer h-4"
             >
-              <User className="mr-2 size-4" />
+              <Plus className="mr-2 size-4" />
               <span>Create Fundraiser</span>
             </DropdownMenuItem>
             <DropdownMenuItem

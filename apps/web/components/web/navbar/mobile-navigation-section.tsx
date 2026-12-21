@@ -1,45 +1,59 @@
 import Link from "next/link";
 
-import {
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "../../ui/accordion";
 import { NavigationItem } from "./navigation-data";
 
 interface MobileNavigationSectionProps {
-  value: string;
-  triggerLabel: string;
+  label: string;
   items: NavigationItem[];
   onNavigate: () => void;
 }
 
+/**
+ * One group of links in the phone menu. Every link is showing, with no
+ * folding groups to open first: there are only a few, and people on a phone
+ * shouldn't have to tap twice to reach one.
+ */
 export function MobileNavigationSection({
-  value,
-  triggerLabel,
+  label,
   items,
   onNavigate,
 }: MobileNavigationSectionProps) {
   return (
-    <AccordionItem value={value}>
-      <AccordionTrigger className="text-base font-semibold hover:no-underline">
-        {triggerLabel}
-      </AccordionTrigger>
-      <AccordionContent className="no-underline">
-        <div className="flex flex-col gap-1 pb-2">
-          {items.map((item, index) => (
-            <Link
-              key={index}
+    <section className="py-3">
+      <h2 className="px-3 pb-1 text-sm font-medium text-muted-foreground">
+        {label}
+      </h2>
+      <ul>
+        {items.map((item) => (
+          <li key={item.href}>
+            <MobileNavigationLink
               href={item.href}
-              onClick={onNavigate}
-              className="block rounded-xl p-3"
-            >
-              <div className="font-semibold">{item.title}</div>
-              <div className="text-xs mt-0.5">{item.description}</div>
-            </Link>
-          ))}
-        </div>
-      </AccordionContent>
-    </AccordionItem>
+              title={item.title}
+              onNavigate={onNavigate}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function MobileNavigationLink({
+  href,
+  title,
+  onNavigate,
+}: {
+  href: string;
+  title: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className="flex min-h-12 items-center rounded-xl px-3 text-base font-medium text-foreground transition-colors active:bg-mint hover:bg-mint"
+    >
+      {title}
+    </Link>
   );
 }
