@@ -4,6 +4,7 @@ import {
   InfoCta,
   InfoPage,
   InfoSection,
+  InfoSteps,
 } from "@/components/web/info/info-page";
 import { SHARE_IMAGE, SITE_URL } from "@gouplift/shared/site";
 
@@ -37,7 +38,7 @@ export default function HowItWorksPage() {
       lead="Raise money for yourself, for someone else or for an organization. Supporters give in Kenyan shillings or US dollars, and you follow the total as it grows."
     >
       <InfoSection title="From idea to donations">
-        <ol>
+        <InfoSteps>
           <li>
             <strong>Create your fundraiser.</strong> Make an account, then tell
             your story, set a goal in Kenyan shillings, choose a category and,
@@ -71,7 +72,7 @@ export default function HowItWorksPage() {
             to your payout account. We review each request, then send the money.
             See <Link href="/withdrawals">how withdrawals work</Link>.
           </li>
-        </ol>
+        </InfoSteps>
       </InfoSection>
 
       <InfoSection title="For organizations">

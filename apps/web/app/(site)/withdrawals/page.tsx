@@ -4,6 +4,7 @@ import {
   InfoCta,
   InfoPage,
   InfoSection,
+  InfoSteps,
 } from "@/components/web/info/info-page";
 import {
   MAX_OPEN_PAYOUT_ACCOUNTS,
@@ -47,7 +48,7 @@ export default function WithdrawalsPage() {
       lead="Before you can be paid, you tell us where the money should go and we check that the account is the right one."
     >
       <InfoSection title="How a withdrawal works">
-        <ol>
+        <InfoSteps>
           <li>
             Open your <Link href="/payouts#withdraw">payouts page</Link> and
             choose how much to withdraw, from {kes(MIN_PAYOUT_KES)} up to what
@@ -62,7 +63,7 @@ export default function WithdrawalsPage() {
             will see the M-Pesa code or bank reference, and exactly what reached
             you.
           </li>
-        </ol>
+        </InfoSteps>
         <p>
           {`Donations paid by M-Pesa, Airtel Money, SasaPay or card are ready to withdraw straight away. Donations paid through PayPal become ready ${PAYPAL_SETTLEMENT_DELAY_DAYS} days after they arrive.`}
         </p>
