@@ -4,7 +4,7 @@ import Link from "next/link";
 export function FooterStartLink({ className }: { className?: string }) {
   return (
     <Link href="/fundraiser-form" className={className}>
-      Start a Campaign
+      Start a Fundraiser
     </Link>
   );
 }
