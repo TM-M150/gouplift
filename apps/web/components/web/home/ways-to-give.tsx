@@ -16,7 +16,7 @@ const GROUPS = [
 export function WaysToGive() {
   return (
     <HomeSection labelledBy="give-title">
-      <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
         <SectionHeading
           id="give-title"
           title="Give the way you already pay"
@@ -27,14 +27,14 @@ export function WaysToGive() {
           {GROUPS.map((group) => (
             <div
               key={group.title}
-              className="rounded-3xl border border-primary/10 p-6"
+              className="rounded-3xl border border-primary/10 p-5 sm:p-6"
             >
               <p className="text-sm text-primary/70">{group.title}</p>
               <ul className="mt-4 flex flex-wrap gap-2.5">
                 {group.methods.map((method) => (
                   <li
                     key={method}
-                    className="rounded-full bg-mint px-5 py-2.5 text-base font-medium"
+                    className="rounded-full bg-mint px-4 py-2 text-base font-medium sm:px-5 sm:py-2.5"
                   >
                     {method}
                   </li>

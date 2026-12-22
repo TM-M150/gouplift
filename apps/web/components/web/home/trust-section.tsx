@@ -48,7 +48,7 @@ function pointsFor(feePercent: number): Point[] {
 export function TrustSection({ feePercent }: { feePercent: number }) {
   return (
     <HomeSection tone="forest" labelledBy="trust-title">
-      <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+      <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div>
           <SectionHeading
             id="trust-title"
@@ -56,7 +56,7 @@ export function TrustSection({ feePercent }: { feePercent: number }) {
             title="Know who is receiving the money"
             lead="We check everyone who receives money through GoUplift."
           />
-          <p className="mt-8 max-w-md text-pretty text-white/65">
+          <p className="mt-6 max-w-md text-pretty text-white/75 sm:mt-8">
             Verification confirms who is receiving the money. It isn&apos;t a
             guarantee of how a fundraiser turns out, so read the story before
             you give.
@@ -69,11 +69,11 @@ export function TrustSection({ feePercent }: { feePercent: number }) {
           </Link>
         </div>
 
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {pointsFor(feePercent).map((point) => (
             <li
               key={point.title}
-              className="rounded-3xl bg-white/6 p-6 ring-1 ring-white/10"
+              className="rounded-3xl bg-white/6 p-5 ring-1 ring-white/10 sm:p-6"
             >
               <div className="flex items-center gap-4 sm:block">
                 <span

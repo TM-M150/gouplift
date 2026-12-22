@@ -93,7 +93,7 @@ function Slide({
             <span className="text-4xl font-semibold tabular-nums tracking-tight">
               {kes.format(fundraiser.amountRaised)}
             </span>{" "}
-            <span className="text-sm text-primary/70">
+            <span className="block text-sm text-primary/70 sm:inline">
               raised of {kes.format(fundraiser.goalAmount)}
             </span>
           </p>

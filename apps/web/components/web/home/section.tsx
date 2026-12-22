@@ -48,13 +48,13 @@ export function HomeSection({
       aria-labelledby={labelledBy}
       data-tone={tone}
       className={cn(
-        "py-16 md:py-28",
+        "py-12 md:py-28",
         TONES[tone],
         SAME_TONE_NEIGHBOUR[tone],
         className,
       )}
     >
-      <div className="mx-auto max-w-7xl px-6">{children}</div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">{children}</div>
     </section>
   );
 }
@@ -76,12 +76,19 @@ export function SectionHeading({
     <div className={cn("max-w-2xl", className)}>
       <h2
         id={id}
-        className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl"
+        className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl sm:leading-[1.05] md:text-5xl"
       >
         {title}
       </h2>
       {lead && (
-        <p className={cn("mt-5 text-pretty text-lg", bodyText(tone))}>{lead}</p>
+        <p
+          className={cn(
+            "mt-4 text-pretty text-base sm:mt-5 sm:text-lg",
+            bodyText(tone),
+          )}
+        >
+          {lead}
+        </p>
       )}
     </div>
   );

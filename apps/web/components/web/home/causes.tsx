@@ -45,13 +45,13 @@ export function Causes() {
         lead="Pick the category that fits when you start. You can raise money for yourself, for someone else or for an organization."
       />
 
-      <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="mt-8 grid grid-cols-2 gap-2.5 sm:mt-12 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {CAUSES.map((cause) => {
           const Icon = ICONS[cause.value];
           return (
             <li
               key={cause.value}
-              className="flex flex-col items-start gap-3 rounded-2xl bg-white p-4 sm:flex-row sm:gap-4 sm:p-5"
+              className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-3 sm:items-start sm:gap-4 sm:p-5"
             >
               <span
                 aria-hidden
@@ -60,7 +60,9 @@ export function Causes() {
                 <Icon className="size-5" />
               </span>
               <div className="min-w-0">
-                <p className="font-semibold leading-snug">{cause.label}</p>
+                <p className="text-[0.9375rem] font-semibold leading-snug sm:text-base">
+                  {cause.label}
+                </p>
                 <p className="mt-1 hidden text-sm text-primary/70 sm:block">
                   {cause.description}
                 </p>

@@ -35,10 +35,10 @@ export function Testimonials({
         lead="Shared by people whose identity we have verified, and read by our team before they appear here."
       />
 
-      <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
         {testimonials.map((testimonial) => (
           <li key={testimonial._id}>
-            <figure className="flex h-full flex-col justify-between gap-6 rounded-3xl bg-white p-6 sm:p-7">
+            <figure className="flex h-full flex-col justify-between gap-5 rounded-3xl bg-white p-5 sm:gap-6 sm:p-7">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <span

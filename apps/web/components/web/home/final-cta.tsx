@@ -4,10 +4,10 @@ import { HomeSection } from "@/components/web/home/section";
 export function FinalCta() {
   return (
     <HomeSection tone="forest" labelledBy="start-title">
-      <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
         <h2
           id="start-title"
-          className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
+          className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight sm:text-5xl sm:leading-[1.05] lg:text-6xl"
         >
           Start a fundraiser for a cause you care about.
         </h2>

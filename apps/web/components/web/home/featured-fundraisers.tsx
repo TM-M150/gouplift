@@ -12,9 +12,11 @@ export function FeaturedFundraisers({
   if (fundraisers.length === 0) return null;
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       {fundraisers.map((fundraiser) => (
-        <FundraiserCard key={fundraiser._id} fundraiser={fundraiser} />
+        <div key={fundraiser._id} className="max-sm:nth-[n+5]:hidden">
+          <FundraiserCard fundraiser={fundraiser} />
+        </div>
       ))}
     </div>
   );
