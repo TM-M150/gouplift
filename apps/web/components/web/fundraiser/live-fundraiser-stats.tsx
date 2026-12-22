@@ -34,9 +34,17 @@ export function LiveFundraiserStats({
   const progress = fundraiserProgress(amountRaised, goalAmount);
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-3">
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-3xl font-semibold tabular-nums text-primary">
+          {formatKesWhole(amountRaised)}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          raised of {formatKesWhole(goalAmount)}
+        </span>
+      </p>
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-muted"
+        className="h-2.5 w-full overflow-hidden rounded-full bg-primary/10"
         role="progressbar"
         aria-label="Amount raised"
         aria-valuemin={0}
@@ -48,17 +56,9 @@ export function LiveFundraiserStats({
           style={{ width: `${progress}%` }}
         />
       </div>
-      <div className="flex items-baseline justify-between">
-        <span className="text-2xl font-semibold">
-          {formatKesWhole(amountRaised)}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          of {formatKesWhole(goalAmount)}
-        </span>
-      </div>
       <p className="text-sm text-muted-foreground">
-        {donorCount} {donorCount === 1 ? "donation" : "donations"} · {progress}%
-        funded
+        {progress}% funded · {donorCount}{" "}
+        {donorCount === 1 ? "donation" : "donations"}
       </p>
       {children}
     </div>

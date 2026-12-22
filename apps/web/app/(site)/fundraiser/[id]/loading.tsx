@@ -11,14 +11,14 @@ export default function FundraiserLoading() {
       data-loading="fundraiser"
       role="status"
       aria-busy="true"
-      className="min-h-screen max-w-5xl mx-auto w-full pt-24 px-4 pb-16 motion-reduce:**:animate-none"
+      className="mx-auto min-h-screen w-full max-w-5xl px-4 pt-18 pb-16 motion-reduce:**:animate-none sm:pt-24"
     >
       {/* A heading the screen reader's page announcement can read while the real
           title is still on its way. */}
       <h1 className="sr-only">Loading fundraiser…</h1>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <section aria-hidden className="space-y-6 lg:col-span-2">
-          <Skeleton className="aspect-video w-full rounded-xl" />
+          <Skeleton className="-mx-4 aspect-video rounded-none sm:mx-0 sm:rounded-xl" />
 
           <div className="space-y-3">
             <Skeleton className="h-5 w-20 rounded-full" />
