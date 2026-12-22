@@ -2,6 +2,7 @@ import { api } from "@gouplift/backend/api";
 import { fetchQuery } from "convex/nextjs";
 import type { FunctionReturnType } from "convex/server";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FundraiserCardSkeleton } from "@/components/web/fundraiser/fundraiser-card-skeleton";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/web/json-ld";
@@ -24,15 +25,15 @@ export const metadata: Metadata = {
 
 export default function FundraisersPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-24 py-12">
+    <div className="mx-auto max-w-6xl px-4 pt-24 pb-12 sm:px-6 sm:pb-16">
       <JsonLd
         data={breadcrumbsGraph({ name: "Fundraisers", path: "/fundraisers" })}
       />
-      <div className="pb-8">
-        <h1 className="text-4xl font-bold tracking-tight">
+      <div className="pb-6 sm:pb-8">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Browse Fundraisers
         </h1>
-        <p className="pt-2 text-lg text-muted-foreground">
+        <p className="pt-2 text-base text-muted-foreground sm:text-lg">
           Explore fundraisers by category, or search by name.
         </p>
       </div>
@@ -70,17 +71,17 @@ async function FundraiserBrowser() {
 
 function FundraiserGroups({ groups }: { groups: Groups }) {
   return (
-    <div className="space-y-12">
+    <div className="space-y-10 sm:space-y-12">
       {groups.map((group) => (
         <section
           key={group.type}
           id={fundraiserTypeAnchor(group.type)}
           className="scroll-mt-24"
         >
-          <h2 className="mb-4 text-2xl font-semibold">
+          <h2 className="mb-4 text-xl font-semibold sm:text-2xl">
             {formatFundraiserType(group.type)}
           </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {group.fundraisers.map((fundraiser) => (
               <FundraiserCard key={fundraiser._id} fundraiser={fundraiser} />
             ))}
@@ -93,21 +94,13 @@ function FundraiserGroups({ groups }: { groups: Groups }) {
 
 function GroupedSkeleton() {
   return (
-    <div className="space-y-12">
+    <div className="space-y-10 sm:space-y-12">
       {[...Array(3)].map((_, groupIndex) => (
         <div key={groupIndex}>
-          <Skeleton className="mb-4 h-8 w-48" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="mb-4 h-7 w-48 sm:h-8" />
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {[...Array(3)].map((_, cardIndex) => (
-              <div className="space-y-3" key={cardIndex}>
-                <Skeleton className="aspect-video w-full rounded-xl" />
-                <div className="space-y-2 px-1">
-                  <Skeleton className="h-6 w-3/4" />
-                  <Skeleton className="h-4 w-1/3" />
-                  <Skeleton className="h-2 w-full rounded-full" />
-                  <Skeleton className="h-4 w-1/2" />
-                </div>
-              </div>
+              <FundraiserCardSkeleton key={cardIndex} />
             ))}
           </div>
         </div>

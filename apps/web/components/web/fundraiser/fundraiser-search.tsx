@@ -4,8 +4,8 @@ import * as React from "react";
 import { useQuery } from "convex/react";
 import { api } from "@gouplift/backend/api";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { FundraiserCard } from "./fundraiser-card";
+import { FundraiserCardSkeleton } from "./fundraiser-card-skeleton";
 
 export function FundraiserSearch({ children }: { children: React.ReactNode }) {
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -23,7 +23,7 @@ export function FundraiserSearch({ children }: { children: React.ReactNode }) {
         placeholder="Search fundraisers…"
         value={searchTerm}
         onChange={(event) => setSearchTerm(event.target.value)}
-        className="mb-8 max-w-md"
+        className="mb-5 max-w-md sm:mb-8"
       />
 
       {trimmed ? (
@@ -34,7 +34,7 @@ export function FundraiserSearch({ children }: { children: React.ReactNode }) {
             No fundraisers match &quot;{trimmed}&quot;.
           </p>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {results.map((fundraiser) => (
               <FundraiserCard key={fundraiser._id} fundraiser={fundraiser} />
             ))}
@@ -49,15 +49,9 @@ export function FundraiserSearch({ children }: { children: React.ReactNode }) {
 
 function SearchResultsSkeleton() {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       {[...Array(3)].map((_, i) => (
-        <div className="space-y-3" key={i}>
-          <Skeleton className="aspect-video w-full rounded-xl" />
-          <div className="space-y-2 px-1">
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-4 w-1/3" />
-          </div>
-        </div>
+        <FundraiserCardSkeleton key={i} />
       ))}
     </div>
   );

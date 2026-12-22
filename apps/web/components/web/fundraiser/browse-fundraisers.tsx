@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   BROWSE_PAGE_SIZE,
   DEFAULT_FUNDRAISER_SORT,
@@ -23,6 +22,7 @@ import {
 import { formatFundraiserType } from "@gouplift/shared/fundraiser-type";
 import { cn } from "@/lib/utils";
 import { FundraiserCard } from "./fundraiser-card";
+import { FundraiserCardSkeleton } from "./fundraiser-card-skeleton";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
@@ -52,7 +52,7 @@ export function BrowseFundraisers({
 
   return (
     <div>
-      <div className="mb-8 space-y-4">
+      <div className="mb-6 space-y-3 sm:mb-8 sm:space-y-4">
         {/* One row that scrolls sideways on a phone, so thirteen categories
             don't push the fundraisers off the screen. */}
         <div
@@ -185,7 +185,7 @@ function PickedList({
   if (result === undefined) {
     return (
       <div aria-busy="true">
-        <h2 className="mb-4 text-2xl font-semibold">{name}</h2>
+        <h2 className="mb-4 text-xl font-semibold sm:text-2xl">{name}</h2>
         <ListSkeleton />
       </div>
     );
@@ -212,14 +212,17 @@ function PickedList({
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-2xl font-semibold">{name}</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">{name}</h2>
         <p role="status" className="text-sm text-muted-foreground">
           {count}{" "}
           {fundraisers.length === 1 && !hasMore ? "fundraiser" : "fundraisers"}
         </p>
       </div>
 
-      <div ref={grid} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        ref={grid}
+        className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
+      >
         {shown.map((fundraiser) => (
           <FundraiserCard
             key={fundraiser._id}
@@ -253,17 +256,9 @@ function PickedList({
 
 function ListSkeleton() {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       {[...Array(6)].map((_, i) => (
-        <div className="space-y-3" key={i}>
-          <Skeleton className="aspect-video w-full rounded-xl" />
-          <div className="space-y-2 px-1">
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-2 w-full rounded-full" />
-            <Skeleton className="h-4 w-1/2" />
-          </div>
-        </div>
+        <FundraiserCardSkeleton key={i} />
       ))}
     </div>
   );

@@ -7,6 +7,7 @@ import type { Id } from "@gouplift/backend/dataModel";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/web/json-ld";
 import { DonationStatusBanner } from "@/components/web/donate/donation-status-banner";
@@ -243,7 +244,14 @@ export default async function FundraiserPage({
           : null;
 
   return (
-    <div className="min-h-screen max-w-5xl mx-auto w-full pt-24 px-4 pb-16">
+    <div
+      className={cn(
+        "mx-auto min-h-screen w-full max-w-5xl px-4 pb-16",
+        // The photo starts right under the header on a phone. A donation
+        // banner goes above it, so that one keeps the room.
+        donationId ? "pt-24" : "pt-18 sm:pt-24",
+      )}
+    >
       {/* For a fundraiser anyone can open: what the page says, nothing about
           the people involved. A private or suspended one gets none. */}
       {canShare && (
@@ -290,7 +298,9 @@ export default async function FundraiserPage({
             whole page then scrolls sideways on a phone. */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <section className="space-y-6 lg:col-span-2">
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
+            {/* Edge to edge on a phone, where a rounded photo inside the margins
+                is the smallest it could be. */}
+            <div className="relative -mx-4 aspect-video overflow-hidden bg-muted sm:mx-0 sm:rounded-xl">
               {fundraiser.coverImageUrl ? (
                 <Image
                   src={fundraiser.coverImageUrl}
@@ -328,7 +338,7 @@ export default async function FundraiserPage({
               />
 
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                <h1 className="text-[1.75rem] leading-[1.15] font-bold tracking-tight sm:text-4xl">
                   {fundraiser.title}
                 </h1>
 
@@ -339,7 +349,7 @@ export default async function FundraiserPage({
               </div>
 
               {fundraiser.tagline && (
-                <p className="text-lg text-muted-foreground">
+                <p className="text-base text-muted-foreground sm:text-lg">
                   {fundraiser.tagline}
                 </p>
               )}

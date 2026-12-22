@@ -90,20 +90,26 @@ export function MobileDonateBar({
       // the page doesn't jump as it comes and goes.
       inert={topButtonInView}
       className={cn(
-        "sticky bottom-0 z-30 -mx-4 mt-6 flex items-center gap-3 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-10px_rgb(0_0_0/0.25)] lg:hidden",
+        "sticky bottom-0 z-30 -mx-4 mt-6 bg-background shadow-[0_-6px_16px_-10px_rgb(0_0_0/0.25)] lg:hidden",
         "motion-safe:transition-opacity motion-safe:duration-200",
         topButtonInView && "pointer-events-none opacity-0",
       )}
     >
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-lg leading-tight font-semibold">
-          {formatKesWhole(amountRaised)}
-        </p>
-        <p className="truncate text-xs text-muted-foreground">
-          raised of {formatKesWhole(goalAmount)} · {progress}%
-        </p>
+      {/* The bar's top edge doubles as the progress line. */}
+      <div aria-hidden className="h-1 w-full bg-primary/10">
+        <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
       </div>
-      <DonateTrigger className={cn(PHONE_BUTTON, "w-auto shrink-0 px-6")} />
+      <div className="flex items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg leading-tight font-semibold tabular-nums text-primary">
+            {formatKesWhole(amountRaised)}
+          </p>
+          <p className="truncate text-sm text-muted-foreground">
+            raised of {formatKesWhole(goalAmount)}
+          </p>
+        </div>
+        <DonateTrigger className={cn(PHONE_BUTTON, "w-auto shrink-0 px-6")} />
+      </div>
     </div>
   );
 }
