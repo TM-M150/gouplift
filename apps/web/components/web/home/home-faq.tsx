@@ -42,7 +42,7 @@ function questionsFor(feePercent: number) {
 export function HomeFaq({ feePercent }: { feePercent: number }) {
   return (
     <HomeSection labelledBy="faq-title">
-      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div>
           <SectionHeading
             id="faq-title"
@@ -63,14 +63,14 @@ export function HomeFaq({ feePercent }: { feePercent: number }) {
               key={item.question}
               className="group border-b border-primary/15"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-base font-medium sm:py-5 sm:text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <ChevronDown
                   aria-hidden
                   className="size-5 shrink-0 text-primary/70 transition-transform group-open:rotate-180"
                 />
               </summary>
-              <p className="max-w-2xl text-pretty pb-6 text-primary/70">
+              <p className="max-w-2xl text-pretty pb-5 text-primary/70 sm:pb-6">
                 {item.answer}
               </p>
             </details>

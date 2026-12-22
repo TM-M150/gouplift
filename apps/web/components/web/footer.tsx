@@ -54,7 +54,7 @@ const linkClass =
  */
 export function Footer() {
   return (
-    <footer className="w-full bg-primary text-primary-foreground">
+    <footer className="w-full border-t border-white/10 bg-primary text-primary-foreground">
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-12 sm:px-6 lg:pt-16">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
           <div className="col-span-full space-y-3 lg:col-span-1">

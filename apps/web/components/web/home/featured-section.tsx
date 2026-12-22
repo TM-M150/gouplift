@@ -26,7 +26,7 @@ export function FeaturedSection({
 
   return (
     <HomeSection labelledBy="featured-title">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-5">
         <SectionHeading id="featured-title" title="Find a cause to support" />
         <Link
           href="/fundraisers"
@@ -39,9 +39,20 @@ export function FeaturedSection({
         </Link>
       </div>
 
-      <div className="mt-10 space-y-10">
+      <div className="mt-8 space-y-6 sm:mt-10 sm:space-y-10">
         <CategoryChips categories={categories} />
         <FeaturedFundraisers fundraisers={fundraisers} />
+        {fundraisers.length > 4 && (
+          <Link
+            href="/fundraisers"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-11 w-full rounded-full border-primary/25 text-primary hover:bg-mint hover:text-primary sm:hidden",
+            )}
+          >
+            See all fundraisers
+          </Link>
+        )}
       </div>
     </HomeSection>
   );

@@ -48,14 +48,17 @@ export function PlatformStats({ stats }: { stats: PlatformStatsData | null }) {
   ].filter((item) => item !== false);
 
   return (
-    <div className="mx-auto max-w-7xl px-6">
-      <dl className="grid gap-6 border-t border-white/15 py-8 sm:grid-cols-3 sm:gap-8 sm:py-10">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <dl className="grid gap-3 border-t border-white/15 py-6 sm:grid-cols-3 sm:gap-8 sm:py-10">
         {items.map((item) => (
           // The label comes first in the markup, as a description list needs,
           // and the figure is shown above it.
-          <div key={item.label} className="flex flex-col-reverse gap-1">
-            <dt className="text-white/70">{item.label}</dt>
-            <dd className="text-4xl font-semibold tabular-nums tracking-tight text-secondary md:text-5xl">
+          <div
+            key={item.label}
+            className="flex items-baseline justify-between gap-4 sm:flex-col-reverse sm:items-stretch sm:justify-start sm:gap-1"
+          >
+            <dt className="text-white/75">{item.label}</dt>
+            <dd className="text-2xl font-semibold tabular-nums tracking-tight text-secondary sm:text-4xl md:text-5xl">
               {item.value}
             </dd>
           </div>

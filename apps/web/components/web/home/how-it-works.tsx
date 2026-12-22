@@ -37,40 +37,52 @@ export function HowItWorks({ feePercent }: { feePercent: number }) {
         lead="Your fundraiser goes live as soon as you publish it, so you can start collecting while you wait to be verified."
       />
 
-      <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+      <ol className="mt-10 grid gap-8 sm:mt-14 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-8">
         {STEPS.map((step, index) => (
-          <li key={step.title} className="relative">
+          <li key={step.title} className="relative flex gap-4 sm:block">
             <span
               aria-hidden
-              className="flex size-12 items-center justify-center rounded-full bg-primary text-lg font-semibold text-secondary"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-semibold text-secondary sm:size-12 sm:text-lg"
             >
               {index + 1}
             </span>
             {index < STEPS.length - 1 && (
-              <span
-                aria-hidden
-                className="absolute -right-4 left-16 top-6 hidden h-px bg-primary/15 lg:block"
-              />
+              <>
+                {/* The line down to the next step on a phone... */}
+                <span
+                  aria-hidden
+                  className="absolute -bottom-7 left-5 top-11 w-px -translate-x-1/2 bg-primary/15 sm:hidden"
+                />
+                {/* ...and across to it from tablet width. */}
+                <span
+                  aria-hidden
+                  className="absolute -right-4 left-16 top-6 hidden h-px bg-primary/15 lg:block"
+                />
+              </>
             )}
-            <h3 className="mt-5 text-xl font-semibold tracking-tight">
-              {step.title}
-            </h3>
-            <p className="mt-2 text-pretty text-primary/70">{step.detail}</p>
+            <div>
+              <h3 className="text-lg font-semibold leading-10 tracking-tight sm:mt-5 sm:text-xl sm:leading-normal">
+                {step.title}
+              </h3>
+              <p className="mt-1 text-pretty text-primary/70 sm:mt-2">
+                {step.detail}
+              </p>
+            </div>
           </li>
         ))}
       </ol>
 
-      <div className="mt-14 flex flex-col gap-5 rounded-3xl bg-mint p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-        <p className="max-w-2xl text-lg font-medium">
+      <div className="mt-10 flex flex-col gap-5 rounded-3xl bg-mint p-5 sm:mt-14 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+        <p className="max-w-2xl text-base font-medium sm:text-lg">
           It&apos;s free to start. GoUplift charges a {feePercent}% platform fee
           on each donation, and nothing else.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             href="/pricing"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "h-11 rounded-full border-primary/25 bg-white px-6 text-primary hover:bg-white/70 hover:text-primary",
+              "h-11 rounded-full border-primary/25 bg-white px-6 text-primary hover:bg-white/70 hover:text-primary max-sm:w-full",
             )}
           >
             See pricing
@@ -79,7 +91,7 @@ export function HowItWorks({ feePercent }: { feePercent: number }) {
             href="/how-it-works"
             className={cn(
               buttonVariants({ variant: "default" }),
-              "h-11 rounded-full px-6",
+              "h-11 rounded-full px-6 max-sm:w-full",
             )}
           >
             Read the full guide
