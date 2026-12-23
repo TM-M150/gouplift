@@ -12,7 +12,7 @@ import { profileTabFromParam } from "@gouplift/shared/profile-tabs";
 // The tab you are on is the logo's deep green with the bright green on top
 // (7.2:1); the others are deep green at 70% on white (5.8:1).
 const TAB =
-  "h-10 rounded-full px-1.5 text-[13px] font-semibold text-primary/70 hover:text-primary data-active:bg-primary data-active:text-secondary data-active:hover:text-secondary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3 sm:text-base";
+  "h-10 pointer-coarse:h-11 rounded-full px-1.5 text-[13px] font-semibold text-primary/70 hover:text-primary data-active:bg-primary data-active:text-secondary data-active:hover:text-secondary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3 sm:text-base";
 
 export function ProfileTabs() {
   // The address can ask for a tab, e.g. coming back from Google on Settings.

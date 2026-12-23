@@ -144,15 +144,15 @@ export function ProfileCard() {
         aria-label="Your profile"
         className="mx-auto w-full max-w-4xl"
       >
-        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col items-center gap-5 sm:flex-row">
-            <Skeleton className="h-28 w-28 shrink-0 rounded-full bg-white/15 sm:h-32 sm:w-32" />
+        <div className="flex flex-col gap-5 sm:gap-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
+            <Skeleton className="h-24 w-24 shrink-0 rounded-full bg-white/15 sm:h-32 sm:w-32" />
             <div className="flex flex-col items-center gap-3 sm:items-start">
               <Skeleton className="h-9 w-56 rounded-lg bg-white/15" />
               <Skeleton className="h-9 w-64 rounded-full bg-white/15" />
             </div>
           </div>
-          <Skeleton className="mx-auto h-[92px] w-64 rounded-2xl bg-white/15 md:mx-0" />
+          <Skeleton className="mx-auto h-[84px] w-64 rounded-2xl bg-white/15 sm:h-[92px] md:mx-0" />
         </div>
       </section>
     );
@@ -162,10 +162,10 @@ export function ProfileCard() {
 
   return (
     <section aria-label="Your profile" className="mx-auto w-full max-w-4xl">
-      <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+      <div className="flex flex-col gap-5 sm:gap-8 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-5 sm:text-left">
           <div className="relative shrink-0">
-            <Avatar className="h-28 w-28 shadow-lg ring-4 ring-secondary sm:h-32 sm:w-32">
+            <Avatar className="h-24 w-24 shadow-lg ring-4 ring-secondary sm:h-32 sm:w-32">
               {avatarUrl && (
                 <AvatarImage
                   src={avatarUrl}
@@ -202,7 +202,7 @@ export function ProfileCard() {
             </Button>
           </div>
 
-          <div className="flex flex-col items-center gap-4 sm:items-start">
+          <div className="flex flex-col items-center gap-3 sm:items-start sm:gap-4">
             <h1 className="text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               {name || "User Profile"}
             </h1>
@@ -290,7 +290,8 @@ export function ProfileCard() {
               <Tooltip>
                 <TooltipTrigger
                   aria-label="Who can see your activity"
-                  className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  // A 44px tap area on touch screens; the icon itself stays small.
+                  className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white pointer-coarse:-mx-3.5 pointer-coarse:-my-3.5 pointer-coarse:p-3.5"
                 >
                   <Info className="ml-0.5 h-4 w-4 shrink-0 cursor-pointer text-white/70 transition-colors hover:text-white" />
                 </TooltipTrigger>
@@ -304,7 +305,7 @@ export function ProfileCard() {
           </div>
         </div>
 
-        <div className="mx-auto flex items-center justify-center gap-6 rounded-2xl bg-white/10 px-7 py-4 sm:gap-8 md:mx-0">
+        <div className="mx-auto flex items-center justify-center gap-6 rounded-2xl bg-white/10 px-7 py-3 sm:gap-8 sm:py-4 md:mx-0">
           <div className="text-center">
             <span className="block text-3xl font-semibold tabular-nums text-white">
               {stats?.followersCount ?? 0}

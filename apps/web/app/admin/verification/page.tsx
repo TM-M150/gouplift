@@ -15,7 +15,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatDate } from "@/components/web/admin/utils";
+import { formatDate, TOUCH_TABS } from "@/components/web/admin/utils";
+import { PhoneRow, PhoneRows } from "@/components/web/admin/phone-rows";
 
 type QueueStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED";
 
@@ -53,61 +54,109 @@ function KycQueue({ status, empty }: { status: QueueStatus; empty: string }) {
   const decided = status !== "PENDING_REVIEW";
 
   return (
-    <div className="rounded-xl border bg-background">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Applicant</TableHead>
-            <TableHead>Level</TableHead>
-            <TableHead>Submitted</TableHead>
-            <TableHead>Documents</TableHead>
-            {decided && <TableHead>Decided</TableHead>}
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {submissions.map((submission) => (
-            <TableRow key={submission._id}>
-              <TableCell className="font-medium">
-                <div className="flex flex-wrap items-center gap-2">
-                  {submission.applicantName}
-                  {!decided && submission.escalated && (
-                    <Badge variant="outline">With the MLRO</Badge>
-                  )}
-                  {!decided &&
-                    !submission.escalated &&
-                    submission.needsMlro && (
-                      <Badge variant="outline">Needs the MLRO</Badge>
-                    )}
-                </div>
-              </TableCell>
-              <TableCell>
-                <Badge variant="secondary">
-                  Level {submission.requestedTier}
-                </Badge>
-              </TableCell>
-              <TableCell>{formatDate(submission.submittedAt)}</TableCell>
-              <TableCell>{submission.documentCount}</TableCell>
-              {decided && (
-                <TableCell>
-                  {submission.reviewedAt
+    <>
+      <PhoneRows>
+        {submissions.map((submission) => (
+          <PhoneRow
+            key={submission._id}
+            title={
+              <>
+                {submission.applicantName}
+                {!decided && submission.escalated && (
+                  <Badge variant="outline">With the MLRO</Badge>
+                )}
+                {!decided && !submission.escalated && submission.needsMlro && (
+                  <Badge variant="outline">Needs the MLRO</Badge>
+                )}
+              </>
+            }
+            details={[
+              ["Level", <>Level {submission.requestedTier}</>],
+              ["Submitted", formatDate(submission.submittedAt)],
+              ["Documents", String(submission.documentCount)],
+              [
+                "Decided",
+                decided
+                  ? submission.reviewedAt
                     ? formatDate(submission.reviewedAt)
-                    : "—"}
-                </TableCell>
-              )}
-              <TableCell className="text-right">
-                <Link
-                  href={`/admin/verification/${submission._id}`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  {decided ? "View" : "Review"}
-                </Link>
-              </TableCell>
+                    : "—"
+                  : null,
+              ],
+            ]}
+            action={
+              <Link
+                href={`/admin/verification/${submission._id}`}
+                className={buttonVariants({
+                  variant: decided ? "outline" : "default",
+                })}
+              >
+                {decided ? "View" : "Review"}
+              </Link>
+            }
+          />
+        ))}
+      </PhoneRows>
+      <div className="hidden rounded-xl border bg-background sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Applicant</TableHead>
+              <TableHead>Level</TableHead>
+              <TableHead>Submitted</TableHead>
+              <TableHead>Documents</TableHead>
+              {decided && <TableHead>Decided</TableHead>}
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {submissions.map((submission) => (
+              <TableRow key={submission._id}>
+                <TableCell className="font-medium">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {submission.applicantName}
+                    {!decided && submission.escalated && (
+                      <Badge variant="outline">With the MLRO</Badge>
+                    )}
+                    {!decided &&
+                      !submission.escalated &&
+                      submission.needsMlro && (
+                        <Badge variant="outline">Needs the MLRO</Badge>
+                      )}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="secondary">
+                    Level {submission.requestedTier}
+                  </Badge>
+                </TableCell>
+                <TableCell>{formatDate(submission.submittedAt)}</TableCell>
+                <TableCell>{submission.documentCount}</TableCell>
+                {decided && (
+                  <TableCell>
+                    {submission.reviewedAt
+                      ? formatDate(submission.reviewedAt)
+                      : "—"}
+                  </TableCell>
+                )}
+                <TableCell className="text-right">
+                  <Link
+                    href={`/admin/verification/${submission._id}`}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
+                  >
+                    {decided ? "View" : "Review"}
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
@@ -123,7 +172,7 @@ export default function AdminVerificationPage() {
       </div>
 
       <Tabs defaultValue="PENDING_REVIEW">
-        <TabsList>
+        <TabsList className={TOUCH_TABS}>
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}

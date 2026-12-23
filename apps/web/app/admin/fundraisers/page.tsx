@@ -1,5 +1,6 @@
 "use client";
 
+import { TOUCH_TABS } from "@/components/web/admin/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   FundraiserLookup,
@@ -23,8 +24,8 @@ export default function AdminFundraisersPage() {
       <FundraiserLookup />
 
       <Tabs defaultValue="reported">
-        <div className="overflow-x-auto">
-          <TabsList>
+        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <TabsList className={TOUCH_TABS}>
             <TabsTrigger value="reported">Reported</TabsTrigger>
             <TabsTrigger value="suspended">Suspended</TabsTrigger>
           </TabsList>

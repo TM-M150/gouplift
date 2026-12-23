@@ -15,7 +15,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatDate } from "@/components/web/admin/utils";
+import { formatDate, TOUCH_TABS } from "@/components/web/admin/utils";
+import { PhoneRow, PhoneRows } from "@/components/web/admin/phone-rows";
 import {
   PAYOUT_HOLDER_LABELS,
   PAYOUT_METHOD_LABELS,
@@ -58,50 +59,95 @@ function Queue({ status, empty }: { status: QueueStatus; empty: string }) {
   const decided = status !== "PENDING_REVIEW";
 
   return (
-    <div className="rounded-xl border bg-background">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Owner</TableHead>
-            <TableHead>Account</TableHead>
-            <TableHead>Held by</TableHead>
-            <TableHead>Added</TableHead>
-            {decided && <TableHead>Decided</TableHead>}
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {accounts.map((account) => (
-            <TableRow key={account._id}>
-              <TableCell className="font-medium">
+    <>
+      <PhoneRows>
+        {accounts.map((account) => (
+          <PhoneRow
+            key={account._id}
+            title={
+              <>
                 {account.ownerName}
                 {account.isOrganization && (
-                  <Badge variant="outline" className="ml-2">
-                    Organization
-                  </Badge>
+                  <Badge variant="outline">Organization</Badge>
                 )}
-              </TableCell>
-              <TableCell>{PAYOUT_METHOD_LABELS[account.method]}</TableCell>
-              <TableCell>{PAYOUT_HOLDER_LABELS[account.holder]}</TableCell>
-              <TableCell>{formatDate(account.createdAt)}</TableCell>
-              {decided && (
-                <TableCell>
-                  {account.reviewedAt ? formatDate(account.reviewedAt) : "—"}
-                </TableCell>
-              )}
-              <TableCell className="text-right">
-                <Link
-                  href={`/admin/payout-accounts/${account._id}`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  {decided ? "View" : "Review"}
-                </Link>
-              </TableCell>
+              </>
+            }
+            details={[
+              ["Account", PAYOUT_METHOD_LABELS[account.method]],
+              ["Held by", PAYOUT_HOLDER_LABELS[account.holder]],
+              ["Added", formatDate(account.createdAt)],
+              [
+                "Decided",
+                decided
+                  ? account.reviewedAt
+                    ? formatDate(account.reviewedAt)
+                    : "—"
+                  : null,
+              ],
+            ]}
+            action={
+              <Link
+                href={`/admin/payout-accounts/${account._id}`}
+                className={buttonVariants({
+                  variant: decided ? "outline" : "default",
+                })}
+              >
+                {decided ? "View" : "Review"}
+              </Link>
+            }
+          />
+        ))}
+      </PhoneRows>
+      <div className="hidden rounded-xl border bg-background sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Owner</TableHead>
+              <TableHead>Account</TableHead>
+              <TableHead>Held by</TableHead>
+              <TableHead>Added</TableHead>
+              {decided && <TableHead>Decided</TableHead>}
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {accounts.map((account) => (
+              <TableRow key={account._id}>
+                <TableCell className="font-medium">
+                  {account.ownerName}
+                  {account.isOrganization && (
+                    <Badge variant="outline" className="ml-2">
+                      Organization
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell>{PAYOUT_METHOD_LABELS[account.method]}</TableCell>
+                <TableCell>{PAYOUT_HOLDER_LABELS[account.holder]}</TableCell>
+                <TableCell>{formatDate(account.createdAt)}</TableCell>
+                {decided && (
+                  <TableCell>
+                    {account.reviewedAt ? formatDate(account.reviewedAt) : "—"}
+                  </TableCell>
+                )}
+                <TableCell className="text-right">
+                  <Link
+                    href={`/admin/payout-accounts/${account._id}`}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
+                  >
+                    {decided ? "View" : "Review"}
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
@@ -118,7 +164,7 @@ export default function AdminPayoutAccountsPage() {
       </div>
 
       <Tabs defaultValue="PENDING_REVIEW">
-        <TabsList>
+        <TabsList className={TOUCH_TABS}>
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}

@@ -19,7 +19,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { QuietBoundary } from "@/components/web/quiet-boundary";
 import { ReportedOrganizationsQueue } from "@/components/web/admin/organization-reports";
 import { SuspendedOrganizationsQueue } from "@/components/web/admin/organization-suspension";
-import { formatDate } from "@/components/web/admin/utils";
+import { formatDate, TOUCH_TABS } from "@/components/web/admin/utils";
+import { PhoneRow, PhoneRows } from "@/components/web/admin/phone-rows";
 import { ORGANIZATION_REQUIREMENTS } from "@gouplift/shared/organization-verification";
 
 type QueueStatus = "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
@@ -64,61 +65,115 @@ function OrganizationQueue({
   }
 
   return (
-    <div className="rounded-xl border bg-background">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Organization</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Registration no.</TableHead>
-            <TableHead>Registered by</TableHead>
-            <TableHead>Submitted</TableHead>
-            <TableHead>Documents</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {organizations.map((org) => (
-            <TableRow key={org._id}>
-              <TableCell className="font-medium">
-                <div className="flex flex-wrap items-center gap-2">
-                  {org.name}
-                  {status === "PENDING_REVIEW" && org.escalated && (
-                    <Badge variant="outline">With the MLRO</Badge>
+    <>
+      <PhoneRows>
+        {organizations.map((org) => (
+          <PhoneRow
+            key={org._id}
+            title={
+              <>
+                {org.name}
+                {status === "PENDING_REVIEW" && org.escalated && (
+                  <Badge variant="outline">With the MLRO</Badge>
+                )}
+                {status === "PENDING_REVIEW" &&
+                  !org.escalated &&
+                  org.needsMlro && (
+                    <Badge variant="outline">Needs the MLRO</Badge>
                   )}
-                  {status === "PENDING_REVIEW" &&
-                    !org.escalated &&
-                    org.needsMlro && (
-                      <Badge variant="outline">Needs the MLRO</Badge>
-                    )}
-                </div>
-              </TableCell>
-              <TableCell>
-                {org.organizationType
+              </>
+            }
+            details={[
+              [
+                "Type",
+                org.organizationType
                   ? ORGANIZATION_REQUIREMENTS[org.organizationType].label
-                  : "—"}
-              </TableCell>
-              <TableCell>{org.registrationNumber ?? "—"}</TableCell>
-              <TableCell>{org.ownerName ?? "—"}</TableCell>
-              <TableCell>{formatDate(org.submittedAt)}</TableCell>
-              <TableCell>
-                {org.approvedCount}/{org.documentCount} approved
-                {org.replacementCount > 0 &&
-                  ` · ${org.replacementCount} to replace`}
-              </TableCell>
-              <TableCell className="text-right">
-                <Link
-                  href={`/admin/organizations/${org._id}`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Review
-                </Link>
-              </TableCell>
+                  : "—",
+              ],
+              ["Registration no.", org.registrationNumber ?? "—"],
+              ["Registered by", org.ownerName ?? "—"],
+              ["Submitted", formatDate(org.submittedAt)],
+              [
+                "Documents",
+                `${org.approvedCount}/${org.documentCount} approved${
+                  org.replacementCount > 0
+                    ? ` · ${org.replacementCount} to replace`
+                    : ""
+                }`,
+              ],
+            ]}
+            action={
+              <Link
+                href={`/admin/organizations/${org._id}`}
+                className={buttonVariants()}
+              >
+                Review
+              </Link>
+            }
+          />
+        ))}
+      </PhoneRows>
+      <div className="hidden rounded-xl border bg-background sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Organization</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Registration no.</TableHead>
+              <TableHead>Registered by</TableHead>
+              <TableHead>Submitted</TableHead>
+              <TableHead>Documents</TableHead>
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {organizations.map((org) => (
+              <TableRow key={org._id}>
+                <TableCell className="font-medium">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {org.name}
+                    {status === "PENDING_REVIEW" && org.escalated && (
+                      <Badge variant="outline">With the MLRO</Badge>
+                    )}
+                    {status === "PENDING_REVIEW" &&
+                      !org.escalated &&
+                      org.needsMlro && (
+                        <Badge variant="outline">Needs the MLRO</Badge>
+                      )}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  {org.organizationType
+                    ? ORGANIZATION_REQUIREMENTS[org.organizationType].label
+                    : "—"}
+                </TableCell>
+                <TableCell>{org.registrationNumber ?? "—"}</TableCell>
+                <TableCell>{org.ownerName ?? "—"}</TableCell>
+                <TableCell>{formatDate(org.submittedAt)}</TableCell>
+                <TableCell>
+                  {org.approvedCount}/{org.documentCount} approved
+                  {org.replacementCount > 0 &&
+                    ` · ${org.replacementCount} to replace`}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Link
+                    href={`/admin/organizations/${org._id}`}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
+                  >
+                    Review
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
@@ -146,27 +201,18 @@ function ChangedPagesQueue() {
   }
 
   return (
-    <div className="rounded-xl border bg-background">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Organization</TableHead>
-            <TableHead>Registered by</TableHead>
-            <TableHead>Changed</TableHead>
-            <TableHead>What changed</TableHead>
-            <TableHead>
-              <span className="sr-only">Actions</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {organizations.map((org) => (
-            <TableRow key={org._id}>
-              <TableCell className="font-medium">{org.name}</TableCell>
-              <TableCell>{org.ownerName ?? "—"}</TableCell>
-              <TableCell>{formatDate(org.changedAt)}</TableCell>
-              <TableCell className="max-w-sm whitespace-normal [overflow-wrap:anywhere]">
-                {org.changes.length === 0 ? (
+    <>
+      <PhoneRows>
+        {organizations.map((org) => (
+          <PhoneRow
+            key={org._id}
+            title={org.name}
+            details={[
+              ["Registered by", org.ownerName ?? "—"],
+              ["Changed", formatDate(org.changedAt)],
+              [
+                "What changed",
+                org.changes.length === 0 ? (
                   "—"
                 ) : (
                   <ul className="space-y-1">
@@ -174,21 +220,67 @@ function ChangedPagesQueue() {
                       <li key={index}>{change}</li>
                     ))}
                   </ul>
-                )}
-              </TableCell>
-              <TableCell className="text-right">
-                <Link
-                  href={`/admin/organizations/${org._id}`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Review
-                </Link>
-              </TableCell>
+                ),
+              ],
+            ]}
+            action={
+              <Link
+                href={`/admin/organizations/${org._id}`}
+                className={buttonVariants()}
+              >
+                Review
+              </Link>
+            }
+          />
+        ))}
+      </PhoneRows>
+      <div className="hidden rounded-xl border bg-background sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Organization</TableHead>
+              <TableHead>Registered by</TableHead>
+              <TableHead>Changed</TableHead>
+              <TableHead>What changed</TableHead>
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {organizations.map((org) => (
+              <TableRow key={org._id}>
+                <TableCell className="font-medium">{org.name}</TableCell>
+                <TableCell>{org.ownerName ?? "—"}</TableCell>
+                <TableCell>{formatDate(org.changedAt)}</TableCell>
+                <TableCell className="max-w-sm whitespace-normal [overflow-wrap:anywhere]">
+                  {org.changes.length === 0 ? (
+                    "—"
+                  ) : (
+                    <ul className="space-y-1">
+                      {org.changes.map((change, index) => (
+                        <li key={index}>{change}</li>
+                      ))}
+                    </ul>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Link
+                    href={`/admin/organizations/${org._id}`}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
+                  >
+                    Review
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
@@ -221,8 +313,8 @@ export default function AdminOrganizationsPage({
       </div>
 
       <Tabs defaultValue={firstTab}>
-        <div className="overflow-x-auto">
-          <TabsList>
+        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <TabsList className={TOUCH_TABS}>
             {TABS.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value}>
                 {tab.label}

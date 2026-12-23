@@ -56,7 +56,8 @@ export function NotificationSettingsView({
               onCheckedChange={(checked) => onChange(checked)}
               aria-labelledby={labelId}
               aria-describedby={hintId}
-              className="mt-0.5"
+              // The tap area grows to 48px tall on touch screens; the switch does not.
+              className="mt-0.5 pointer-coarse:after:-inset-y-3.5"
             />
           </div>
         )}
