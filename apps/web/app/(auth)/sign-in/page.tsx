@@ -192,7 +192,7 @@ function SignInForm() {
             Create an account
           </Link>
         </p>
-        <p className="text-xs">
+        <p className="text-[0.8125rem] leading-relaxed">
           By continuing, you agree to our{" "}
           <Link href="/terms" className="underline underline-offset-4">
             Terms of Use
