@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -148,11 +149,20 @@ export function DonateDialog({
 
   return (
     <Dialog handle={handle}>
-      {/* Taller than a short phone screen once the options are shown, so it
-          scrolls inside the screen instead of running off the top and bottom. */}
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-sm">
+      {/* On a phone it is a sheet from the bottom edge, where the thumb is,
+          and it scrolls inside itself when the options make it taller than the
+          screen. From a tablet up it is a box in the middle. */}
+      <DialogContent
+        className={cn(
+          "max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:gap-5 max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+          "max-sm:data-open:slide-in-from-bottom max-sm:data-closed:slide-out-to-bottom",
+          "sm:max-h-[calc(100dvh-2rem)] sm:max-w-sm sm:overflow-y-auto",
+        )}
+      >
         <DialogHeader>
-          <DialogTitle>Make a donation</DialogTitle>
+          <DialogTitle className="text-xl font-semibold tracking-tight">
+            Make a donation
+          </DialogTitle>
           <DialogDescription>
             {provider === "SASAPAY"
               ? "Pay with M-Pesa, Airtel Money, your SasaPay wallet or a card. You'll be redirected to SasaPay to complete payment."
@@ -164,11 +174,17 @@ export function DonateDialog({
           value={provider}
           onValueChange={(value) => handleProviderChange(value as Provider)}
         >
-          <TabsList className="w-full">
-            <TabsTrigger value="SASAPAY" className="flex-1">
+          <TabsList className="w-full group-data-horizontal/tabs:pointer-coarse:h-12 pointer-coarse:p-0.5">
+            <TabsTrigger
+              value="SASAPAY"
+              className="flex-1 pointer-coarse:h-full"
+            >
               M-Pesa &amp; card (KES)
             </TabsTrigger>
-            <TabsTrigger value="PAYPAL" className="flex-1">
+            <TabsTrigger
+              value="PAYPAL"
+              className="flex-1 pointer-coarse:h-full"
+            >
               PayPal (USD)
             </TabsTrigger>
           </TabsList>
@@ -177,7 +193,7 @@ export function DonateDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="donate-amount">Amount ({currencyLabel})</Label>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {presets.map((preset) => (
                 <Button
                   key={preset}
@@ -225,7 +241,7 @@ export function DonateDialog({
               onChange={(event) => setEmail(event.target.value)}
               required
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[0.8125rem] leading-snug text-muted-foreground">
               We will email your receipt. We may also email you when the
               organizer of this fundraiser posts an update; every one of those
               emails has an unsubscribe link.
@@ -240,7 +256,7 @@ export function DonateDialog({
                 <span className="block truncate text-sm font-medium">
                   Shown as {shownAs}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-[0.8125rem] leading-snug text-muted-foreground">
                   {message.trim()
                     ? "Your message is included. Change your name, message or privacy."
                     : "Add your name or a message, or give anonymously."}
@@ -266,7 +282,7 @@ export function DonateDialog({
                   maxLength={MAX_DONOR_NAME_LENGTH}
                   disabled={isAnonymous}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[0.8125rem] leading-snug text-muted-foreground">
                   {isAnonymous
                     ? "Not shown, because you're giving anonymously."
                     : "Shown on the fundraiser with your gift, as your first name and the first letter of your last (Wanjiru K.). Leave it empty to show as “Someone”."}
@@ -297,7 +313,7 @@ export function DonateDialog({
                   <Label htmlFor="donate-anonymous" className="leading-snug">
                     Give anonymously
                   </Label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[0.8125rem] leading-snug text-muted-foreground">
                     Your name isn&apos;t shown with this gift. If all your gifts
                     to a fundraiser are anonymous, your comments on it show as
                     &ldquo;Anonymous donor&rdquo;, and organizations that are

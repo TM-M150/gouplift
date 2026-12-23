@@ -100,6 +100,11 @@ const TEXT_INPUT_CLASS = "border-input bg-background px-3.5";
 const SCROLL_LIST_CLASS =
   "-m-1 max-h-[22rem] overflow-y-auto overscroll-contain p-1";
 
+// On a phone the questions sit on the page itself: a box inside the page
+// margins only takes width the answers need.
+const FLAT_ON_PHONE =
+  "max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none";
+
 const EMPTY_ANSWERS: DraftAnswers = {
   location: "",
   type: "",
@@ -131,7 +136,7 @@ function ProgressBar(
           style={{ width: `${percent}%` }}
         />
       </div>
-      <span className="mt-2 block text-xs font-medium text-muted-foreground tabular-nums">
+      <span className="mt-2 block text-sm font-medium text-muted-foreground tabular-nums">
         Question {state.current} of {state.total}
       </span>
     </div>
@@ -156,8 +161,8 @@ export default function FundraiserForm() {
 
 function FormSkeleton() {
   return (
-    <FormShell>
-      <div className="space-y-6 p-6 sm:p-8 lg:p-10">
+    <FormShell className={FLAT_ON_PHONE}>
+      <div className="space-y-6 py-2 sm:p-8 lg:p-10">
         <Skeleton className="h-1.5 w-full rounded-full" />
         <Skeleton className="h-4 w-28" />
         <Skeleton className="h-7 w-3/4" />
@@ -543,6 +548,7 @@ function FundraiserFormBody({
 
   return (
     <FormShell
+      className={FLAT_ON_PHONE}
       preview={
         <FundraiserPreview
           county={isKenyaCounty(answers.location) ? answers.location : ""}
@@ -567,7 +573,7 @@ function FundraiserFormBody({
         onChange={readAnswers}
         defaultItem={draft ? resumeItem(draft, signedIn) : undefined}
         onItemChange={showFormTop}
-        className="flex scroll-mt-24 flex-col gap-0 p-6 sm:p-8 lg:p-10"
+        className="flex scroll-mt-24 flex-col gap-0 py-2 sm:p-8 lg:p-10"
       >
         <QuestionnaireProgress
           className="w-full min-w-0"
@@ -631,7 +637,7 @@ function FundraiserFormBody({
         {/* The questions share one box of a set minimum height, so the form
             doesn't jump in size on every Next and Previous. The long lists
             (counties, categories) scroll inside their own boxes. */}
-        <div className="min-h-[24rem] flex-1 py-8">
+        <div className="min-h-[24rem] flex-1 py-6 sm:py-8">
           <QuestionnaireItem name="location" required>
             <QuestionnaireTitle className={TITLE_CLASS}>
               Which county are you fundraising from?
@@ -989,7 +995,10 @@ function FundraiserFormBody({
           </div>
         )}
 
-        <QuestionnaireActions className="flex flex-wrap items-center justify-end gap-2">
+        {/* On a phone the buttons stay at the foot of the screen, so a tall
+            question (a long list, the story) never leaves "Next" below the
+            fold. Wider screens keep them in the flow. */}
+        <QuestionnaireActions className="sticky bottom-0 z-20 -mx-4 w-auto flex flex-wrap items-center justify-end gap-2 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:z-auto sm:mx-0 sm:w-full sm:border-t-0 sm:bg-transparent sm:p-0">
           {/* On a phone "Previous" is just its arrow and the main button
               fills the row, or the line under it when it won't fit beside
               "Previous" (a narrow screen and "Create account and publish"). */}

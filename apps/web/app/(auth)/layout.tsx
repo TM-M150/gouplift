@@ -20,12 +20,12 @@ export default function AuthLayout({
       <AuthBrandPanel className="hidden lg:sticky lg:top-0 lg:flex lg:h-svh" />
 
       <div className="flex min-w-0 flex-col">
-        <header className="relative isolate flex items-center justify-between overflow-hidden bg-sidebar px-6 py-3 text-sidebar-foreground lg:justify-end lg:bg-transparent lg:px-10 lg:py-6 lg:text-foreground">
+        <header className="relative isolate flex items-center justify-between overflow-hidden bg-sidebar px-4 py-3 text-sidebar-foreground sm:px-6 lg:justify-end lg:bg-transparent lg:px-10 lg:py-6 lg:text-foreground">
           <ContourLines className="absolute inset-0 -z-10 size-full text-sidebar-primary opacity-60 lg:hidden" />
           <Link
             href="/"
             aria-label={`${SITE_NAME} home`}
-            className="flex items-center gap-2.5 lg:hidden"
+            className="flex items-center gap-2.5 pointer-coarse:min-h-11 lg:hidden"
           >
             <Logo size={36} />
             <span className="text-lg font-semibold tracking-tight">
@@ -44,7 +44,7 @@ export default function AuthLayout({
           </Link>
         </header>
 
-        <main className="flex flex-1 flex-col items-center justify-start px-6 py-8 sm:py-12 lg:justify-center lg:px-10">
+        <main className="flex flex-1 flex-col items-center justify-start px-4 py-8 sm:px-6 sm:py-12 lg:justify-center lg:px-10">
           <div className="w-full max-w-md">{children}</div>
         </main>
       </div>
