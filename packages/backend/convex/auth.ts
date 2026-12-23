@@ -8,7 +8,7 @@ import { components, internal } from "./_generated/api";
 import { betterAuth } from "better-auth/minimal";
 import { DataModel } from "./_generated/dataModel";
 import authConfig from "./auth.config";
-import { EMAIL_FROM, sendEmail } from "./lib/email";
+import { EMAIL_FROM, replyToField, sendEmail } from "./lib/email";
 import { emailConfirmationOptions } from "./lib/emailConfirmation";
 import { createSignInRules } from "./lib/signInRules";
 import { sendSms } from "./lib/sms";
@@ -37,6 +37,7 @@ async function sendPasswordResetEmail(
     },
     body: JSON.stringify({
       from: EMAIL_FROM,
+      ...replyToField(),
       to: [to],
       subject: "Reset your GoUplift password",
       html: `
