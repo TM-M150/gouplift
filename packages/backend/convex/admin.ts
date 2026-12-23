@@ -910,7 +910,7 @@ function grantRefusal(block: StaffAccessBlock, rule: StaffEmailRule): string {
   }
   return rule.domains.length > 0
     ? `STAFF_EMAIL_DOMAINS only allows addresses at ${rule.domains.join(", ")}. Use their company account.`
-    : "STAFF_EMAIL_DOMAINS is set but holds no usable domain, so nobody can be given a staff role. Correct it (for example to gouplift.co.ke) or remove it.";
+    : "STAFF_EMAIL_DOMAINS is set but holds no usable domain, so nobody can be given a staff role. Correct it (for example to gouplift.africa) or remove it.";
 }
 
 // There is deliberately no public way to grant a role. Bootstrap the first
@@ -983,7 +983,7 @@ const STAFF_LIST_CAP = 50;
 // finds out by being locked out:
 //   npx convex run admin:listStaff
 //       who is staff, and whether they can sign in to the admin area now
-//   npx convex run admin:listStaff '{"domains":"gouplift.co.ke"}'
+//   npx convex run admin:listStaff '{"domains":"gouplift.africa"}'
 //       the same, as it WOULD be with that setting
 // `anAdminCanStillSignIn` must be true before the setting is changed.
 export const listStaff = internalQuery({

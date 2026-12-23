@@ -33,7 +33,8 @@ export const SITE_DESCRIPTION =
  * Where people can reach GoUplift. Left empty on purpose until real details
  * exist: the footer shows "Contact Support" and the Community links only when
  * these are filled in, so nothing points at an address or account that isn't
- * ours.
+ * ours. It is also where replies to the emails GoUplift sends are pointed
+ * (Reply-To); until it is filled in, those emails carry no Reply-To.
  */
 export const SUPPORT_EMAIL: string | null = null;
 

@@ -4,9 +4,19 @@
 // throw; this one reports what happened instead, so the caller can decide
 // whether to try again.
 
+import { SUPPORT_EMAIL } from "@gouplift/shared/site";
+
 // One place for who the mail comes from, so changing the sending domain is a
 // one-line change.
 export const EMAIL_FROM = "GoUplift <noreply@gouplift.co.ke>";
+
+// Where replies go. The noreply address cannot receive mail, so without this a
+// person who answers a receipt writes to nobody. Left out until SUPPORT_EMAIL
+// is filled in (shared/site.ts), so replies are never pointed at a mailbox that
+// does not exist yet.
+export function replyToField(): { reply_to?: string } {
+  return SUPPORT_EMAIL ? { reply_to: SUPPORT_EMAIL } : {};
+}
 
 const RESEND_URL = "https://api.resend.com/emails";
 
@@ -83,6 +93,7 @@ export async function sendEmail(input: {
       },
       body: JSON.stringify({
         from: EMAIL_FROM,
+        ...replyToField(),
         to: [input.to],
         subject: input.subject,
         html: input.html,

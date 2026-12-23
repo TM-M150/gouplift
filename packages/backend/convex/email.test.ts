@@ -67,6 +67,14 @@ describe("sendEmail", () => {
     });
   });
 
+  it("adds no Reply-To while there is no support address to point it at", async () => {
+    await sendEmail(input);
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty(
+      "reply_to",
+    );
+  });
+
   it("counts the email as sent even if Resend's answer can't be read", async () => {
     fetchMock.mockImplementation(
       async () => new Response("not json", { status: 200 }),
