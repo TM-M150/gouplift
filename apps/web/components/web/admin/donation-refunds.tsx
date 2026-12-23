@@ -20,6 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DecisionDialog } from "@/components/web/admin/decision-dialog";
+import { PhoneRow, PhoneRows } from "@/components/web/admin/phone-rows";
 import { formatDate } from "@/components/web/admin/utils";
 import { formatKes } from "@/components/web/payouts/format";
 
@@ -146,84 +147,154 @@ export function RefundResults({
           This fundraiser has no completed donations.
         </p>
       ) : (
-        <div className="rounded-xl border bg-background">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Donor</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead>Paid with</TableHead>
-                <TableHead>Reference</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {result.donations.map((donation) => (
-                <TableRow key={donation._id}>
-                  <TableCell>
-                    <div className="font-medium">
-                      {donation.donorName ?? "No name given"}
-                      {donation.isAnonymous && (
-                        <Badge variant="outline" className="ml-2">
-                          Anonymous
-                        </Badge>
+        <>
+          <PhoneRows>
+            {result.donations.map((donation) => (
+              <PhoneRow
+                key={donation._id}
+                title={
+                  <>
+                    {donation.donorName ?? "No name given"}
+                    {donation.isAnonymous && (
+                      <Badge variant="outline">Anonymous</Badge>
+                    )}
+                  </>
+                }
+                details={[
+                  ["Contact", donation.donorPhone ?? donation.donorEmail],
+                  [
+                    "Amount",
+                    <>
+                      {formatKes(donation.grossAmount)}
+                      {donation.originalCurrency === "USD" &&
+                        donation.originalAmount !== null &&
+                        ` (USD ${donation.originalAmount.toFixed(2)})`}
+                    </>,
+                  ],
+                  [
+                    "Paid with",
+                    donation.provider === "PAYPAL" ? "PayPal" : "SasaPay",
+                  ],
+                  [
+                    "Reference",
+                    donation.reference && (
+                      <span className="font-mono text-xs">
+                        {donation.reference}
+                      </span>
+                    ),
+                  ],
+                  ["Date", formatDate(donation.completedAt)],
+                ]}
+                action={
+                  donation.status === "REFUNDED" ? (
+                    <div className="space-y-1 text-sm text-muted-foreground">
+                      <Badge variant="outline">Refunded</Badge>
+                      <div>
+                        {donation.refundedAt !== null
+                          ? formatDate(donation.refundedAt)
+                          : ""}
+                        {donation.refundSource === "PAYPAL"
+                          ? " · by PayPal"
+                          : ""}
+                      </div>
+                      {donation.refundReason && (
+                        <div>{donation.refundReason}</div>
                       )}
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {donation.donorPhone ?? donation.donorEmail ?? ""}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatKes(donation.grossAmount)}
-                    {donation.originalCurrency === "USD" &&
-                      donation.originalAmount !== null && (
-                        <div className="text-xs text-muted-foreground">
-                          USD {donation.originalAmount.toFixed(2)}
-                        </div>
-                      )}
-                  </TableCell>
-                  <TableCell>
-                    {donation.provider === "PAYPAL" ? "PayPal" : "SasaPay"}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">
-                    {donation.reference ?? "—"}
-                  </TableCell>
-                  <TableCell>{formatDate(donation.completedAt)}</TableCell>
-                  <TableCell className="text-right">
-                    {donation.status === "REFUNDED" ? (
-                      <div className="space-y-1 text-xs text-muted-foreground">
-                        <Badge variant="outline">Refunded</Badge>
-                        <div>
-                          {donation.refundedAt !== null
-                            ? formatDate(donation.refundedAt)
-                            : ""}
-                          {donation.refundSource === "PAYPAL"
-                            ? " · by PayPal"
-                            : ""}
-                        </div>
-                        {donation.refundReason && (
-                          <div className="max-w-56 whitespace-normal">
-                            {donation.refundReason}
-                          </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => onRecord(donation._id)}
+                    >
+                      Record refund
+                    </Button>
+                  )
+                }
+              />
+            ))}
+          </PhoneRows>
+          <div className="hidden rounded-xl border bg-background sm:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Donor</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>Paid with</TableHead>
+                  <TableHead>Reference</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {result.donations.map((donation) => (
+                  <TableRow key={donation._id}>
+                    <TableCell>
+                      <div className="font-medium">
+                        {donation.donorName ?? "No name given"}
+                        {donation.isAnonymous && (
+                          <Badge variant="outline" className="ml-2">
+                            Anonymous
+                          </Badge>
                         )}
                       </div>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onRecord(donation._id)}
-                      >
-                        Record refund
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                      <div className="text-xs text-muted-foreground">
+                        {donation.donorPhone ?? donation.donorEmail ?? ""}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatKes(donation.grossAmount)}
+                      {donation.originalCurrency === "USD" &&
+                        donation.originalAmount !== null && (
+                          <div className="text-xs text-muted-foreground">
+                            USD {donation.originalAmount.toFixed(2)}
+                          </div>
+                        )}
+                    </TableCell>
+                    <TableCell>
+                      {donation.provider === "PAYPAL" ? "PayPal" : "SasaPay"}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {donation.reference ?? "—"}
+                    </TableCell>
+                    <TableCell>{formatDate(donation.completedAt)}</TableCell>
+                    <TableCell className="text-right">
+                      {donation.status === "REFUNDED" ? (
+                        <div className="space-y-1 text-xs text-muted-foreground">
+                          <Badge variant="outline">Refunded</Badge>
+                          <div>
+                            {donation.refundedAt !== null
+                              ? formatDate(donation.refundedAt)
+                              : ""}
+                            {donation.refundSource === "PAYPAL"
+                              ? " · by PayPal"
+                              : ""}
+                          </div>
+                          {donation.refundReason && (
+                            <div className="max-w-56 whitespace-normal">
+                              {donation.refundReason}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onRecord(donation._id)}
+                        >
+                          Record refund
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
       {result.donations.length >= result.limit && (
         <p className="text-xs text-muted-foreground">

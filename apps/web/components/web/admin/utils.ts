@@ -49,3 +49,10 @@ export function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   return "Something went wrong. Please try again.";
 }
+
+/**
+ * Tab bars in the admin area, tall enough to tap on a touch screen (the bar and
+ * each tab inside it grow together; a mouse sees the usual size).
+ */
+export const TOUCH_TABS =
+  "group-data-horizontal/tabs:pointer-coarse:h-12 pointer-coarse:p-0.5 pointer-coarse:[&>[data-slot=tabs-trigger]]:h-full";

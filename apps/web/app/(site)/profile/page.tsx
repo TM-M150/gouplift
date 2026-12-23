@@ -9,7 +9,7 @@ import { ProfileTabs } from "@/components/web/profile/profile-tabs";
 export default function ProfilePage() {
   return (
     <div className="min-h-screen w-full bg-mint">
-      <div className="bg-primary px-4 pb-10 pt-28 text-primary-foreground sm:px-6 sm:pb-12 sm:pt-32">
+      <div className="bg-primary px-4 pb-8 pt-24 text-primary-foreground sm:px-6 sm:pb-12 sm:pt-32">
         <ProfileCard />
       </div>
 

@@ -15,7 +15,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatDate } from "@/components/web/admin/utils";
+import { formatDate, TOUCH_TABS } from "@/components/web/admin/utils";
+import { PhoneRow, PhoneRows } from "@/components/web/admin/phone-rows";
 import { formatKes } from "@/components/web/payouts/format";
 import type { PayoutStatus } from "@gouplift/shared/payouts";
 
@@ -56,69 +57,113 @@ function Queue({ status, empty }: { status: PayoutStatus; empty: string }) {
   const open = status === "REQUESTED" || status === "APPROVED";
   const when = status === "PAID" ? "Paid" : "Asked";
 
+  const actionLabel =
+    status === "REQUESTED" ? "Review" : status === "APPROVED" ? "Send" : "View";
+
   return (
-    <div className="rounded-xl border bg-background">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Owner</TableHead>
-            <TableHead>Fundraiser</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-            <TableHead>Pay to</TableHead>
-            <TableHead>{when}</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {payouts.map((payout) => (
-            <TableRow key={payout._id}>
-              <TableCell className="font-medium">
+    <>
+      <PhoneRows>
+        {payouts.map((payout) => (
+          <PhoneRow
+            key={payout._id}
+            title={
+              <>
                 {payout.ownerName}
                 {payout.isOrganization && (
-                  <Badge variant="outline" className="ml-2">
-                    Organization
-                  </Badge>
+                  <Badge variant="outline">Organization</Badge>
                 )}
                 {payout.needsEnhancedApproval && (
-                  <Badge variant="destructive" className="ml-2">
-                    MLRO
-                  </Badge>
+                  <Badge variant="destructive">MLRO</Badge>
                 )}
-              </TableCell>
-              <TableCell className="max-w-56 truncate">
-                {payout.fundraiserTitle}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatKes(payout.amount)}
-              </TableCell>
-              <TableCell>{payout.destination}</TableCell>
-              <TableCell>
-                {formatDate(
+              </>
+            }
+            details={[
+              ["Fundraiser", payout.fundraiserTitle],
+              ["Amount", formatKes(payout.amount)],
+              ["Pay to", payout.destination],
+              [
+                when,
+                formatDate(
                   status === "PAID" && payout.paidAt !== null
                     ? payout.paidAt
                     : payout.requestedAt,
-                )}
-              </TableCell>
-              <TableCell className="text-right">
-                <Link
-                  href={`/admin/payouts/${payout._id}`}
-                  className={buttonVariants({
-                    variant: open ? "default" : "outline",
-                    size: "sm",
-                  })}
-                >
-                  {status === "REQUESTED"
-                    ? "Review"
-                    : status === "APPROVED"
-                      ? "Send"
-                      : "View"}
-                </Link>
-              </TableCell>
+                ),
+              ],
+            ]}
+            action={
+              <Link
+                href={`/admin/payouts/${payout._id}`}
+                className={buttonVariants({
+                  variant: open ? "default" : "outline",
+                })}
+              >
+                {actionLabel}
+              </Link>
+            }
+          />
+        ))}
+      </PhoneRows>
+      <div className="hidden rounded-xl border bg-background sm:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Owner</TableHead>
+              <TableHead>Fundraiser</TableHead>
+              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>Pay to</TableHead>
+              <TableHead>{when}</TableHead>
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {payouts.map((payout) => (
+              <TableRow key={payout._id}>
+                <TableCell className="font-medium">
+                  {payout.ownerName}
+                  {payout.isOrganization && (
+                    <Badge variant="outline" className="ml-2">
+                      Organization
+                    </Badge>
+                  )}
+                  {payout.needsEnhancedApproval && (
+                    <Badge variant="destructive" className="ml-2">
+                      MLRO
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell className="max-w-56 truncate">
+                  {payout.fundraiserTitle}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatKes(payout.amount)}
+                </TableCell>
+                <TableCell>{payout.destination}</TableCell>
+                <TableCell>
+                  {formatDate(
+                    status === "PAID" && payout.paidAt !== null
+                      ? payout.paidAt
+                      : payout.requestedAt,
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Link
+                    href={`/admin/payouts/${payout._id}`}
+                    className={buttonVariants({
+                      variant: open ? "default" : "outline",
+                      size: "sm",
+                    })}
+                  >
+                    {actionLabel}
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }
 
@@ -153,8 +198,8 @@ export default function AdminPayoutsPage() {
       </div>
 
       <Tabs defaultValue="REQUESTED">
-        <div className="overflow-x-auto">
-          <TabsList>
+        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <TabsList className={TOUCH_TABS}>
             {TABS.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value}>
                 {tab.label}

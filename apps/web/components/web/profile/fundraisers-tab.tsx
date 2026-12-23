@@ -135,14 +135,26 @@ export function FundraisersTab() {
                 )
               : 0;
 
+          // A suspended fundraiser says so, whatever its status, so the
+          // organizer isn't left guessing why it stopped.
+          const statusStyle = fundraiser.suspended
+            ? STATUS_STYLES.REJECTED
+            : (STATUS_STYLES[fundraiser.status] ?? "bg-mint text-primary");
+          const statusLabel = fundraiser.suspended
+            ? "Under review"
+            : (STATUS_LABELS[fundraiser.status] ?? fundraiser.status);
+
           return (
             <Link
               key={fundraiser._id}
               href={`/fundraiser/${fundraiser._id}`}
               className="group block rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <Card className="h-full gap-0 p-0 ring-primary/10 transition-shadow group-hover:shadow-lg">
-                <div className="relative aspect-video bg-mint">
+              {/* On a phone each fundraiser is a row (photo at the side), so a
+                  list of them is quick to scroll; from a tablet up it is a
+                  card with the photo on top. */}
+              <Card className="h-full gap-0 p-0 ring-primary/10 transition-shadow group-hover:shadow-lg max-sm:flex-row">
+                <div className="relative bg-mint max-sm:w-28 max-sm:shrink-0 sm:aspect-video">
                   {fundraiser.coverImageUrl ? (
                     <Image
                       src={fundraiser.coverImageUrl}
@@ -153,29 +165,32 @@ export function FundraisersTab() {
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <Logo size={56} />
+                      <Logo size={56} className="max-sm:size-10" />
                     </div>
                   )}
-                  {/* A suspended fundraiser says so here, whatever its status,
-                      so the organizer isn't left guessing why it stopped. */}
                   <Badge
                     className={cn(
-                      "absolute left-3 top-3 h-6 border-0 px-2.5 shadow-sm",
-                      fundraiser.suspended
-                        ? STATUS_STYLES.REJECTED
-                        : (STATUS_STYLES[fundraiser.status] ??
-                            "bg-mint text-primary"),
+                      "absolute left-3 top-3 h-6 border-0 px-2.5 shadow-sm max-sm:hidden",
+                      statusStyle,
                     )}
                   >
-                    {fundraiser.suspended
-                      ? "Under review"
-                      : (STATUS_LABELS[fundraiser.status] ?? fundraiser.status)}
+                    {statusLabel}
                   </Badge>
                 </div>
 
-                <CardContent className="space-y-4 p-5">
+                <CardContent className="min-w-0 space-y-4 p-5 max-sm:flex-1 max-sm:space-y-3 max-sm:p-3.5">
                   <div>
-                    <h3 className="line-clamp-1 text-lg font-semibold tracking-tight text-primary">
+                    {/* The status sits here on a phone, where the photo is too
+                        narrow to carry it. */}
+                    <Badge
+                      className={cn(
+                        "mb-1.5 h-6 border-0 px-2.5 sm:hidden",
+                        statusStyle,
+                      )}
+                    >
+                      {statusLabel}
+                    </Badge>
+                    <h3 className="line-clamp-2 text-base font-semibold tracking-tight text-primary sm:line-clamp-1 sm:text-lg">
                       {fundraiser.title}
                     </h3>
                     {fundraiser.location && (

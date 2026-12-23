@@ -1,5 +1,6 @@
 "use client";
 
+import { TOUCH_TABS } from "@/components/web/admin/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   TESTIMONIAL_TABS,
@@ -20,7 +21,7 @@ export default function AdminTestimonialsPage() {
       </div>
 
       <Tabs defaultValue="PENDING">
-        <TabsList>
+        <TabsList className={TOUCH_TABS}>
           {TESTIMONIAL_TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
