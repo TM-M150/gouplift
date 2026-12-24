@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
+  LayoutDashboard,
   LogOut,
   Plus,
   ShieldCheck,
@@ -42,6 +43,12 @@ export function ActionButtons({
   const { user: currentUser } = session ?? {};
 
   const profile = useQuery(api.users.getCurrentUserProfile);
+  // Staff get a link to the admin area. It is also shown to staff who are held
+  // back (for example an unconfirmed email), so the notice there can tell them
+  // why; everyone else never sees it.
+  const staffAccess = useQuery(api.admin.getStaffAccess, session ? {} : "skip");
+  const isStaff =
+    staffAccess !== undefined && staffAccess.state !== "NOT_STAFF";
   const { name = "" } = currentUser ?? {};
   const avatarUrl = profile?.image || currentUser?.image || "";
 
@@ -114,6 +121,18 @@ export function ActionButtons({
               <Wallet className="mr-2 size-4" />
               <span>Payouts</span>
             </DropdownMenuItem>
+            {isStaff && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => handleNavigate("/admin")}
+                  className="cursor-pointer h-4"
+                >
+                  <LayoutDashboard className="mr-2 size-4" />
+                  <span>Admin area</span>
+                </DropdownMenuItem>
+              </>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={handleSignOut}

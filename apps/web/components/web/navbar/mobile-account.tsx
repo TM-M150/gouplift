@@ -26,11 +26,23 @@ const accountItems: NavigationItem[] = [
 /** The account links, in the list with the others. Nothing until someone is signed in. */
 export function MobileAccountLinks({ onNavigate }: { onNavigate: () => void }) {
   const { data: session } = authClient.useSession();
+  // Staff (including those held back, so the notice can tell them why) get a
+  // link to the admin area; nobody else does.
+  const staffAccess = useQuery(api.admin.getStaffAccess, session ? {} : "skip");
   if (!session) return null;
+  const isStaff =
+    staffAccess !== undefined && staffAccess.state !== "NOT_STAFF";
   return (
     <MobileNavigationSection
       label="Your account"
-      items={accountItems}
+      items={
+        isStaff
+          ? [
+              ...accountItems,
+              { title: "Admin area", description: "", href: "/admin" },
+            ]
+          : accountItems
+      }
       onNavigate={onNavigate}
     />
   );
