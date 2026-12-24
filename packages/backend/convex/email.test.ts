@@ -1,4 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// These tests are about a GoUplift with no support address filled in, whatever
+// shared/site.ts holds today. emailReplyTo.test.ts covers the filled-in case.
+vi.mock("@gouplift/shared/site", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@gouplift/shared/site")>()),
+  SUPPORT_EMAIL: null,
+}));
 import {
   EMAIL_FROM,
   EMAIL_RETRY_DELAYS_MS,
