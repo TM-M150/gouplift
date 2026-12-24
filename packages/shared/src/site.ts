@@ -30,12 +30,13 @@ export const SITE_DESCRIPTION =
   "GoUplift is a Kenyan crowdfunding platform. Start a fundraiser, tell your story and accept donations in Kenyan shillings through SasaPay or in US dollars through PayPal.";
 
 /**
- * Where people can reach GoUplift. Left empty on purpose until real details
- * exist: the footer shows "Contact Support" and the Community links only when
- * these are filled in, so nothing points at an address or account that isn't
- * ours. It is also where replies to the emails GoUplift sends are pointed
- * (Reply-To); until it is filled in, those emails carry no Reply-To.
+ * Where people can reach GoUplift. Only real details go here: the footer shows
+ * "Contact Support" and the Community links only when these are filled in, so
+ * nothing points at an address or account that isn't ours. The support address
+ * is also where replies to the emails GoUplift sends are pointed (Reply-To);
+ * set it to null and those emails carry no Reply-To. The community accounts
+ * are still empty because none exist yet.
  */
-export const SUPPORT_EMAIL: string | null = null;
+export const SUPPORT_EMAIL: string | null = "support@gouplift.africa";
 
 export const SOCIAL_LINKS: Array<{ href: string; label: string }> = [];

@@ -200,7 +200,7 @@ For any question about this Privacy Policy, or to use any of your rights, or to 
 Modern Christian Building, Ngara Fig Tree, 9th Floor, Office 915, Nairobi, Kenya
 
 **Email**  
-goupliftafrica@gmail.com
+privacy@gouplift.africa
 
 **Website**  
 https://gouplift.africa
