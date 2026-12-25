@@ -22,6 +22,10 @@ export const SYSTEM_ALERT_KINDS = [
   "PAYPAL_WEBHOOK_FAILED",
   "PAYPAL_PAYMENT_UNMATCHED",
   "PAYPAL_REFUND_UNMATCHED",
+  "PAYSTACK_NOT_CONFIGURED",
+  "PAYSTACK_WEBHOOK_REJECTED",
+  "PAYSTACK_WEBHOOK_FAILED",
+  "PAYSTACK_PAYMENT_UNMATCHED",
   "JOB_EXPIRE_ENDED_FAILED",
   "JOB_PLATFORM_STATS_FAILED",
   "JOB_UPLOAD_SWEEP_FAILED",
@@ -81,6 +85,26 @@ export const SYSTEM_ALERTS: Record<
     severity: "WARNING",
     title: "PayPal refunded or reversed a payment we can't find",
     help: "A refund or dispute for a payment that isn't in our records. A refund can arrive just before its payment's own notification, and PayPal sends it again, so this often clears itself. If it keeps coming back, find the payment in PayPal.",
+  },
+  PAYSTACK_NOT_CONFIGURED: {
+    severity: "ERROR",
+    title: "Paystack payments can't be started or checked",
+    help: "PAYSTACK_SECRET_KEY isn't set on this deployment, or it isn't a secret key (it starts with sk_test_ or sk_live_; the public key, which starts with pk_, won't work). Until it is fixed, donors can't pay with Paystack and every Paystack notification is turned away. Set it with `npx convex env set PAYSTACK_SECRET_KEY <key>`, using the key from the Paystack dashboard (Settings, API Keys & Webhooks). Use the test key on a test deployment and the live key on the live one.",
+  },
+  PAYSTACK_WEBHOOK_REJECTED: {
+    severity: "WARNING",
+    title: "A Paystack notification failed its signature check",
+    help: "It wasn't signed by Paystack, or PAYSTACK_SECRET_KEY is a different key from the one Paystack signs with (a test key on a live deployment, or the other way round). One now and then is probably someone probing the address. If real notifications keep failing, check which mode the key is in and that it matches the mode of the webhook address in the Paystack dashboard.",
+  },
+  PAYSTACK_WEBHOOK_FAILED: {
+    severity: "ERROR",
+    title: "A Paystack payment notification failed to process",
+    help: "It was signed by Paystack but couldn't be checked or recorded, so a donor may have paid while the donation stays pending. Paystack sends it again for a while, so read the details and fix the cause. If it keeps failing, find the transaction in the Paystack dashboard.",
+  },
+  PAYSTACK_PAYMENT_UNMATCHED: {
+    severity: "ERROR",
+    title: "Paystack reported a payment we have no donation for",
+    help: "Paystack says a payment succeeded, but no donation has that reference. The donor has paid and nothing was recorded. Look the transaction up in the Paystack dashboard, then record the donation by hand or refund it.",
   },
   JOB_EXPIRE_ENDED_FAILED: {
     severity: "ERROR",

@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { PAYMENT_PROVIDERS } from "@gouplift/shared/payments";
 import { SYSTEM_ALERT_KINDS } from "@gouplift/shared/system-alerts";
 import { donationSourceValidator } from "./lib/donationSource";
 import {
@@ -188,7 +189,7 @@ export default defineSchema({
     currency: v.union(v.literal("KES")),
 
     // NEW — records what the donor actually paid, when it wasn't KES
-    provider: v.optional(v.union(v.literal("SASAPAY"), v.literal("PAYPAL"))),
+    provider: v.optional(literalUnion(PAYMENT_PROVIDERS)),
     originalCurrency: v.optional(v.union(v.literal("KES"), v.literal("USD"))),
     originalAmount: v.optional(v.number()), // amount charged in originalCurrency
     exchangeRate: v.optional(v.number()), // USD->KES rate used at capture time
@@ -243,6 +244,13 @@ export default defineSchema({
     paypalSubscriptionId: v.optional(v.string()),
     isSubscriptionPayment: v.optional(v.boolean()),
 
+    // Paystack's ids. The reference is ours: we choose it when the checkout
+    // starts and Paystack sends it back on every notification, so it is how a
+    // notification finds its donation. The transaction id is Paystack's, kept
+    // to match refunds and disputes to their records.
+    paystackReference: v.optional(v.string()),
+    paystackTransactionId: v.optional(v.string()),
+
     failureReason: v.optional(v.string()),
     // Set when the donation is refunded (see packages/backend/convex/lib/refunds.ts). The
     // reason is staff-facing: it is never sent to webhooks or shown publicly.
@@ -275,7 +283,8 @@ export default defineSchema({
     .index("by_payoutStatus", ["payoutStatus"])
     .index("by_paypalOrderId", ["paypalOrderId"]) // NEW
     .index("by_paypalSubscriptionId", ["paypalSubscriptionId"])
-    .index("by_paypalCaptureId", ["paypalCaptureId"]),
+    .index("by_paypalCaptureId", ["paypalCaptureId"])
+    .index("by_paystackReference", ["paystackReference"]),
 
   // One row per donation: the receipt email for it, and what became of it.
   // It holds no email address (the donation has it) and no message body.

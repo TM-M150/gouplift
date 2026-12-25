@@ -1,4 +1,5 @@
 import type { TestConvex } from "convex-test";
+import type { PaymentProvider } from "@gouplift/shared/payments";
 import schema from "./schema";
 import type { Doc, Id } from "./_generated/dataModel";
 import { insertOrgRiskProfile } from "./org.fixtures";
@@ -237,7 +238,7 @@ export function fund(
   fundraiserId: Id<"fundraisers">,
   net: number,
   options: {
-    provider?: "SASAPAY" | "PAYPAL";
+    provider?: PaymentProvider;
     completedAt?: number;
     // Insert it without going through the balance, like a donation made before
     // payouts existed.

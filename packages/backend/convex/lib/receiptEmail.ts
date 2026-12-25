@@ -1,3 +1,4 @@
+import type { PaymentProvider } from "@gouplift/shared/payments";
 import { SITE_URL } from "@gouplift/shared/site";
 
 // The donation receipt, as an email. Pure: it takes what happened and returns
@@ -25,7 +26,7 @@ export interface ReceiptData {
   originalCurrency: "KES" | "USD" | null;
   originalAmount: number | null;
   exchangeRate: number | null;
-  provider: "SASAPAY" | "PAYPAL" | null;
+  provider: PaymentProvider | null;
   paymentMethod:
     | "SASAPAY_WALLET"
     | "MPESA"
@@ -34,7 +35,8 @@ export interface ReceiptData {
     | "BANK"
     | "PAYPAL"
     | null;
-  // The M-Pesa or SasaPay code, or the PayPal transaction id.
+  // The M-Pesa code, the SasaPay or Paystack reference, or the PayPal
+  // transaction id.
   reference: string | null;
   isMonthly: boolean;
   completedAt: number;

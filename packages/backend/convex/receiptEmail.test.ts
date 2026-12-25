@@ -46,6 +46,13 @@ const paypal: ReceiptData = {
   reference: "SALE-9",
 };
 
+const paystack: ReceiptData = {
+  ...mobileMoney,
+  provider: "PAYSTACK",
+  paymentMethod: "MPESA",
+  reference: "ps-ref-7",
+};
+
 const build = (overrides: Partial<ReceiptData> = {}) =>
   buildReceiptEmail({ ...mobileMoney, ...overrides }, SITE);
 
@@ -178,6 +185,21 @@ describe("a mobile money receipt", () => {
     expect(html).not.toContain("Monthly gift");
     expect(html).not.toContain("Anonymous");
     expect(text).not.toContain("Anonymous");
+  });
+});
+
+describe("a Paystack receipt", () => {
+  const { text } = build(paystack);
+
+  it("shows how it was paid and a plain payment reference", () => {
+    expect(text).toContain("Paid with: M-Pesa");
+    expect(text).toContain("Payment reference: ps-ref-7");
+    expect(text).not.toContain("PayPal");
+  });
+
+  it("is in shillings, with no exchange rate", () => {
+    expect(text).toContain("Amount: KES 1,000");
+    expect(text).not.toContain("Exchange rate");
   });
 });
 
