@@ -196,14 +196,8 @@ Our Services and operations may evolve, and we may therefore need to revise this
 
 For any question about this Privacy Policy, or to use any of your rights, or to correct or update Personal Data you have submitted, please contact us as follows. We will take reasonable steps to keep the Personal Data we hold accurate, up to date, and complete.
 
-**Physical address**  
-Modern Christian Building, Ngara Fig Tree, 9th Floor, Office 915, Nairobi, Kenya
-
 **Email**  
 privacy@gouplift.africa
 
 **Website**  
 https://gouplift.africa
-
-**Mobile**  
-+254 758 527 123
