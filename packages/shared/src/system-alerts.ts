@@ -89,12 +89,12 @@ export const SYSTEM_ALERTS: Record<
   PAYSTACK_NOT_CONFIGURED: {
     severity: "ERROR",
     title: "Paystack payments can't be started or checked",
-    help: "PAYSTACK_SECRET_KEY isn't set on this deployment, or it isn't a secret key (it starts with sk_test_ or sk_live_; the public key, which starts with pk_, won't work). Until it is fixed, donors can't pay with Paystack and every Paystack notification is turned away. Set it with `npx convex env set PAYSTACK_SECRET_KEY <key>`, using the key from the Paystack dashboard (Settings, API Keys & Webhooks). Use the test key on a test deployment and the live key on the live one.",
+    help: "PAYSTACK_SECRET_KEY isn't set on this deployment, or it isn't a secret key (it starts with sk_test_ or sk_live_; the public key, which starts with pk_, won't work). Until it is fixed, donors can't pay with Paystack and every Paystack notification is turned away. Set it with `npx convex env set PAYSTACK_SECRET_KEY <key>`, using the key from the Paystack dashboard (Settings, API Keys & Webhooks). Also set PAYSTACK_WEBHOOK_SIGNING_SECRET (the webhook signing secret under Developers, API configuration), which Paystack's newer signature check needs. Use the test values on a test deployment and the live values on the live one.",
   },
   PAYSTACK_WEBHOOK_REJECTED: {
     severity: "WARNING",
     title: "A Paystack notification failed its signature check",
-    help: "It wasn't signed by Paystack, or PAYSTACK_SECRET_KEY is a different key from the one Paystack signs with (a test key on a live deployment, or the other way round). One now and then is probably someone probing the address. If real notifications keep failing, check which mode the key is in and that it matches the mode of the webhook address in the Paystack dashboard.",
+    help: "It wasn't signed by Paystack, or PAYSTACK_SECRET_KEY is a different key from the one Paystack signs with (a test key on a live deployment, or the other way round). One now and then is probably someone probing the address. If real notifications keep failing, check which mode the key is in and that it matches the mode of the webhook address in the Paystack dashboard. Once PAYSTACK_WEBHOOK_SIGNING_SECRET is set, only Paystack's newer Paystack-Signature header is accepted, and it must be the signing secret of the same mode.",
   },
   PAYSTACK_WEBHOOK_FAILED: {
     severity: "ERROR",

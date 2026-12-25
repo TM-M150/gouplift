@@ -3,6 +3,7 @@ import { authComponent, createAuth } from "./auth";
 import { unsubscribeRoute as commentUnsubscribeRoute } from "./commentUnsubscribe";
 import { donationCallback } from "./donations";
 import { paypalWebhook } from "./paypal";
+import { paystackWebhook } from "./paystackWebhook";
 import { unsubscribeRoute } from "./unsubscribe";
 import {
   apiNotFoundRoute,
@@ -24,6 +25,12 @@ http.route({
   path: "/paypal/webhook",
   method: "POST",
   handler: paypalWebhook,
+});
+
+http.route({
+  path: "/paystack/webhook",
+  method: "POST",
+  handler: paystackWebhook,
 });
 
 // The unsubscribe link in update emails (see unsubscribe.ts).

@@ -5,9 +5,12 @@ import {
   PaystackNotConfiguredError,
   fromPaystackAmount,
   getPaystackConfig,
+  mapPaystackChannel,
+  parsePaystackCharge,
   paystackKeyMode,
   paystackRequest,
   toPaystackAmount,
+  verifyPaystackTransaction,
 } from "./lib/paystack";
 
 const SECRET = "sk_test_abc123secret";
@@ -238,5 +241,111 @@ describe("a request", () => {
       expect(error.message).not.toContain(donor.email);
       expect(error.message).not.toContain(donor.phone);
     }
+  });
+});
+
+describe("reading what Paystack says about a payment", () => {
+  const sample = {
+    id: 4099260516,
+    reference: "ref-1",
+    status: "success",
+    amount: 80000,
+    currency: "KES",
+    channel: "mobile_money",
+    fees: 1200,
+    paid_at: "2026-12-25T01:00:00.000Z",
+    gateway_response: "Successful",
+    authorization: { bank: "M-PESA", channel: "mobile_money" },
+  };
+
+  it("reads the fields we use", () => {
+    expect(parsePaystackCharge(sample)).toEqual({
+      id: "4099260516",
+      reference: "ref-1",
+      status: "success",
+      amountSubunits: 80000,
+      currency: "KES",
+      channel: "mobile_money",
+      feesSubunits: 1200,
+      paidAt: "2026-12-25T01:00:00.000Z",
+      gatewayResponse: "Successful",
+      networkHint: "m-pesa",
+    });
+  });
+
+  it("copes with what Paystack leaves out", () => {
+    const charge = parsePaystackCharge({
+      id: "abc",
+      reference: "r",
+      status: "abandoned",
+      amount: 100,
+      currency: "KES",
+    });
+    expect(charge).toMatchObject({
+      id: "abc",
+      channel: null,
+      feesSubunits: null,
+      paidAt: null,
+      gatewayResponse: null,
+      networkHint: "",
+    });
+  });
+
+  it.each([
+    ["not an object", "x"],
+    ["null", null],
+    ["no reference", { ...sample, reference: undefined }],
+    ["no status", { ...sample, status: undefined }],
+    ["no currency", { ...sample, currency: undefined }],
+    ["no id", { ...sample, id: undefined }],
+    ["an amount that isn't a number", { ...sample, amount: "800" }],
+    ["an amount with a fraction", { ...sample, amount: 800.5 }],
+    ["a negative amount", { ...sample, amount: -1 }],
+  ])("refuses %s", (_name, data) => {
+    expect(() => parsePaystackCharge(data)).toThrow();
+  });
+
+  it("asks Paystack by reference, with the reference made safe for a web address", async () => {
+    fetchMock.mockResolvedValue(
+      json({ status: true, message: "Verification successful", data: sample }),
+    );
+    const charge = await verifyPaystackTransaction("a b/c?d");
+    expect(charge.id).toBe("4099260516");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `${PAYSTACK_API_URL}/transaction/verify/a%20b%2Fc%3Fd`,
+    );
+  });
+
+  it("is an error when Paystack's answer isn't a payment", async () => {
+    fetchMock.mockResolvedValue(
+      json({ status: true, message: "ok", data: {} }),
+    );
+    await expect(verifyPaystackTransaction("r")).rejects.toThrow(
+      "expected shape",
+    );
+  });
+});
+
+describe("how the donor paid", () => {
+  const method = (channel: string | null, networkHint = "") =>
+    mapPaystackChannel({ channel, networkHint });
+
+  it("knows cards, Apple Pay and bank transfers", () => {
+    expect(method("card")).toBe("CARD");
+    expect(method("apple_pay")).toBe("CARD");
+    expect(method("bank_transfer")).toBe("BANK");
+  });
+
+  it("tells M-Pesa from Airtel Money by the network named", () => {
+    expect(method("mobile_money", "m-pesa")).toBe("MPESA");
+    expect(method("mobile_money", "mpesa")).toBe("MPESA");
+    expect(method("mobile_money", "airtel money")).toBe("AIRTEL_MONEY");
+  });
+
+  it("leaves it blank rather than guess, because it goes on the receipt", () => {
+    expect(method("mobile_money")).toBeUndefined();
+    expect(method("mobile_money", "some other network")).toBeUndefined();
+    expect(method("ussd")).toBeUndefined();
+    expect(method(null)).toBeUndefined();
   });
 });
