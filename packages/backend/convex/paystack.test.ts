@@ -3,10 +3,13 @@ import {
   PAYSTACK_API_URL,
   PaystackError,
   PaystackNotConfiguredError,
+  PAYSTACK_CHECKOUT_CHANNELS,
   fromPaystackAmount,
   getPaystackConfig,
   mapPaystackChannel,
+  initializePaystackTransaction,
   parsePaystackCharge,
+  parsePaystackCheckoutSession,
   paystackKeyMode,
   paystackRequest,
   toPaystackAmount,
@@ -347,5 +350,100 @@ describe("how the donor paid", () => {
     expect(method("mobile_money", "some other network")).toBeUndefined();
     expect(method("ussd")).toBeUndefined();
     expect(method(null)).toBeUndefined();
+  });
+});
+
+describe("setting up a payment", () => {
+  const session = {
+    authorization_url: "https://checkout.paystack.com/abc123",
+    access_code: "abc123",
+    reference: "gu-1",
+  };
+  const request = {
+    email: "donor@example.test",
+    amountKes: 250,
+    reference: "gu-1",
+    returnUrl: "https://gouplift.example.test/fundraiser/f?donation=d",
+    cancelUrl: "https://gouplift.example.test/fundraiser/f?donation=d",
+    details: [{ label: "Donation", key: "donation_id", value: "d" }],
+  };
+
+  it("reads the page to send the donor to", () => {
+    expect(parsePaystackCheckoutSession(session)).toEqual({
+      authorizationUrl: "https://checkout.paystack.com/abc123",
+      accessCode: "abc123",
+      reference: "gu-1",
+    });
+  });
+
+  it("refuses an answer that is missing something or isn't a secure address", () => {
+    for (const bad of [
+      null,
+      "text",
+      {},
+      { ...session, authorization_url: "" },
+      { ...session, access_code: undefined },
+      { ...session, reference: 7 },
+      { ...session, authorization_url: "http://checkout.example.test" },
+      { ...session, authorization_url: "javascript:alert(1)" },
+      { ...session, authorization_url: "not a web address" },
+    ]) {
+      expect(() => parsePaystackCheckoutSession(bad)).toThrow();
+    }
+  });
+
+  it("offers M-Pesa and cards only", () => {
+    expect([...PAYSTACK_CHECKOUT_CHANNELS]).toEqual(["mobile_money", "card"]);
+  });
+
+  it("sends the amount in cents and the details as custom fields", async () => {
+    fetchMock.mockResolvedValue(
+      json({
+        status: true,
+        message: "Authorization URL created",
+        data: session,
+      }),
+    );
+
+    await initializePaystackTransaction(request);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${PAYSTACK_API_URL}/transaction/initialize`);
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({
+      email: "donor@example.test",
+      amount: 25000,
+      currency: "KES",
+      reference: "gu-1",
+      channels: ["mobile_money", "card"],
+      callback_url: request.returnUrl,
+      metadata: {
+        cancel_action: request.cancelUrl,
+        custom_fields: [
+          {
+            display_name: "Donation",
+            variable_name: "donation_id",
+            value: "d",
+          },
+        ],
+      },
+    });
+  });
+
+  it("refuses an answer about a different reference, and isn't a retryable error", async () => {
+    fetchMock.mockResolvedValue(
+      json({
+        status: true,
+        message: "ok",
+        data: { ...session, reference: "someone-else" },
+      }),
+    );
+
+    const failure = await initializePaystackTransaction(request).catch(
+      (error) => error,
+    );
+
+    expect(failure).toBeInstanceOf(PaystackError);
+    expect((failure as PaystackError).retryable).toBe(false);
   });
 });

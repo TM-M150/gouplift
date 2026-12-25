@@ -352,6 +352,11 @@ export const createPendingDonation = internalMutation({
     donorEmail: v.optional(v.string()),
     donorPhone: v.optional(v.string()),
     source: v.optional(donationSourceValidator),
+    // Set only by the Paystack checkout. It is chosen before Paystack is
+    // called and saved with the donation, so a notification that arrives
+    // before the checkout call returns can still find it. It also marks the
+    // donation as a Paystack one.
+    paystackReference: v.optional(v.string()),
     // paymentMethod is NOT collected here — with the hosted Checkout API,
     // the donor picks their method on SasaPay's page, so it's only known
     // once the callback reports it. See markDonationCompleted below.
@@ -362,7 +367,7 @@ export const createPendingDonation = internalMutation({
     }
 
     // Refuse a missing or closed fundraiser here, in the transaction that
-    // creates the donation, before anything is sent to SasaPay.
+    // creates the donation, before anything is sent to the payment provider.
     await assertAcceptsDonations(ctx, args.fundraiserId);
 
     const platformFeeAmount = roundToCents(
@@ -385,6 +390,12 @@ export const createPendingDonation = internalMutation({
       currency: args.currency,
       message: args.message,
       source: args.source,
+      ...(args.paystackReference !== undefined
+        ? {
+            provider: "PAYSTACK" as const,
+            paystackReference: args.paystackReference,
+          }
+        : {}),
       platformFeeRate: PLATFORM_FEE_RATE,
       platformFeeAmount,
       netAmount,

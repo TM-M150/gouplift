@@ -284,7 +284,13 @@ export default defineSchema({
     .index("by_paypalOrderId", ["paypalOrderId"]) // NEW
     .index("by_paypalSubscriptionId", ["paypalSubscriptionId"])
     .index("by_paypalCaptureId", ["paypalCaptureId"])
-    .index("by_paystackReference", ["paystackReference"]),
+    .index("by_paystackReference", ["paystackReference"])
+    // The check that finds Paystack payments still waiting (paystack.ts).
+    .index("by_provider_and_status_and_createdAt", [
+      "provider",
+      "status",
+      "createdAt",
+    ]),
 
   // One row per donation: the receipt email for it, and what became of it.
   // It holds no email address (the donation has it) and no message body.
