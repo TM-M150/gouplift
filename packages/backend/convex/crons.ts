@@ -15,6 +15,15 @@ crons.interval(
   {},
 );
 
+// Payments Paystack hasn't told us the end of, in case its notification never
+// came or an M-Pesa prompt was ignored (Paystack sends nothing for that).
+crons.interval(
+  "check waiting Paystack payments",
+  { minutes: 10 },
+  internal.guardedJobs.checkPaystackPayments,
+  {},
+);
+
 // Homepage totals only need to be roughly current.
 crons.interval(
   "refresh platform stats",

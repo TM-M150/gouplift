@@ -26,6 +26,7 @@ export const SYSTEM_ALERT_KINDS = [
   "PAYSTACK_WEBHOOK_REJECTED",
   "PAYSTACK_WEBHOOK_FAILED",
   "PAYSTACK_PAYMENT_UNMATCHED",
+  "JOB_PAYSTACK_CHECK_FAILED",
   "JOB_EXPIRE_ENDED_FAILED",
   "JOB_PLATFORM_STATS_FAILED",
   "JOB_UPLOAD_SWEEP_FAILED",
@@ -105,6 +106,11 @@ export const SYSTEM_ALERTS: Record<
     severity: "ERROR",
     title: "Paystack reported a payment we have no donation for",
     help: "Paystack says a payment succeeded, but no donation has that reference. The donor has paid and nothing was recorded. Look the transaction up in the Paystack dashboard, then record the donation by hand or refund it.",
+  },
+  JOB_PAYSTACK_CHECK_FAILED: {
+    severity: "WARNING",
+    title: "Checking waiting Paystack payments failed",
+    help: "Every few minutes we ask Paystack about payments that are still waiting, in case its notification never arrived. This run couldn't ask (the details say why), so a donor who paid may still show as pending until a run works. Paystack's notifications are the main route and are unaffected. If the details say Paystack couldn't be reached it usually clears on its own; if they point to the key, see the Paystack setup alert. This alert clears itself once a run finishes.",
   },
   JOB_EXPIRE_ENDED_FAILED: {
     severity: "ERROR",

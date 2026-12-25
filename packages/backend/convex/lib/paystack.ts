@@ -279,3 +279,93 @@ export function mapPaystackChannel(
       return undefined;
   }
 }
+
+// ---- Starting a payment -------------------------------------------------
+
+/** The ways a donor can pay on Paystack's page: M-Pesa and Airtel Money, or a card. */
+export const PAYSTACK_CHECKOUT_CHANNELS = ["mobile_money", "card"] as const;
+
+/** What Paystack gives back when a payment is set up. */
+export interface PaystackCheckoutSession {
+  /** Where to send the donor to pay. */
+  authorizationUrl: string;
+  accessCode: string;
+  /** The one we asked for. */
+  reference: string;
+}
+
+/** Reads the `data` of initialize transaction. Throws if it isn't one. */
+export function parsePaystackCheckoutSession(
+  data: unknown,
+): PaystackCheckoutSession {
+  if (typeof data !== "object" || data === null) {
+    throw new Error("Not an object.");
+  }
+  const row = data as Record<string, unknown>;
+  const authorizationUrl = asText(row.authorization_url);
+  const accessCode = asText(row.access_code);
+  const reference = asText(row.reference);
+  if (!authorizationUrl || !accessCode || !reference) {
+    throw new Error("Missing authorization_url, access_code or reference.");
+  }
+  // The donor is sent to this address, so it must at least be a secure web
+  // address and not, say, a script.
+  if (new URL(authorizationUrl).protocol !== "https:") {
+    throw new Error("The checkout address isn't https.");
+  }
+  return { authorizationUrl, accessCode, reference };
+}
+
+export interface PaystackCheckoutRequest {
+  email: string;
+  /** In shillings: 250 is sent as 25000. */
+  amountKes: number;
+  /** Ours, and the way every later notification finds the donation. */
+  reference: string;
+  /** Where the donor lands after paying. Paystack adds the reference to it. */
+  returnUrl: string;
+  /** Where the donor lands if they press Cancel on Paystack's page. */
+  cancelUrl: string;
+  /** Shown to staff beside the payment in the Paystack dashboard. */
+  details: { label: string; key: string; value: string }[];
+}
+
+/**
+ * Sets up a payment in shillings and returns the page to send the donor to.
+ * Paystack's page asks for the phone number or card, so none is sent here.
+ */
+export async function initializePaystackTransaction(
+  request: PaystackCheckoutRequest,
+): Promise<PaystackCheckoutSession> {
+  const session = await paystackRequest(
+    "/transaction/initialize",
+    parsePaystackCheckoutSession,
+    {
+      method: "POST",
+      body: {
+        email: request.email,
+        amount: toPaystackAmount(request.amountKes),
+        currency: "KES",
+        reference: request.reference,
+        channels: PAYSTACK_CHECKOUT_CHANNELS,
+        callback_url: request.returnUrl,
+        metadata: {
+          cancel_action: request.cancelUrl,
+          custom_fields: request.details.map((detail) => ({
+            display_name: detail.label,
+            variable_name: detail.key,
+            value: detail.value,
+          })),
+        },
+      },
+    },
+  );
+  // Paystack answered about a different payment from the one we asked for.
+  if (session.reference !== request.reference) {
+    throw new PaystackError("Paystack set up a different payment reference.", {
+      httpStatus: null,
+      retryable: false,
+    });
+  }
+  return session;
+}

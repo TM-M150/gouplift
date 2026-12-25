@@ -74,3 +74,17 @@ export const settleDonation = internalAction({
       () => ctx.runMutation(internal.payoutBalances.settleDonation, args),
     ),
 });
+
+/**
+ * Asks Paystack about payments that are still waiting, in case its
+ * notification never came. The job is an action (it has to call Paystack), and
+ * clears its own alerts when it finishes, like the others.
+ */
+export const checkPaystackPayments = internalAction({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx): Promise<null> =>
+    await guardedJob(ctx, { kind: "JOB_PAYSTACK_CHECK_FAILED" }, () =>
+      ctx.runAction(internal.paystack.checkPendingPayments, {}),
+    ),
+});

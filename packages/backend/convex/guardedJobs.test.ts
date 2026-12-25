@@ -115,7 +115,7 @@ function withBrokenJob(
   };
 }
 
-// The four crons: how to run each through its guard, and which job it guards.
+// The crons: how to run each through its guard, and which job it guards.
 const JOBS = [
   {
     label: "closing ended fundraisers",
@@ -137,6 +137,13 @@ const JOBS = [
     file: "./documentUploads.ts",
     job: "sweepStaleDocumentUploads",
     run: (t: T) => t.action(internal.guardedJobs.sweepStaleUploads, {}),
+  },
+  {
+    label: "checking waiting Paystack payments",
+    kind: "JOB_PAYSTACK_CHECK_FAILED",
+    file: "./paystack.ts",
+    job: "clearCheckAlerts",
+    run: (t: T) => t.action(internal.guardedJobs.checkPaystackPayments, {}),
   },
   {
     label: "deleting old alerts",
@@ -506,7 +513,7 @@ describe("everything that runs on a timer goes through the guard", () => {
 
   it("never schedules one of the guarded jobs directly", () => {
     const unguarded =
-      /internal\.(fundraiserExpiry\.expireEnded|platformStats\.refresh|documentUploads\.sweepStaleDocumentUploads|systemAlerts\.prune|payoutBalances\.settleDonation)\b/;
+      /internal\.(fundraiserExpiry\.expireEnded|platformStats\.refresh|documentUploads\.sweepStaleDocumentUploads|systemAlerts\.prune|payoutBalances\.settleDonation|paystack\.checkPendingPayments)\b/;
     const offenders = Object.entries(sources)
       .filter(([file]) => file !== "./guardedJobs.ts")
       .filter(([, text]) => unguarded.test(text))
@@ -534,6 +541,7 @@ describe("everything that runs on a timer goes through the guard", () => {
       JOB_PLATFORM_STATS_FAILED: "./platformStats.ts",
       JOB_UPLOAD_SWEEP_FAILED: "./documentUploads.ts",
       JOB_ALERT_PRUNE_FAILED: "./systemAlerts.ts",
+      JOB_PAYSTACK_CHECK_FAILED: "./paystack.ts",
     } as const;
     for (const [kind, file] of Object.entries(places)) {
       const calls = sources[file].split(`clearJobAlerts(ctx, "${kind}")`);
@@ -553,6 +561,7 @@ describe("everything that runs on a timer goes through the guard", () => {
       JOB_PLATFORM_STATS_FAILED: "WARNING",
       JOB_UPLOAD_SWEEP_FAILED: "WARNING",
       JOB_ALERT_PRUNE_FAILED: "WARNING",
+      JOB_PAYSTACK_CHECK_FAILED: "WARNING",
       JOB_SETTLE_DONATION_FAILED: "ERROR",
     });
   });

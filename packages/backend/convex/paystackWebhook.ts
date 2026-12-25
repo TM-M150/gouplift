@@ -1,15 +1,8 @@
 import { v } from "convex/values";
 import { httpAction, internalQuery, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
-import {
-  PaystackNotConfiguredError,
-  fromPaystackAmount,
-  getPaystackConfig,
-  mapPaystackChannel,
-  toPaystackAmount,
-  verifyPaystackTransaction,
-  type PaystackCharge,
-} from "./lib/paystack";
+import { PaystackNotConfiguredError, getPaystackConfig } from "./lib/paystack";
+import { settlePaystackPayment } from "./lib/paystackSettle";
 import {
   parsePaystackEvent,
   verifyPaystackSignature,
@@ -136,81 +129,13 @@ async function handlePaystackEvent(
     return ok();
   }
 
-  const charge = await verifyPaystackTransaction(reference);
-  if (charge.reference !== reference) {
-    await reportProblem(ctx, {
-      kind: "PAYSTACK_WEBHOOK_FAILED",
-      reference,
-      detail: "Paystack's answer was about a different payment reference.",
-    });
-    return ok();
-  }
-
-  if (charge.status === "success") {
-    return await recordSuccess(ctx, event, donation, charge);
-  }
-
-  if (charge.status === "failed") {
-    await ctx.runMutation(internal.donations.markDonationFailed, {
-      donationId: donation._id,
-      status: "FAILED",
-      failureReason:
-        charge.gatewayResponse ?? "Paystack reported that the payment failed.",
-    });
-  }
-  // Anything else (abandoned, pending, ongoing, ...) isn't an ending yet. The
-  // donation stays as it is, and a later notification or check settles it.
-  return ok();
-}
-
-async function recordSuccess(
-  ctx: ActionCtx,
-  event: PaystackEvent,
-  donation: {
-    _id: import("./_generated/dataModel").Id<"donations">;
-    grossAmount: number;
-    currency: "KES";
-  },
-  charge: PaystackCharge,
-): Promise<Response> {
-  // Whatever the donor was asked to pay is what we recorded, so anything else
-  // isn't this donation's money. It is left pending for a person to look at,
-  // not credited, and not retried: Paystack saying it again won't change it.
-  if (
-    charge.currency !== donation.currency ||
-    charge.amountSubunits !== toPaystackAmount(donation.grossAmount)
-  ) {
-    await reportProblem(ctx, {
-      kind: "PAYSTACK_WEBHOOK_FAILED",
-      reference: charge.reference,
-      detail: `Paystack says ${charge.currency} ${fromPaystackAmount(charge.amountSubunits)} was paid, but donation ${donation._id} is for ${donation.currency} ${donation.grossAmount}. It was not recorded.`,
-    });
-    return ok();
-  }
-
-  await ctx.runMutation(internal.donations.markDonationCompleted, {
-    donationId: donation._id,
-    // What staff search for in the Paystack dashboard.
-    providerTransactionCode: charge.reference,
-    // Kept small on purpose: no names, emails or phone numbers.
-    providerPayload: JSON.stringify({
-      event: event.event,
-      id: charge.id,
-      reference: charge.reference,
-      status: charge.status,
-      amount: charge.amountSubunits,
-      currency: charge.currency,
-      channel: charge.channel,
-      fees: charge.feesSubunits,
-      paid_at: charge.paidAt,
-    }),
-    paymentMethod: mapPaystackChannel(charge),
-    paystackTransactionId: charge.id,
-    gatewayFeeAmount:
-      charge.feesSubunits === null
-        ? undefined
-        : fromPaystackAmount(charge.feesSubunits),
+  await settlePaystackPayment(ctx, {
+    donation,
+    reference,
+    trigger: event.event,
   });
+  // Every outcome is a 200: what is left for a person to look at has been
+  // reported, and Paystack saying it again wouldn't change it.
   return ok();
 }
 
