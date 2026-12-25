@@ -430,6 +430,10 @@ export const markDonationCompleted = internalMutation({
     donationId: v.id("donations"),
     providerTransactionCode: v.optional(v.string()),
     providerPayload: v.optional(v.string()),
+    // Paystack's own number for the payment, and what Paystack charged for it
+    // (in shillings). Only the Paystack path sends them.
+    paystackTransactionId: v.optional(v.string()),
+    gatewayFeeAmount: v.optional(v.number()),
     // Filled in here instead of at creation — see the note on
     // createPendingDonation above.
     paymentMethod: v.optional(
@@ -463,6 +467,12 @@ export const markDonationCompleted = internalMutation({
       providerTransactionCode: args.providerTransactionCode,
       providerPayload: args.providerPayload,
       paymentMethod: args.paymentMethod,
+      ...(args.paystackTransactionId !== undefined
+        ? { paystackTransactionId: args.paystackTransactionId }
+        : {}),
+      ...(args.gatewayFeeAmount !== undefined
+        ? { gatewayFeeAmount: args.gatewayFeeAmount }
+        : {}),
       completedAt: now,
       updatedAt: now,
     });

@@ -165,3 +165,117 @@ export async function paystackRequest<T>(
     });
   }
 }
+
+// ---- Checking a payment -------------------------------------------------
+
+/** What Paystack says about one payment, from "verify transaction". */
+export interface PaystackCharge {
+  /** Paystack's own number for it, kept as text. */
+  id: string;
+  /** The one we chose when the checkout started. */
+  reference: string;
+  /** success, failed, abandoned, pending, ongoing, ... as Paystack words it. */
+  status: string;
+  /** In Paystack's smallest unit: KES 250 is 25000. */
+  amountSubunits: number;
+  currency: string;
+  channel: string | null;
+  /** Paystack's own charge, in the smallest unit. */
+  feesSubunits: number | null;
+  paidAt: string | null;
+  /** Paystack's words for why it failed, when it did. */
+  gatewayResponse: string | null;
+  /** Lower-case text that names the mobile network or the card, if any. */
+  networkHint: string;
+}
+
+const asText = (value: unknown): string | null =>
+  typeof value === "string" && value.length > 0 ? value : null;
+
+/** Reads the `data` of verify transaction. Throws if it isn't one. */
+export function parsePaystackCharge(data: unknown): PaystackCharge {
+  if (typeof data !== "object" || data === null) {
+    throw new Error("Not an object.");
+  }
+  const row = data as Record<string, unknown>;
+
+  const id =
+    typeof row.id === "number" || typeof row.id === "string"
+      ? String(row.id)
+      : null;
+  const reference = asText(row.reference);
+  const status = asText(row.status);
+  const currency = asText(row.currency);
+  const amount = row.amount;
+  if (
+    !id ||
+    !reference ||
+    !status ||
+    !currency ||
+    typeof amount !== "number" ||
+    !Number.isInteger(amount) ||
+    amount < 0
+  ) {
+    throw new Error("Missing id, reference, status, amount or currency.");
+  }
+
+  const fees = row.fees;
+  const authorization =
+    typeof row.authorization === "object" && row.authorization !== null
+      ? (row.authorization as Record<string, unknown>)
+      : {};
+
+  return {
+    id,
+    reference,
+    status,
+    amountSubunits: amount,
+    currency,
+    channel: asText(row.channel),
+    feesSubunits:
+      typeof fees === "number" && Number.isInteger(fees) && fees >= 0
+        ? fees
+        : null,
+    paidAt: asText(row.paid_at),
+    gatewayResponse: asText(row.gateway_response),
+    networkHint: [authorization.bank, authorization.brand]
+      .filter((part): part is string => typeof part === "string")
+      .join(" ")
+      .toLowerCase(),
+  };
+}
+
+/** Asks Paystack what became of a payment. The word of Paystack, not of a notification. */
+export function verifyPaystackTransaction(
+  reference: string,
+): Promise<PaystackCharge> {
+  return paystackRequest(
+    `/transaction/verify/${encodeURIComponent(reference)}`,
+    parsePaystackCharge,
+  );
+}
+
+/**
+ * How the donor paid, in the words the rest of the app uses. Paystack calls
+ * both M-Pesa and Airtel Money "mobile_money", so those two are told apart by
+ * the network it names; with no name, the method is left blank rather than
+ * guessed, because it ends up on the donor's receipt.
+ */
+export function mapPaystackChannel(
+  charge: Pick<PaystackCharge, "channel" | "networkHint">,
+): "MPESA" | "AIRTEL_MONEY" | "CARD" | "BANK" | undefined {
+  switch (charge.channel) {
+    case "card":
+    case "apple_pay":
+      return "CARD";
+    case "bank_transfer":
+    case "bank":
+      return "BANK";
+    case "mobile_money":
+      if (charge.networkHint.includes("airtel")) return "AIRTEL_MONEY";
+      if (/m-?pesa/.test(charge.networkHint)) return "MPESA";
+      return undefined;
+    default:
+      return undefined;
+  }
+}

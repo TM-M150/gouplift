@@ -9,7 +9,7 @@
 
 const encoder = new TextEncoder();
 
-function toHex(buffer: ArrayBuffer): string {
+export function toHex(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
@@ -45,7 +45,7 @@ export async function buildSignatureHeader(
 
 // Compares without stopping at the first difference, so response time doesn't
 // reveal how much of a guess was right.
-function constantTimeEqual(a: string, b: string): boolean {
+export function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let difference = 0;
   for (let i = 0; i < a.length; i++) {
