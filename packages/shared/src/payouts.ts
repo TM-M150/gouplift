@@ -4,6 +4,7 @@
 // packages/backend/convex/lib/payoutEligibility.ts; where it goes by packages/shared/src/payout-accounts.ts.
 
 import { tierPayoutLimitKes, type KycTier } from "./kyc";
+import type { PaymentProvider } from "./payments";
 
 export const PAYOUT_STATUSES = [
   "REQUESTED",
@@ -96,9 +97,12 @@ export function withdrawableKes(available: number): number {
 /**
  * When a completed donation becomes withdrawable. Everything but PayPal
  * settles at once; a donation from before provider was recorded was SasaPay.
+ * Paystack is in the "at once" group for now, like SasaPay's card payments:
+ * a card chargeback on either is handled by recording a refund, which takes
+ * the money back out of the balance.
  */
 export function settlesAt(
-  provider: "SASAPAY" | "PAYPAL" | undefined,
+  provider: PaymentProvider | undefined,
   completedAt: number,
 ): number {
   return provider === "PAYPAL"

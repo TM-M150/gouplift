@@ -6,6 +6,7 @@ import type { FunctionReturnType } from "convex/server";
 import { toast } from "sonner";
 import { api } from "@gouplift/backend/api";
 import type { Id } from "@gouplift/backend/dataModel";
+import { providerLabel } from "@gouplift/shared/payments";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -171,10 +172,7 @@ export function RefundResults({
                         ` (USD ${donation.originalAmount.toFixed(2)})`}
                     </>,
                   ],
-                  [
-                    "Paid with",
-                    donation.provider === "PAYPAL" ? "PayPal" : "SasaPay",
-                  ],
+                  ["Paid with", providerLabel(donation.provider)],
                   [
                     "Reference",
                     donation.reference && (
@@ -253,9 +251,7 @@ export function RefundResults({
                           </div>
                         )}
                     </TableCell>
-                    <TableCell>
-                      {donation.provider === "PAYPAL" ? "PayPal" : "SasaPay"}
-                    </TableCell>
+                    <TableCell>{providerLabel(donation.provider)}</TableCell>
                     <TableCell className="font-mono text-xs">
                       {donation.reference ?? "—"}
                     </TableCell>
