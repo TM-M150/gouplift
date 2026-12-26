@@ -26,6 +26,8 @@ export const SYSTEM_ALERT_KINDS = [
   "PAYSTACK_WEBHOOK_REJECTED",
   "PAYSTACK_WEBHOOK_FAILED",
   "PAYSTACK_PAYMENT_UNMATCHED",
+  "PAYSTACK_DISPUTE",
+  "PAYSTACK_REFUND_CHECK",
   "JOB_PAYSTACK_CHECK_FAILED",
   "JOB_EXPIRE_ENDED_FAILED",
   "JOB_PLATFORM_STATS_FAILED",
@@ -106,6 +108,16 @@ export const SYSTEM_ALERTS: Record<
     severity: "ERROR",
     title: "Paystack reported a payment we have no donation for",
     help: "Paystack says a payment succeeded, but no donation has that reference. The donor has paid and nothing was recorded. Look the transaction up in the Paystack dashboard, then record the donation by hand or refund it.",
+  },
+  PAYSTACK_DISPUTE: {
+    severity: "ERROR",
+    title: "A donor has disputed a Paystack card payment",
+    help: "The donor's bank has challenged a card payment (a chargeback). Paystack allows only a short time to answer, so do it the same day: the deadline is on the dispute in the Paystack dashboard, and if it isn't answered in time Paystack accepts the dispute for you. Either way an accepted or lost dispute takes the full amount from your Paystack balance and gives it back to the donor. If the donation was genuine, answer it in the Paystack dashboard with evidence. Until it is settled the donation still counts here, so hold off approving that fundraiser's withdrawals. When Paystack settles a lost dispute, GoUplift takes the donation off the fundraiser by itself.",
+  },
+  PAYSTACK_REFUND_CHECK: {
+    severity: "WARNING",
+    title: "A Paystack refund or dispute needs a look",
+    help: "Paystack told us about a refund or dispute that GoUplift didn't record by itself. The details say why: the refund failed or needs attention at Paystack; it isn't clearly for the whole payment (only whole refunds are recorded); the donation isn't found or never completed; or a dispute ended in a way we couldn't read. Find the transaction in the Paystack dashboard by its reference. If the donor was refunded in full, or a dispute was lost, record it on the Refunds page. A refund that failed returns the money to your Paystack balance, and the donation stays as it is. Mark this resolved once it is dealt with.",
   },
   JOB_PAYSTACK_CHECK_FAILED: {
     severity: "WARNING",

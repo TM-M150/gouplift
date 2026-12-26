@@ -256,10 +256,13 @@ export default defineSchema({
     // reason is staff-facing: it is never sent to webhooks or shown publicly.
     refundedAt: v.optional(v.number()),
     refundReason: v.optional(v.string()),
-    // Who recorded it: a staff member, or PayPal telling us it refunded or
-    // reversed the payment itself. Staff-recorded ones are in adminAuditLog.
-    refundSource: v.optional(v.union(v.literal("STAFF"), v.literal("PAYPAL"))),
-    // PayPal's id for the refund or reversal, kept to match it to their records.
+    // Who recorded it: a staff member, or PayPal or Paystack telling us they
+    // refunded or reversed the payment themselves. Staff-recorded ones are in
+    // adminAuditLog.
+    refundSource: v.optional(
+      v.union(v.literal("STAFF"), v.literal("PAYPAL"), v.literal("PAYSTACK")),
+    ),
+    // The provider's id for the refund or reversal, kept to match it to their records.
     refundProviderId: v.optional(v.string()),
 
     completedAt: v.optional(v.number()),
