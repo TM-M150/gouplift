@@ -5,6 +5,7 @@ import { useQuery, useAction } from "convex/react";
 import { api } from "@gouplift/backend/api";
 import type { Id } from "@gouplift/backend/dataModel";
 import { ShareFundraiser } from "@/components/web/fundraiser/share-fundraiser";
+import { donationIdFromParam } from "@/lib/payment-providers";
 
 const currencyFormatter = new Intl.NumberFormat("en-KE", {
   style: "currency",
@@ -19,21 +20,71 @@ interface DonationStatusBannerProps {
   share?: { title: string; url: string };
 }
 
+// How Paystack is asked, while its payment is still waiting. The check on the
+// server answers at most 10 times for one donation in 10 minutes, so this stays
+// under that, and stops after about a minute: a donor who cancelled on
+// Paystack's page is also back here with a payment that will never finish.
+const PAYSTACK_FIRST_ASK_MS = 1_000;
+const PAYSTACK_ASK_EVERY_MS = 6_000;
+const PAYSTACK_MAX_ASKS = 9;
+
 export function DonationStatusBanner({
-  donationId,
+  donationId: donationParam,
   share,
 }: DonationStatusBannerProps) {
   const [dismissed, setDismissed] = useState(false);
   const [capturing, setCapturing] = useState(false);
+  const [paystackGaveUp, setPaystackGaveUp] = useState(false);
 
-  const looksLikeAnId = /^[a-z0-9]{10,}$/i.test(donationId);
+  // Paystack can add its own words to the address after the id.
+  const donationId = donationIdFromParam(donationParam);
+  const looksLikeAnId = donationId !== null;
 
   const status = useQuery(
     api.donations.getDonationStatus,
-    looksLikeAnId ? { donationId: donationId as Id<"donations"> } : "skip",
+    donationId ? { donationId: donationId as Id<"donations"> } : "skip",
   );
 
   const capturePayPalOrder = useAction(api.paypal.capturePayPalOrder);
+  const confirmPaystackDonation = useAction(
+    api.paystack.confirmPaystackDonation,
+  );
+
+  // A Paystack payment is recorded when Paystack's notification arrives, which
+  // this page sees on its own. Asking as well covers a notification that is
+  // late or never comes.
+  const waitingOnPaystack =
+    status?.status === "PENDING" && status.provider === "PAYSTACK";
+  useEffect(() => {
+    if (!waitingOnPaystack || !donationId) return;
+
+    let cancelled = false;
+    let asks = 0;
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function ask() {
+      asks += 1;
+      try {
+        await confirmPaystackDonation({
+          donationId: donationId as Id<"donations">,
+        });
+      } catch (err) {
+        console.error("Paystack check failed:", err);
+      }
+      if (cancelled) return;
+      if (asks < PAYSTACK_MAX_ASKS) {
+        timer = setTimeout(ask, PAYSTACK_ASK_EVERY_MS);
+      } else {
+        setPaystackGaveUp(true);
+      }
+    }
+
+    timer = setTimeout(ask, PAYSTACK_FIRST_ASK_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [waitingOnPaystack, donationId, confirmPaystackDonation]);
 
   useEffect(() => {
     // Only a PayPal donation that is still pending, and not already being
@@ -85,8 +136,9 @@ export function DonationStatusBanner({
   if (status.status === "PENDING") {
     return (
       <BannerShell tone="pending" onDismiss={() => setDismissed(true)}>
-        Confirming your payment — this updates automatically, no need to
-        refresh.
+        {waitingOnPaystack && paystackGaveUp
+          ? "We haven't received your payment yet. If you've paid, it will show here within a few minutes, with no need to refresh. If you didn't finish, you can donate again."
+          : "Confirming your payment — this updates automatically, no need to refresh."}
       </BannerShell>
     );
   }

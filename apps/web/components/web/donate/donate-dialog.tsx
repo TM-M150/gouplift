@@ -28,11 +28,19 @@ import {
   AMOUNT_PRESETS_KES,
   AMOUNT_PRESETS_USD,
 } from "@gouplift/shared/donation-amounts";
+import { showPaystackSwitch } from "@/lib/payment-providers";
 
 // The longest message the box takes.
 const MAX_MESSAGE_LENGTH = 300;
 
-type Provider = "SASAPAY" | "PAYPAL";
+type Provider = "SASAPAY" | "PAYSTACK" | "PAYPAL";
+
+// Paystack is on trial next to SasaPay: a switch for trying it out, shown
+// everywhere but the live site unless asked for (see lib/payment-providers.ts).
+const PAYSTACK_SWITCH = showPaystackSwitch({
+  appEnv: process.env.NEXT_PUBLIC_APP_ENV,
+  override: process.env.NEXT_PUBLIC_PAYSTACK_TEST_SWITCH,
+});
 
 /**
  * What joins a donate button to the dialog it opens. The dialog is drawn once
@@ -60,6 +68,7 @@ export function DonateDialog({
   source,
 }: DonateDialogProps) {
   const startDonationCheckout = useAction(api.donations.startDonationCheckout);
+  const startPaystackCheckout = useAction(api.paystack.startPaystackCheckout);
   const startPayPalCheckout = useAction(api.paypal.startPayPalCheckout);
 
   const [provider, setProvider] = React.useState<Provider>("SASAPAY");
@@ -86,9 +95,10 @@ export function DonateDialog({
   // up to; a name filled in from the donor's account shows here too.
   const shownAs = publicDonorName({ isAnonymous, donorName });
 
-  const presets =
-    provider === "SASAPAY" ? AMOUNT_PRESETS_KES : AMOUNT_PRESETS_USD;
-  const currencyLabel = provider === "SASAPAY" ? "KES" : "USD";
+  // SasaPay and Paystack both take shillings; PayPal takes dollars.
+  const inShillings = provider !== "PAYPAL";
+  const presets = inShillings ? AMOUNT_PRESETS_KES : AMOUNT_PRESETS_USD;
+  const currencyLabel = inShillings ? "KES" : "USD";
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,8 +118,12 @@ export function DonateDialog({
     try {
       let checkoutUrl: string;
 
-      if (provider === "SASAPAY") {
-        const result = await startDonationCheckout({
+      if (provider === "SASAPAY" || provider === "PAYSTACK") {
+        const start =
+          provider === "PAYSTACK"
+            ? startPaystackCheckout
+            : startDonationCheckout;
+        const result = await start({
           fundraiserId,
           grossAmount,
           donorName: donorName.trim() || undefined,
@@ -134,7 +148,7 @@ export function DonateDialog({
         checkoutUrl = result.checkoutUrl;
       }
 
-      // Full navigation, not router.push — both SasaPay's and PayPal's
+      // Full navigation, not router.push — SasaPay's, Paystack's and PayPal's
       // hosted checkout pages are a different origin entirely.
       window.location.href = checkoutUrl;
     } catch (err) {
@@ -166,7 +180,9 @@ export function DonateDialog({
           <DialogDescription>
             {provider === "SASAPAY"
               ? "Pay with M-Pesa, Airtel Money, your SasaPay wallet or a card. You'll be redirected to SasaPay to complete payment."
-              : "You'll be redirected to PayPal to complete payment."}
+              : provider === "PAYSTACK"
+                ? "Pay with M-Pesa, Airtel Money or a card. You'll be redirected to Paystack to complete payment."
+                : "You'll be redirected to PayPal to complete payment."}
           </DialogDescription>
         </DialogHeader>
 
@@ -179,8 +195,16 @@ export function DonateDialog({
               value="SASAPAY"
               className="flex-1 pointer-coarse:h-full"
             >
-              M-Pesa &amp; card (KES)
+              {PAYSTACK_SWITCH ? "SasaPay" : "M-Pesa & card (KES)"}
             </TabsTrigger>
+            {PAYSTACK_SWITCH && (
+              <TabsTrigger
+                value="PAYSTACK"
+                className="flex-1 pointer-coarse:h-full"
+              >
+                Paystack
+              </TabsTrigger>
+            )}
             <TabsTrigger
               value="PAYPAL"
               className="flex-1 pointer-coarse:h-full"
