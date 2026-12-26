@@ -424,7 +424,8 @@ describe("notifications that aren't about a payment", () => {
     const donationId = await pendingDonation(t, ids.fundraiser);
     for (const name of [
       "transfer.success",
-      "refund.processed",
+      "refund.pending",
+      "refund.processing",
       "customeridentification.success",
     ]) {
       const body = event(name);
@@ -454,6 +455,426 @@ describe("notifications that aren't about a payment", () => {
 
     expect(response.status).toBe(400);
     expect(await alertKinds(t)).toEqual(["PAYSTACK_WEBHOOK_FAILED"]);
+  });
+});
+
+// ---- Refunds and disputes -----------------------------------------------
+
+const refundEvent = (name: string, data: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    event: name,
+    data: {
+      status: "processed",
+      transaction_reference: REFERENCE,
+      refund_reference: "RF-77",
+      amount: "80000",
+      currency: "KES",
+      ...data,
+    },
+  });
+
+const disputeEvent = (name: string, data: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    event: name,
+    data: {
+      id: 4411,
+      status:
+        name === "charge.dispute.resolve"
+          ? "resolved"
+          : "awaiting-merchant-feedback",
+      resolution:
+        name === "charge.dispute.resolve" ? "merchant-accepted" : null,
+      refund_amount: 80000,
+      currency: "KES",
+      transaction: { id: 4099260516, reference: REFERENCE, amount: 80000 },
+      ...data,
+    },
+  });
+
+const send = async (t: T, body: string) =>
+  post(t, body, await signedHeaders(body));
+
+// A donation Paystack has confirmed and that counts towards the fundraiser.
+async function completedDonation(t: T, fundraiserId: Id<"fundraisers">) {
+  const donationId = await pendingDonation(t, fundraiserId);
+  await send(t, event());
+  await settle(t);
+  expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+  return donationId;
+}
+
+const openAlerts = (t: T) =>
+  t.run(async (ctx) =>
+    (await ctx.db.query("systemAlerts").collect()).map((row) => ({
+      kind: row.kind,
+      reference: row.reference,
+      detail: row.detail,
+    })),
+  );
+
+describe("Paystack refunding a payment", () => {
+  it("records a full refund, takes the money off the fundraiser, and says who", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+    expect(await figures(t, ids.fundraiser)).toMatchObject({ settledNet: 800 });
+    fetchMock.mockClear();
+
+    const response = await send(t, refundEvent("refund.processed"));
+    await settle(t);
+
+    expect(response.status).toBe(200);
+    expect(await donationRow(t, donationId)).toMatchObject({
+      status: "REFUNDED",
+      refundSource: "PAYSTACK",
+      refundProviderId: "RF-77",
+      refundReason: "Paystack refunded this payment.",
+    });
+    expect(await figures(t, ids.fundraiser)).toEqual({
+      settledNet: 0,
+      pendingNet: 0,
+      reserved: 0,
+      paid: 0,
+    });
+    expect(await openAlerts(t)).toEqual([]);
+    // The refund is taken at Paystack's word: nothing is asked of Paystack.
+    expect(paystackCalls()).toHaveLength(0);
+  });
+
+  it("takes it off the fundraiser's totals too", async () => {
+    const { t, ids } = await world();
+    await completedDonation(t, ids.fundraiser);
+    const before = await t.run((ctx) => ctx.db.get(ids.fundraiser));
+
+    await send(t, refundEvent("refund.processed"));
+
+    const after = await t.run((ctx) => ctx.db.get(ids.fundraiser));
+    expect(after?.amountRaised).toBe((before?.amountRaised ?? 0) - 800);
+    expect(after?.donorCount).toBe((before?.donorCount ?? 0) - 1);
+  });
+
+  it("finds the payment when Paystack nests the reference, and takes a numeric amount", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    await send(
+      t,
+      refundEvent("refund.processed", {
+        transaction_reference: undefined,
+        transaction: { reference: REFERENCE },
+        amount: 80000,
+      }),
+    );
+
+    expect((await donationRow(t, donationId))?.status).toBe("REFUNDED");
+  });
+
+  it("does nothing the second time Paystack says it", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+    await send(t, refundEvent("refund.processed"));
+    const first = await donationRow(t, donationId);
+    vi.setSystemTime(new Date(NOW.getTime() + 3600_000));
+
+    const again = await send(t, refundEvent("refund.processed"));
+
+    expect(again.status).toBe(200);
+    expect(await donationRow(t, donationId)).toEqual(first);
+    expect(await figures(t, ids.fundraiser)).toMatchObject({ settledNet: 0 });
+    expect(await openAlerts(t)).toEqual([]);
+  });
+
+  it("is quietly fine when staff had already recorded the refund", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+    await t.run((ctx) =>
+      ctx.db.patch(donationId, { status: "REFUNDED", refundSource: "STAFF" }),
+    );
+
+    const response = await send(t, refundEvent("refund.processed"));
+
+    expect(response.status).toBe(200);
+    expect((await donationRow(t, donationId))?.refundSource).toBe("STAFF");
+    expect(await openAlerts(t)).toEqual([]);
+  });
+
+  it("doesn't record a part-refund, and tells staff", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    const response = await send(
+      t,
+      refundEvent("refund.processed", { amount: "30000" }),
+    );
+
+    expect(response.status).toBe(200);
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await figures(t, ids.fundraiser)).toMatchObject({ settledNet: 800 });
+    const alerts = await openAlerts(t);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({
+      kind: "PAYSTACK_REFUND_CHECK",
+      reference: REFERENCE,
+    });
+    expect(alerts[0].detail).toContain("refund.processed");
+  });
+
+  it("doesn't record a refund that doesn't say how much, and tells staff", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    await send(t, refundEvent("refund.processed", { amount: undefined }));
+
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await alertKinds(t)).toEqual(["PAYSTACK_REFUND_CHECK"]);
+  });
+
+  it("doesn't record a refund in another currency", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    await send(t, refundEvent("refund.processed", { currency: "USD" }));
+
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await alertKinds(t)).toEqual(["PAYSTACK_REFUND_CHECK"]);
+  });
+
+  it("tells staff about a refund for a payment that isn't ours, and answers 200", async () => {
+    const { t } = await world();
+
+    const response = await send(
+      t,
+      refundEvent("refund.processed", {
+        transaction_reference: "someone-else",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    const alerts = await openAlerts(t);
+    expect(alerts).toEqual([
+      {
+        kind: "PAYSTACK_REFUND_CHECK",
+        reference: "someone-else",
+        detail: expect.stringContaining("No donation has this reference"),
+      },
+    ]);
+  });
+
+  it("tells staff about a refund that names no payment at all", async () => {
+    const { t } = await world();
+
+    const response = await send(
+      t,
+      refundEvent("refund.processed", { transaction_reference: undefined }),
+    );
+
+    expect(response.status).toBe(200);
+    const [alert] = await openAlerts(t);
+    expect(alert.kind).toBe("PAYSTACK_REFUND_CHECK");
+    expect(alert.reference).toBe("RF-77");
+  });
+
+  it("tells staff when the donation never completed, and leaves it alone", async () => {
+    const { t, ids } = await world();
+    const donationId = await pendingDonation(t, ids.fundraiser);
+
+    const response = await send(t, refundEvent("refund.processed"));
+
+    expect(response.status).toBe(200);
+    expect((await donationRow(t, donationId))?.status).toBe("PENDING");
+    const [alert] = await openAlerts(t);
+    expect(alert.kind).toBe("PAYSTACK_REFUND_CHECK");
+    expect(alert.detail).toContain("never completed");
+  });
+
+  it("only believes a signed notification", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+    const body = refundEvent("refund.processed");
+
+    const response = await post(
+      t,
+      body,
+      await signedHeaders(body, "whsec_wrong"),
+    );
+
+    expect(response.status).toBe(401);
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+  });
+
+  it("says nothing about a refund that is still on its way", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    for (const name of ["refund.pending", "refund.processing"]) {
+      const response = await send(
+        t,
+        refundEvent(name, { status: name.slice(7) }),
+      );
+      expect(response.status).toBe(200);
+    }
+
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await openAlerts(t)).toEqual([]);
+  });
+
+  it.each([
+    ["refund.failed", "hasn't been paid back"],
+    ["refund.needs-attention", "needs something from you"],
+  ])(
+    "tells staff when a refund is %s, and leaves the donation as it was",
+    async (name, words) => {
+      const { t, ids } = await world();
+      const donationId = await completedDonation(t, ids.fundraiser);
+
+      const response = await send(
+        t,
+        refundEvent(name, { status: name.slice(7) }),
+      );
+
+      expect(response.status).toBe(200);
+      expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+      expect(await figures(t, ids.fundraiser)).toMatchObject({
+        settledNet: 800,
+      });
+      const alerts = await openAlerts(t);
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0]).toMatchObject({
+        kind: "PAYSTACK_REFUND_CHECK",
+        reference: REFERENCE,
+      });
+      expect(alerts[0].detail).toContain(words);
+    },
+  );
+
+  it("answers with an error, and an alert, when recording it fails, so Paystack tries again", async () => {
+    const { t, ids } = await world();
+    await completedDonation(t, ids.fundraiser);
+    // Two donations with one reference can't be told apart, so recording
+    // fails (as it would for any other fault in our own data).
+    await pendingDonation(t, ids.fundraiser);
+
+    const response = await send(t, refundEvent("refund.processed")).catch(
+      () => null,
+    );
+
+    // Either an error response or a thrown error: never a 200.
+    expect(response === null || response.status >= 500).toBe(true);
+    expect(await alertKinds(t)).toEqual(["PAYSTACK_WEBHOOK_FAILED"]);
+  });
+});
+
+describe("a donor disputing a payment with their bank", () => {
+  it("tells staff at once, as an error, and doesn't touch the donation", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    const response = await send(t, disputeEvent("charge.dispute.create"));
+
+    expect(response.status).toBe(200);
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await figures(t, ids.fundraiser)).toMatchObject({ settledNet: 800 });
+    const alerts = await openAlerts(t);
+    expect(alerts).toEqual([
+      {
+        kind: "PAYSTACK_DISPUTE",
+        reference: REFERENCE,
+        detail: expect.stringContaining(REFERENCE),
+      },
+    ]);
+  });
+
+  it("counts Paystack's reminders on the same alert instead of adding more", async () => {
+    const { t, ids } = await world();
+    await completedDonation(t, ids.fundraiser);
+    await send(t, disputeEvent("charge.dispute.create"));
+
+    // The alert system ignores repeats that come in a burst.
+    vi.setSystemTime(new Date(NOW.getTime() + 4 * 3600_000));
+    await send(t, disputeEvent("charge.dispute.remind"));
+
+    const rows = await t.run((ctx) => ctx.db.query("systemAlerts").collect());
+    expect(rows).toHaveLength(1);
+    expect(rows[0].count).toBe(2);
+  });
+
+  it("is still told about a dispute on a payment we can't find", async () => {
+    const { t } = await world();
+
+    const response = await send(t, disputeEvent("charge.dispute.create"));
+
+    expect(response.status).toBe(200);
+    expect(await alertKinds(t)).toEqual(["PAYSTACK_DISPUTE"]);
+  });
+
+  it("takes the donation off the fundraiser when the dispute is lost", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    const response = await send(t, disputeEvent("charge.dispute.resolve"));
+    await settle(t);
+
+    expect(response.status).toBe(200);
+    expect(await donationRow(t, donationId)).toMatchObject({
+      status: "REFUNDED",
+      refundSource: "PAYSTACK",
+      refundProviderId: "4411",
+      refundReason: "Paystack reversed this payment (a dispute or chargeback).",
+    });
+    expect(await figures(t, ids.fundraiser)).toMatchObject({ settledNet: 0 });
+    expect(await openAlerts(t)).toEqual([]);
+  });
+
+  it("does the same when Paystack accepted it for us", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    await send(
+      t,
+      disputeEvent("charge.dispute.resolve", { resolution: "auto-accepted" }),
+    );
+
+    expect((await donationRow(t, donationId))?.status).toBe("REFUNDED");
+  });
+
+  it("leaves the donation alone when the dispute is declined", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    const response = await send(
+      t,
+      disputeEvent("charge.dispute.resolve", { resolution: "declined" }),
+    );
+
+    expect(response.status).toBe(200);
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await figures(t, ids.fundraiser)).toMatchObject({ settledNet: 800 });
+    expect(await openAlerts(t)).toEqual([]);
+  });
+
+  it("tells staff when it ended in a way we can't read, and leaves the donation alone", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    await send(
+      t,
+      disputeEvent("charge.dispute.resolve", { resolution: "something-new" }),
+    );
+
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await alertKinds(t)).toEqual(["PAYSTACK_REFUND_CHECK"]);
+  });
+
+  it("tells staff when less than the whole payment went back", async () => {
+    const { t, ids } = await world();
+    const donationId = await completedDonation(t, ids.fundraiser);
+
+    await send(
+      t,
+      disputeEvent("charge.dispute.resolve", { refund_amount: 20000 }),
+    );
+
+    expect((await donationRow(t, donationId))?.status).toBe("COMPLETED");
+    expect(await alertKinds(t)).toEqual(["PAYSTACK_REFUND_CHECK"]);
   });
 });
 

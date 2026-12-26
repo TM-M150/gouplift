@@ -2,6 +2,10 @@ import { v } from "convex/values";
 import { httpAction, internalQuery, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { PaystackNotConfiguredError, getPaystackConfig } from "./lib/paystack";
+import {
+  isPaystackRefundOrDisputeEvent,
+  parsePaystackRefund,
+} from "./lib/paystackRefunds";
 import { settlePaystackPayment } from "./lib/paystackSettle";
 import {
   parsePaystackEvent,
@@ -65,7 +69,8 @@ export const paystackWebhook = httpAction(async (ctx, request) => {
     const reference =
       typeof event.data.reference === "string"
         ? event.data.reference
-        : undefined;
+        : (parsePaystackRefund(event.event, event.data).transactionReference ??
+          undefined);
     await reportProblem(
       ctx,
       error instanceof PaystackNotConfiguredError
@@ -84,8 +89,11 @@ async function handlePaystackEvent(
   ctx: ActionCtx,
   event: PaystackEvent,
 ): Promise<Response> {
-  // Paystack sends many kinds of notification to one address; the rest
-  // (transfers, refunds, disputes) have their own steps.
+  // Paystack sends many kinds of notification to one address. Refunds and
+  // disputes are recorded below; the rest (transfers) have their own steps.
+  if (isPaystackRefundOrDisputeEvent(event.event)) {
+    return await handleRefundOrDispute(ctx, event);
+  }
   if (!CHARGE_EVENTS.has(event.event)) return ok();
 
   const reference =
@@ -137,6 +145,76 @@ async function handlePaystackEvent(
   // Every outcome is a 200: what is left for a person to look at has been
   // reported, and Paystack saying it again wouldn't change it.
   return ok();
+}
+
+// A refund or dispute is recorded by us only once the donor has the money
+// back. Everything else here is either ignored or put in front of a person.
+// Every answer is a 200: what needs a person has been reported, and Paystack
+// sending it again wouldn't change it. (A failure while recording is thrown,
+// and so is answered with an error, by the caller.)
+const REFUND_PROBLEMS: Partial<Record<string, string>> = {
+  not_found: "No donation has this reference, so it may not be one of ours.",
+  not_completed:
+    "The donation never completed, so there is nothing to take back.",
+  partial_or_unclear:
+    "It isn't clearly the whole payment, or it says something we couldn't read, so it wasn't recorded.",
+};
+
+async function handleRefundOrDispute(
+  ctx: ActionCtx,
+  event: PaystackEvent,
+): Promise<Response> {
+  const refund = parsePaystackRefund(event.event, event.data);
+  const reference =
+    refund.transactionReference ?? refund.providerRefundId ?? undefined;
+  const payment = reference
+    ? `Payment ${reference}.`
+    : "The notification didn't say which payment; find it in the Paystack dashboard.";
+
+  switch (event.event) {
+    // Opened, or Paystack reminding us it is still open (every few hours).
+    case "charge.dispute.create":
+    case "charge.dispute.remind":
+      await reportProblem(ctx, {
+        kind: "PAYSTACK_DISPUTE",
+        reference,
+        detail: `A card payment was disputed. ${payment}`,
+      });
+      return ok();
+
+    case "refund.failed":
+    case "refund.needs-attention":
+      await reportProblem(ctx, {
+        kind: "PAYSTACK_REFUND_CHECK",
+        reference,
+        detail:
+          event.event === "refund.failed"
+            ? `Paystack couldn't send a refund, so the donor hasn't been paid back. ${payment}`
+            : `Paystack needs something from you to finish a refund. ${payment}`,
+      });
+      return ok();
+
+    case "refund.processed":
+    case "charge.dispute.resolve": {
+      const outcome = await ctx.runMutation(
+        internal.refunds.applyPaystackRefund,
+        { eventType: event.event, data: event.data },
+      );
+      const problem = REFUND_PROBLEMS[outcome];
+      if (problem) {
+        await reportProblem(ctx, {
+          kind: "PAYSTACK_REFUND_CHECK",
+          reference,
+          detail: `${event.event}. ${problem} ${payment}`,
+        });
+      }
+      return ok();
+    }
+
+    // Pending and processing: not final, and the final one is on its way.
+    default:
+      return ok();
+  }
 }
 
 export const getDonationByReference = internalQuery({

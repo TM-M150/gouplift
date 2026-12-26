@@ -5,8 +5,8 @@ import { reverseCompletedDonation } from "./fundraiserTotals";
 import { reverseDonationCredit } from "./payoutBalance";
 
 // The one way a donation becomes REFUNDED. Staff recording a refund they sent
-// by hand and PayPal telling us it refunded or reversed a payment both come
-// through here, so the effects can't differ between them:
+// by hand and PayPal or Paystack telling us they refunded or reversed a
+// payment all come through here, so the effects can't differ between them:
 //
 //  - the donation is marked REFUNDED, with when, why and who;
 //  - its net amount comes out of the fundraiser's balance (pending if it had
@@ -25,7 +25,7 @@ import { reverseDonationCredit } from "./payoutBalance";
 // payout, and a refund doesn't change that; it is the balance that holds the
 // shortfall.
 
-export type RefundSource = "STAFF" | "PAYPAL";
+export type RefundSource = "STAFF" | "PAYPAL" | "PAYSTACK";
 
 export type RefundOutcome =
   | { outcome: "refunded"; donationId: Id<"donations"> }

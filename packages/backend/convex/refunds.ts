@@ -11,6 +11,11 @@ import {
   refundCoversWholeDonation,
   type ParsedPayPalRefund,
 } from "./lib/paypalRefunds";
+import {
+  isPaystackMoneyBackEvent,
+  parsePaystackRefund,
+  paystackRefundVerdict,
+} from "./lib/paystackRefunds";
 import { refundCompletedDonation } from "./lib/refunds";
 import { getAdminUser, requireAdmin } from "./lib/staff";
 import { getBalance } from "./lib/payoutBalance";
@@ -148,6 +153,64 @@ export const applyPayPalRefund = internalMutation({
       );
       return "not_completed";
     }
+    return result.outcome;
+  },
+});
+
+const PAYSTACK_REASONS = {
+  REFUND: "Paystack refunded this payment.",
+  DISPUTE: "Paystack reversed this payment (a dispute or chargeback).",
+} as const;
+
+/**
+ * Paystack telling us the donor has the money back: a refund that finished
+ * (`refund.processed`) or a dispute that was settled (`charge.dispute.resolve`).
+ * Only the whole payment is recorded; see paystackRefundVerdict. What became of
+ * it goes back to the webhook, which reports what a person has to look at and
+ * answers 200 either way, because Paystack sending it again wouldn't change it.
+ */
+export const applyPaystackRefund = internalMutation({
+  args: {
+    eventType: v.string(),
+    data: v.any(),
+  },
+  returns: v.union(
+    v.literal("refunded"),
+    v.literal("already_refunded"),
+    v.literal("not_completed"),
+    v.literal("partial_or_unclear"),
+    v.literal("not_found"),
+    // A dispute we won, or a notification that doesn't mean money went back.
+    v.literal("not_applicable"),
+  ),
+  handler: async (ctx, args) => {
+    if (!isPaystackMoneyBackEvent(args.eventType)) return "not_applicable";
+    const refund = parsePaystackRefund(args.eventType, args.data ?? {});
+
+    const reference = refund.transactionReference;
+    const donation = reference
+      ? await ctx.db
+          .query("donations")
+          .withIndex("by_paystackReference", (q) =>
+            q.eq("paystackReference", reference),
+          )
+          .unique()
+      : null;
+    if (!donation) return "not_found";
+
+    // Repeats are normal, and a payment already refunded by hand needs nothing.
+    if (donation.status === "REFUNDED") return "already_refunded";
+
+    const verdict = paystackRefundVerdict(args.eventType, refund, donation);
+    if (verdict === "IGNORE") return "not_applicable";
+    if (verdict === "CHECK") return "partial_or_unclear";
+
+    const result = await refundCompletedDonation(ctx, {
+      donationId: donation._id,
+      source: "PAYSTACK",
+      reason: PAYSTACK_REASONS[refund.kind],
+      providerRefundId: refund.providerRefundId ?? undefined,
+    });
     return result.outcome;
   },
 });

@@ -31,8 +31,8 @@ export default function AdminRefundsPage() {
         <p className="text-sm text-muted-foreground">
           Send the money back from the SasaPay dashboard, then record it here.
           That takes it off the fundraiser&apos;s total and withdrawable
-          balance. For PayPal, refund the payment in PayPal instead and it is
-          recorded by itself.
+          balance. For PayPal, or a Paystack card payment, refund the payment in
+          that provider&apos;s dashboard instead and it is recorded by itself.
         </p>
       </div>
       <DonationRefunds />

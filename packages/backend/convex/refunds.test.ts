@@ -649,6 +649,210 @@ describe("PayPal telling us", () => {
   });
 });
 
+describe("Paystack telling us", () => {
+  const PS_REF = "gu-ref-refund-1";
+
+  // KES 1,000 paid by M-Pesa through Paystack, completed through the real path.
+  async function completedPaystack(t: T, fundraiserId: Id<"fundraisers">) {
+    const donationId = await pending(t, fundraiserId, {
+      provider: "PAYSTACK",
+      paystackReference: PS_REF,
+    });
+    await t.mutation(internal.donations.markDonationCompleted, {
+      donationId,
+      providerTransactionCode: PS_REF,
+    });
+    return donationId;
+  }
+
+  const refundData = (over: Record<string, unknown> = {}) => ({
+    status: "processed",
+    transaction_reference: PS_REF,
+    refund_reference: "RF-5",
+    amount: "100000",
+    currency: "KES",
+    ...over,
+  });
+
+  const apply = (t: T, eventType: string, data: Record<string, unknown>) =>
+    t.mutation(internal.refunds.applyPaystackRefund, { eventType, data });
+
+  it("a processed refund of the whole payment refunds the donation", async () => {
+    const { t, ids } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+
+    expect(await apply(t, "refund.processed", refundData())).toBe("refunded");
+
+    expect(await getDonation(t, donationId)).toMatchObject({
+      status: "REFUNDED",
+      refundSource: "PAYSTACK",
+      refundProviderId: "RF-5",
+      refundReason: "Paystack refunded this payment.",
+    });
+    expect(await figures(t, ids.fundraiser)).toEqual({
+      settledNet: 0,
+      pendingNet: 0,
+      reserved: 0,
+      paid: 0,
+    });
+    // Paystack's refund is not a staff action, so nothing is in the audit log.
+    expect(await auditEntries(t)).toHaveLength(0);
+  });
+
+  it("is already refunded the second time, and when staff got there first", async () => {
+    const { t, ids, asAdmin } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+    expect(await apply(t, "refund.processed", refundData())).toBe("refunded");
+    expect(await apply(t, "refund.processed", refundData())).toBe(
+      "already_refunded",
+    );
+
+    const other = await pending(t, ids.fundraiser, {
+      provider: "PAYSTACK",
+      paystackReference: "gu-ref-refund-2",
+    });
+    await t.mutation(internal.donations.markDonationCompleted, {
+      donationId: other,
+      providerTransactionCode: "gu-ref-refund-2",
+    });
+    await asAdmin.mutation(api.refunds.refundDonation, {
+      donationId: other,
+      reason: REASON,
+    });
+    expect(
+      await apply(
+        t,
+        "refund.processed",
+        refundData({ transaction_reference: "gu-ref-refund-2" }),
+      ),
+    ).toBe("already_refunded");
+    expect((await getDonation(t, other))?.refundSource).toBe("STAFF");
+    expect((await getDonation(t, donationId))?.refundSource).toBe("PAYSTACK");
+  });
+
+  it("staff can't record a refund that Paystack already told us about", async () => {
+    const { t, ids, asAdmin } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+    await apply(t, "refund.processed", refundData());
+
+    await expect(
+      asAdmin.mutation(api.refunds.refundDonation, {
+        donationId,
+        reason: REASON,
+      }),
+    ).rejects.toThrow("already been refunded");
+  });
+
+  it("a lost dispute is recorded as a reversal", async () => {
+    const { t, ids } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+
+    expect(
+      await apply(t, "charge.dispute.resolve", {
+        id: 4411,
+        resolution: "merchant-accepted",
+        refund_amount: 100000,
+        currency: "KES",
+        transaction: { reference: PS_REF },
+      }),
+    ).toBe("refunded");
+
+    expect(await getDonation(t, donationId)).toMatchObject({
+      status: "REFUNDED",
+      refundSource: "PAYSTACK",
+      refundProviderId: "4411",
+      refundReason: "Paystack reversed this payment (a dispute or chargeback).",
+    });
+  });
+
+  it("a dispute we won changes nothing", async () => {
+    const { t, ids } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+
+    expect(
+      await apply(t, "charge.dispute.resolve", {
+        resolution: "declined",
+        transaction: { reference: PS_REF },
+      }),
+    ).toBe("not_applicable");
+    expect((await getDonation(t, donationId))?.status).toBe("COMPLETED");
+  });
+
+  it("leaves a part-refund alone", async () => {
+    const { t, ids } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+
+    expect(
+      await apply(t, "refund.processed", refundData({ amount: "50000" })),
+    ).toBe("partial_or_unclear");
+    expect((await getDonation(t, donationId))?.status).toBe("COMPLETED");
+    expect(await figures(t, ids.fundraiser)).toMatchObject({ settledNet: 950 });
+  });
+
+  it("reports a payment we don't have, and one that never completed", async () => {
+    const { t, ids } = await setup();
+    expect(
+      await apply(
+        t,
+        "refund.processed",
+        refundData({ transaction_reference: "nobody" }),
+      ),
+    ).toBe("not_found");
+    expect(
+      await apply(
+        t,
+        "refund.processed",
+        refundData({ transaction_reference: undefined }),
+      ),
+    ).toBe("not_found");
+
+    await pending(t, ids.fundraiser, {
+      provider: "PAYSTACK",
+      paystackReference: "gu-ref-never",
+    });
+    expect(
+      await apply(
+        t,
+        "refund.processed",
+        refundData({ transaction_reference: "gu-ref-never" }),
+      ),
+    ).toBe("not_completed");
+  });
+
+  it("holds later payouts when the money was already paid out", async () => {
+    const { t, ids } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+    await t.run(async (ctx) => {
+      await reserveForPayout(ctx, ids.fundraiser, 950, Date.now());
+      await markReservationPaid(ctx, ids.fundraiser, 950, Date.now());
+    });
+
+    await apply(t, "refund.processed", refundData());
+
+    expect((await getDonation(t, donationId))?.status).toBe("REFUNDED");
+    const row = await balanceOf(t, ids.fundraiser);
+    expect(row).toMatchObject({ settledNet: 0, paid: 950 });
+    expect(availableBalance(row)).toBe(0);
+  });
+
+  it("ignores every other event type", async () => {
+    const { t, ids } = await setup();
+    const donationId = await completedPaystack(t, ids.fundraiser);
+    for (const eventType of [
+      "refund.pending",
+      "refund.processing",
+      "refund.failed",
+      "refund.needs-attention",
+      "charge.dispute.create",
+      "charge.dispute.remind",
+      "charge.success",
+    ]) {
+      expect(await apply(t, eventType, refundData())).toBe("not_applicable");
+    }
+    expect((await getDonation(t, donationId))?.status).toBe("COMPLETED");
+  });
+});
+
 describe("telling organizations", () => {
   async function withWebhook() {
     const w = await setup();
@@ -816,6 +1020,38 @@ describe("finding a donation to refund", () => {
         refundSource: "STAFF",
       });
     }
+  });
+
+  it("shows who paid, by what reference, and that Paystack refunded one", async () => {
+    const { t, ids, asAdmin } = await setup();
+    const donationId = await pending(t, ids.fundraiser, {
+      provider: "PAYSTACK",
+      paystackReference: "gu-ref-list-1",
+    });
+    await t.mutation(internal.donations.markDonationCompleted, {
+      donationId,
+      providerTransactionCode: "gu-ref-list-1",
+    });
+    await t.mutation(internal.refunds.applyPaystackRefund, {
+      eventType: "refund.processed",
+      data: {
+        transaction_reference: "gu-ref-list-1",
+        amount: "100000",
+        currency: "KES",
+      },
+    });
+
+    const result = await asAdmin.query(api.refunds.listDonationsForRefund, {
+      fundraiser: ids.fundraiser,
+    });
+
+    expect(result?.donations).toHaveLength(1);
+    expect(result?.donations[0]).toMatchObject({
+      provider: "PAYSTACK",
+      reference: "gu-ref-list-1",
+      status: "REFUNDED",
+      refundSource: "PAYSTACK",
+    });
   });
 
   it("finds nothing for a link that isn't a fundraiser", async () => {

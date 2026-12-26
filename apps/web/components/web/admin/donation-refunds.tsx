@@ -109,6 +109,13 @@ export type RefundSearchResult = NonNullable<
   FunctionReturnType<typeof api.refunds.listDonationsForRefund>
 >;
 
+/** Who recorded a refund, when it wasn't staff: the provider told us. */
+function refundedBy(source: string | null): string {
+  if (source === "PAYPAL") return " · by PayPal";
+  if (source === "PAYSTACK") return " · by Paystack";
+  return "";
+}
+
 /** What a search found: the fundraiser, and a row per donation to act on. */
 export function RefundResults({
   result,
@@ -140,6 +147,19 @@ export function RefundResults({
           This fundraiser is {formatKes(result.shortfall)} short: money was
           refunded after it had been paid out. Its owner cannot withdraw until
           later donations cover it.
+        </p>
+      )}
+
+      {result.donations.some(
+        (donation) =>
+          donation.provider === "PAYSTACK" && donation.status !== "REFUNDED",
+      ) && (
+        <p role="note" className="rounded-xl border bg-muted/40 p-4 text-sm">
+          To refund a Paystack card payment, use the Paystack dashboard: once
+          Paystack confirms the refund, it is recorded here by itself. For
+          M-Pesa, Paystack handles refunds by email (support@paystack.com), or
+          you can send the money back yourself and use Record refund. Refund
+          each payment only once.
         </p>
       )}
 
@@ -191,9 +211,7 @@ export function RefundResults({
                         {donation.refundedAt !== null
                           ? formatDate(donation.refundedAt)
                           : ""}
-                        {donation.refundSource === "PAYPAL"
-                          ? " · by PayPal"
-                          : ""}
+                        {refundedBy(donation.refundSource)}
                       </div>
                       {donation.refundReason && (
                         <div>{donation.refundReason}</div>
@@ -264,9 +282,7 @@ export function RefundResults({
                             {donation.refundedAt !== null
                               ? formatDate(donation.refundedAt)
                               : ""}
-                            {donation.refundSource === "PAYPAL"
-                              ? " · by PayPal"
-                              : ""}
+                            {refundedBy(donation.refundSource)}
                           </div>
                           {donation.refundReason && (
                             <div className="max-w-56 whitespace-normal">
