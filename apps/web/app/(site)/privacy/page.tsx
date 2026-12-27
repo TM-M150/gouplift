@@ -45,7 +45,7 @@ export default function PrivacyPolicyPage() {
     <LegalDocument
       file="privacy.md"
       title="Privacy Policy"
-      updated="25 December 2026"
+      updated="27 December 2026"
     />
   );
 }

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // What a person gets, in the words the rest of the site uses. Keep these to
 // things GoUplift really does.
 const PROMISES = [
-  "Donations in Kenyan shillings through SasaPay",
+  "Donations in Kenyan shillings by M-Pesa, Airtel Money or card",
   "Donations in US dollars through PayPal",
   "One link to share on WhatsApp, Facebook and X",
 ];

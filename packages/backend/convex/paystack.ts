@@ -15,6 +15,7 @@ import {
   PaystackNotConfiguredError,
   getPaystackConfig,
   initializePaystackTransaction,
+  isLiveSiteOrigin,
 } from "./lib/paystack";
 import { settlePaystackPayment } from "./lib/paystackSettle";
 import {
@@ -79,10 +80,23 @@ export const startPaystackCheckout = action({
 
     // Before anything is created: a donor who can't pay shouldn't leave a
     // pending donation behind, and staff should hear that Paystack isn't set up.
-    if (!getPaystackConfig()) {
+    const config = getPaystackConfig();
+    if (!config) {
       await reportProblem(ctx, {
         kind: "PAYSTACK_NOT_CONFIGURED",
         detail: new PaystackNotConfiguredError().message,
+      });
+      throw new Error(NOT_AVAILABLE);
+    }
+
+    // Where the donor goes back to: the fundraiser they supported, on the
+    // domain they started from.
+    const returnOrigin = resolveReturnOrigin(args.origin);
+    if (config.mode === "test" && isLiveSiteOrigin(returnOrigin)) {
+      await reportProblem(ctx, {
+        kind: "PAYSTACK_TEST_KEY_ON_LIVE_SITE",
+        detail:
+          "A donor tried to pay on the live site, and this deployment has a Paystack test key.",
       });
       throw new Error(NOT_AVAILABLE);
     }
@@ -131,10 +145,9 @@ export const startPaystackCheckout = action({
       },
     );
 
-    // Back to the fundraiser they supported, on the domain they started from.
     // Paystack adds the reference to the address; the page checks the
     // donation's real status, so paying, failing and cancelling all land here.
-    const returnUrl = `${resolveReturnOrigin(args.origin)}/fundraiser/${args.fundraiserId}?donation=${donationId}`;
+    const returnUrl = `${returnOrigin}/fundraiser/${args.fundraiserId}?donation=${donationId}`;
 
     let checkoutUrl: string;
     try {

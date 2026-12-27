@@ -51,10 +51,9 @@ export default function AboutPage() {
         <p>
           Anyone can start a fundraiser for themselves, for someone else or for
           an organization: a medical bill, school fees, a funeral, a community
-          harambee, a rescue shelter. Supporters give in Kenyan shillings
-          through SasaPay, using M-Pesa, Airtel Money, a SasaPay wallet or a
-          card, or in US dollars through PayPal. That includes relatives and
-          friends abroad.
+          harambee, a rescue shelter. Supporters give in Kenyan shillings, using
+          M-Pesa, Airtel Money, a card or a SasaPay wallet, or in US dollars
+          through PayPal. That includes relatives and friends abroad.
         </p>
       </InfoSection>
 

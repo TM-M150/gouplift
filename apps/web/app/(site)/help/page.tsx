@@ -49,8 +49,8 @@ const faqs: Array<{ question: string; answer: React.ReactNode }> = [
     question: "How can I pay?",
     answer: (
       <p>
-        In Kenyan shillings through SasaPay, using M-Pesa, Airtel Money, a
-        SasaPay wallet or a card. Or in US dollars through PayPal.
+        In Kenyan shillings, using M-Pesa, Airtel Money, a card or a SasaPay
+        wallet. Or in US dollars through PayPal.
       </p>
     ),
   },

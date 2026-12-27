@@ -28,7 +28,7 @@ We collect only what we need for the purposes set out in this policy. What we co
 - Your name (which you can choose to keep anonymous) and your email address. We use your email address to send you a receipt. If you gave without an account, the receipt also has a private link that lets you leave a comment (see below).
 - For M-Pesa and Airtel Money payments, your mobile number.
 - The amount, the date, the payment method, the payment reference or transaction code, and the message you write, if any.
-- We do not receive or store your card number, your M-Pesa or Airtel Money PIN, or your PayPal password. Those are handled by SasaPay and PayPal.
+- We do not receive or store your card number, your M-Pesa or Airtel Money PIN, or your PayPal password. Those are handled by SasaPay, Paystack, and PayPal.
 - Anyone who can see a fundraiser can see your gift on its page: in a short pop-up when it comes in, and in a list of its recent donations. It shows the amount, how long ago you gave, and a name made of your first name and the initial of your last name (for example “Wanjiru K.”). That name is the one you type in the optional “Your name” box on the donation form, which may be filled in with the name on your account but which you can change or clear. If you leave it empty it is shown as “Someone”, and if you give anonymously it is shown as “Anonymous donor”. We do not show an email address, phone number or web address typed there.
 
 ### If You Get Emails About a Fundraiser You Gave To
@@ -117,7 +117,7 @@ Before we pay money out to a fundraiser, we verify who they are. We check the id
 
 We share Personal Data only where it is needed for the purposes above.
 
-- **Payment partners.** SasaPay processes payments in Kenyan shillings (M-Pesa, Airtel Money, SasaPay wallet, and card) and PayPal processes payments in US dollars. They receive the details needed to take and record the payment, and they handle them under their own privacy policies.
+- **Payment partners.** SasaPay and Paystack process payments in Kenyan shillings (M-Pesa, Airtel Money, card, and SasaPay wallet) and PayPal processes payments in US dollars. They receive the details needed to take and record the payment, and they handle them under their own privacy policies.
 - **Organisations.** We do not publish your donation message. If you donate to a fundraiser that belongs to a verified organisation that has set up notifications, we tell that organisation the amount and the date and, unless you chose to give anonymously, your name and your message. We do not give it your email address or your phone number.
 - **Service providers.** Companies that help us run the Services, only for that purpose and under their own obligations to protect the data: hosting and database services (Convex and Vercel), email delivery (Resend), sign-in (Google), website analytics (Vercel), and error monitoring (Sentry).
 - **Our team.** Access to verification documents is limited to the members of our team who review them, and their reviews are recorded.

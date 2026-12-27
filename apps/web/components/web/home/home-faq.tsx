@@ -15,7 +15,7 @@ function questionsFor(feePercent: number) {
     {
       question: "How can I pay?",
       answer:
-        "In Kenyan shillings through SasaPay, using M-Pesa, Airtel Money, a SasaPay wallet or a card. Or in US dollars through PayPal.",
+        "In Kenyan shillings, using M-Pesa, Airtel Money, a card or a SasaPay wallet. Or in US dollars through PayPal.",
     },
     {
       question: "What does GoUplift charge?",

@@ -86,7 +86,7 @@ These Terms of Use govern your access to and use of Go-Uplift LTD. By accessing,
 
 You acknowledge that your decision to use the Go-Uplift LTD Service is made voluntarily and that you have not been forced, pressured, or otherwise compelled to access or use the Service.
 
-You agree to comply with these Terms of Use when using Go-Uplift LTD and any additional products, features, or services that may be made available by us from time to time, including payment services provided by our payment partners (SasaPay, for payments in Kenyan shillings by M-Pesa, Airtel Money, SasaPay wallet, or card, and PayPal, for payments in US dollars), sign-in through Google, and other related services.
+You agree to comply with these Terms of Use when using Go-Uplift LTD and any additional products, features, or services that may be made available by us from time to time, including payment services provided by our payment partners (SasaPay and Paystack, for payments in Kenyan shillings by M-Pesa, Airtel Money, card, or SasaPay wallet, and PayPal, for payments in US dollars), sign-in through Google, and other related services.
 
 Go-Uplift LTD reserves the right to establish reasonable procedures, restrictions, and limitations regarding the operation and use of the Service. These may include limits relating to the period for which information, data, or other content may be stored and the maximum storage capacity allocated to users on the Company’s systems.
 
@@ -163,7 +163,7 @@ You agree to cooperate fully with any verification or compliance requests. Failu
 
 ### 3.4 Custody of Funds
 
-Donations are received through our payment partners: SasaPay, for payments in Kenyan shillings by M-Pesa, Airtel Money, SasaPay wallet, or card, and PayPal, for payments in US dollars. Payments are received into accounts that the Company operates for that purpose. They are not paid directly to Campaign creators.
+Donations are received through our payment partners: SasaPay and Paystack, for payments in Kenyan shillings by M-Pesa, Airtel Money, card, or SasaPay wallet, and PayPal, for payments in US dollars. Payments are received into accounts that the Company operates for that purpose. They are not paid directly to Campaign creators.
 
 For each Campaign, the Company records a Balance. Payments received in US dollars are converted into Kenyan shillings using an exchange rate close to the time of the Payment, and the Balance is recorded in Kenyan shillings.
 
@@ -199,7 +199,7 @@ We aim to review and pay Withdrawals promptly, but we do not promise a processin
 
 #### When Donations Can Be Withdrawn
 
-Payments made through SasaPay (M-Pesa, Airtel Money, SasaPay wallet, or card) are added to your Available Balance when they are received. Payments made through PayPal can be disputed or reversed, so they become part of your Available Balance only after a waiting period has passed. The length of that period is published on the Payout accounts and limits page of the Go-Uplift LTD website.
+Payments made through SasaPay or Paystack (M-Pesa, Airtel Money, card, or SasaPay wallet) are added to your Available Balance when they are received. Payments made through PayPal can be disputed or reversed, so they become part of your Available Balance only after a waiting period has passed. The length of that period is published on the Payout accounts and limits page of the Go-Uplift LTD website.
 
 If a Payment is reversed, refunded, or charged back, we may deduct it from your Balance or recover it from you, as set out in section 3.8.
 

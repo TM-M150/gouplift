@@ -6,6 +6,7 @@ import {
   PAYSTACK_CHECKOUT_CHANNELS,
   fromPaystackAmount,
   getPaystackConfig,
+  isLiveSiteOrigin,
   mapPaystackChannel,
   initializePaystackTransaction,
   parsePaystackCharge,
@@ -80,6 +81,30 @@ describe("amounts", () => {
   it("refuses a nonsense amount from Paystack", () => {
     expect(() => fromPaystackAmount(-1)).toThrow();
     expect(() => fromPaystackAmount(Number.NaN)).toThrow();
+  });
+});
+
+describe("the live site's address", () => {
+  it("knows the live site, with or without www and in any case", () => {
+    expect(isLiveSiteOrigin("https://www.gouplift.africa")).toBe(true);
+    expect(isLiveSiteOrigin("https://gouplift.africa")).toBe(true);
+    expect(isLiveSiteOrigin("https://WWW.GoUplift.Africa")).toBe(true);
+    expect(isLiveSiteOrigin("https://www.gouplift.africa/fundraiser/x")).toBe(
+      true,
+    );
+  });
+
+  it("knows local development, previews and look-alikes are not it", () => {
+    expect(isLiveSiteOrigin("http://localhost:3000")).toBe(false);
+    expect(isLiveSiteOrigin("https://gouplift-git-x.vercel.app")).toBe(false);
+    expect(isLiveSiteOrigin("https://gouplift.africa.evil.test")).toBe(false);
+    expect(isLiveSiteOrigin("https://notgouplift.africa")).toBe(false);
+    expect(isLiveSiteOrigin("https://shop.gouplift.africa")).toBe(false);
+  });
+
+  it("is false for an address that isn't one", () => {
+    expect(isLiveSiteOrigin("")).toBe(false);
+    expect(isLiveSiteOrigin("not a url")).toBe(false);
   });
 });
 

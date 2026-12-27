@@ -53,9 +53,9 @@ export default function HowItWorksPage() {
           </li>
           <li>
             <strong>Supporters give.</strong> They can pay in Kenyan shillings
-            through SasaPay (M-Pesa, Airtel Money, SasaPay wallet or card), or
-            in US dollars through PayPal. The fundraiser page shows how much has
-            been raised against the goal and how many donations have been made.
+            (M-Pesa, Airtel Money, card or a SasaPay wallet), or in US dollars
+            through PayPal. The fundraiser page shows how much has been raised
+            against the goal and how many donations have been made.
           </li>
           <li>
             <strong>Get verified.</strong> You can raise funds while you wait,

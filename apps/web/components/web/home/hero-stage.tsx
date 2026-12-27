@@ -18,7 +18,7 @@ const kes = new Intl.NumberFormat("en-KE", {
 const CARD =
   "overflow-hidden rounded-3xl bg-white text-primary shadow-2xl shadow-black/30";
 
-// What the donation form offers, in KES through SasaPay.
+// What the donation form offers, in KES.
 const PAY_WITH = ["M-Pesa", "Airtel Money", "SasaPay", "Card"];
 const SELECTED_PRESET = AMOUNT_PRESETS_KES[1];
 
