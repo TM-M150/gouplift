@@ -60,6 +60,7 @@ import type * as lib_payoutHold from "../lib/payoutHold.js";
 import type * as lib_payouts from "../lib/payouts.js";
 import type * as lib_paypalRefunds from "../lib/paypalRefunds.js";
 import type * as lib_paystack from "../lib/paystack.js";
+import type * as lib_paystackRefunds from "../lib/paystackRefunds.js";
 import type * as lib_paystackSettle from "../lib/paystackSettle.js";
 import type * as lib_paystackWebhook from "../lib/paystackWebhook.js";
 import type * as lib_phoneConfirmed from "../lib/phoneConfirmed.js";
@@ -178,6 +179,7 @@ declare const fullApi: ApiFromModules<{
   "lib/payouts": typeof lib_payouts;
   "lib/paypalRefunds": typeof lib_paypalRefunds;
   "lib/paystack": typeof lib_paystack;
+  "lib/paystackRefunds": typeof lib_paystackRefunds;
   "lib/paystackSettle": typeof lib_paystackSettle;
   "lib/paystackWebhook": typeof lib_paystackWebhook;
   "lib/phoneConfirmed": typeof lib_phoneConfirmed;
