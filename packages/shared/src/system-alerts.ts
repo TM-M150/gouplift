@@ -23,6 +23,7 @@ export const SYSTEM_ALERT_KINDS = [
   "PAYPAL_PAYMENT_UNMATCHED",
   "PAYPAL_REFUND_UNMATCHED",
   "PAYSTACK_NOT_CONFIGURED",
+  "PAYSTACK_TEST_KEY_ON_LIVE_SITE",
   "PAYSTACK_WEBHOOK_REJECTED",
   "PAYSTACK_WEBHOOK_FAILED",
   "PAYSTACK_PAYMENT_UNMATCHED",
@@ -93,6 +94,11 @@ export const SYSTEM_ALERTS: Record<
     severity: "ERROR",
     title: "Paystack payments can't be started or checked",
     help: "PAYSTACK_SECRET_KEY isn't set on this deployment, or it isn't a secret key (it starts with sk_test_ or sk_live_; the public key, which starts with pk_, won't work). Until it is fixed, donors can't pay with Paystack and every Paystack notification is turned away. Set it with `npx convex env set PAYSTACK_SECRET_KEY <key>`, using the key from the Paystack dashboard (Settings, API Keys & Webhooks). Use the test key on a test deployment and the live key on the live one. If your Paystack dashboard shows a webhook signing secret (it starts with whsec_), you can also set PAYSTACK_WEBHOOK_SIGNING_SECRET; most accounts have none, and the key alone is enough.",
+  },
+  PAYSTACK_TEST_KEY_ON_LIVE_SITE: {
+    severity: "ERROR",
+    title: "The live site is trying to use a Paystack test key",
+    help: "A donor tried to pay with Paystack on the live site, but this deployment's PAYSTACK_SECRET_KEY starts with sk_test_. Test payments succeed without any money moving, so GoUplift refuses them on the live site and the donor was told Paystack isn't available. On the live deployment set the sk_live_ key (npx convex env set PAYSTACK_SECRET_KEY, with the key from your Paystack dashboard in live mode), or hide Paystack from donors by setting NEXT_PUBLIC_PAYSTACK_ENABLED to false on Vercel and redeploying.",
   },
   PAYSTACK_WEBHOOK_REJECTED: {
     severity: "WARNING",

@@ -2,14 +2,17 @@
 // the components so they can be tested.
 
 /**
- * Whether the donate form offers Paystack beside SasaPay, for trying it out.
+ * Whether the donate form offers Paystack beside SasaPay.
  *
  * Everywhere except the live site (local development and Vercel previews) it
- * is there by default. On the live site it is hidden until
- * NEXT_PUBLIC_PAYSTACK_TEST_SWITCH is set to "true", so real donors aren't
- * offered a payment method that hasn't been tested. "false" hides it anywhere.
+ * is there by default, for testing. On the live site it stays hidden until
+ * NEXT_PUBLIC_PAYSTACK_ENABLED is set to "true" on Vercel (and the site
+ * redeployed, because the value is built into the page), so real donors are
+ * offered Paystack only once its live keys are in and it has been tried with
+ * real money. "false" hides it anywhere, which is also how to take it off the
+ * live site again without touching the code.
  */
-export function showPaystackSwitch(env: {
+export function paystackEnabled(env: {
   appEnv: string | undefined;
   override: string | undefined;
 }): boolean {

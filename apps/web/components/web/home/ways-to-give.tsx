@@ -1,10 +1,12 @@
 import { HomeSection, SectionHeading } from "@/components/web/home/section";
 
-// The methods /help lists: shillings through SasaPay, dollars through PayPal.
+// The methods /help lists: shillings (SasaPay and Paystack), dollars through
+// PayPal. The shilling group names no company, because which of SasaPay and
+// Paystack a donor is offered can change.
 // Names only: the logos belong to the companies behind them.
 const GROUPS = [
   {
-    title: "In Kenyan shillings, through SasaPay",
+    title: "In Kenyan shillings",
     methods: ["M-Pesa", "Airtel Money", "SasaPay wallet", "Card"],
   },
   {

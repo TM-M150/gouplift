@@ -44,7 +44,7 @@ export default function TermsOfServicePage() {
     <LegalDocument
       file="terms.md"
       title="Terms of Use"
-      updated="15 November 2026"
+      updated="27 December 2026"
     />
   );
 }

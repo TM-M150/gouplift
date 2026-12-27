@@ -1,4 +1,5 @@
 import { roundMoney } from "@gouplift/shared/payouts";
+import { SITE_URL } from "@gouplift/shared/site";
 
 // Talking to Paystack (https://paystack.com/docs/api/). Only actions can use
 // this, because it calls fetch. It holds the three things every Paystack call
@@ -58,6 +59,22 @@ export function getPaystackConfig(): PaystackConfig | null {
   if (!secretKey) return null;
   const mode = paystackKeyMode(secretKey);
   return mode ? { secretKey, mode } : null;
+}
+
+/**
+ * Whether an address is the real site's. A test key must never take donations
+ * there: a Paystack test payment "succeeds" without any money moving, so anyone
+ * could credit a fundraiser with money that doesn't exist. Local development
+ * and Vercel previews are other addresses, so testing carries on as before.
+ */
+export function isLiveSiteOrigin(origin: string): boolean {
+  try {
+    const host = (address: string) =>
+      new URL(address).hostname.toLowerCase().replace(/^www\./, "");
+    return host(origin) === host(SITE_URL);
+  } catch {
+    return false;
+  }
 }
 
 /** Callers turn this into a PAYSTACK_NOT_CONFIGURED alert. */

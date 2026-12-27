@@ -28,18 +28,18 @@ import {
   AMOUNT_PRESETS_KES,
   AMOUNT_PRESETS_USD,
 } from "@gouplift/shared/donation-amounts";
-import { showPaystackSwitch } from "@/lib/payment-providers";
+import { paystackEnabled } from "@/lib/payment-providers";
 
 // The longest message the box takes.
 const MAX_MESSAGE_LENGTH = 300;
 
 type Provider = "SASAPAY" | "PAYSTACK" | "PAYPAL";
 
-// Paystack is on trial next to SasaPay: a switch for trying it out, shown
-// everywhere but the live site unless asked for (see lib/payment-providers.ts).
-const PAYSTACK_SWITCH = showPaystackSwitch({
+// Paystack is offered next to SasaPay. On the live site it appears only once
+// it has been turned on (see lib/payment-providers.ts).
+const PAYSTACK_ENABLED = paystackEnabled({
   appEnv: process.env.NEXT_PUBLIC_APP_ENV,
-  override: process.env.NEXT_PUBLIC_PAYSTACK_TEST_SWITCH,
+  override: process.env.NEXT_PUBLIC_PAYSTACK_ENABLED,
 });
 
 /**
@@ -195,9 +195,9 @@ export function DonateDialog({
               value="SASAPAY"
               className="flex-1 pointer-coarse:h-full"
             >
-              {PAYSTACK_SWITCH ? "SasaPay" : "M-Pesa & card (KES)"}
+              {PAYSTACK_ENABLED ? "SasaPay" : "M-Pesa & card (KES)"}
             </TabsTrigger>
-            {PAYSTACK_SWITCH && (
+            {PAYSTACK_ENABLED && (
               <TabsTrigger
                 value="PAYSTACK"
                 className="flex-1 pointer-coarse:h-full"

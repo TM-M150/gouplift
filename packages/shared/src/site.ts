@@ -27,7 +27,7 @@ export const SITE_PEOPLE = {
 } as const;
 
 export const SITE_DESCRIPTION =
-  "GoUplift is a Kenyan crowdfunding platform. Start a fundraiser, tell your story and accept donations in Kenyan shillings through SasaPay or in US dollars through PayPal.";
+  "GoUplift is a Kenyan crowdfunding platform. Start a fundraiser, tell your story and accept donations in Kenyan shillings by M-Pesa, Airtel Money or card, or in US dollars through PayPal.";
 
 /**
  * Where people can reach GoUplift. Only real details go here: the footer shows

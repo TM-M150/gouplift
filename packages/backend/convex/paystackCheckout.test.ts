@@ -324,6 +324,79 @@ describe("a payment that can't be started", () => {
     expect(await donationRows(t)).toHaveLength(0);
   });
 
+  describe("a test key and the live site", () => {
+    const LIVE = "https://www.gouplift.africa";
+
+    it("refuses a test key on the live site, tells staff, and creates nothing", async () => {
+      const { t, ids } = await world();
+      vi.stubEnv("ALLOWED_APP_ORIGINS", LIVE);
+
+      await expect(donate(t, ids.fundraiser, { origin: LIVE })).rejects.toThrow(
+        "Paying with M-Pesa or card isn't available right now.",
+      );
+
+      expect(await alertKinds(t)).toEqual(["PAYSTACK_TEST_KEY_ON_LIVE_SITE"]);
+      expect(await donationRows(t)).toHaveLength(0);
+      expect(await rateLimitRows(t)).toHaveLength(0);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("also on the live site's address without www", async () => {
+      const { t, ids } = await world();
+      vi.stubEnv("ALLOWED_APP_ORIGINS", "https://gouplift.africa");
+
+      await expect(
+        donate(t, ids.fundraiser, { origin: "https://gouplift.africa" }),
+      ).rejects.toThrow("isn't available right now");
+
+      expect(await alertKinds(t)).toEqual(["PAYSTACK_TEST_KEY_ON_LIVE_SITE"]);
+    });
+
+    it("can't be got round by asking to return to another address", async () => {
+      const { t, ids } = await world();
+      // The live deployment only allows the live site, so any other address
+      // asked for becomes the live site.
+      vi.stubEnv("ALLOWED_APP_ORIGINS", LIVE);
+
+      await expect(
+        donate(t, ids.fundraiser, { origin: "http://localhost:3000" }),
+      ).rejects.toThrow("isn't available right now");
+
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("takes a live key on the live site", async () => {
+      const { t, ids } = await world();
+      vi.stubEnv("ALLOWED_APP_ORIGINS", LIVE);
+      vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_live_checkout_key");
+
+      const result = await donate(t, ids.fundraiser, { origin: LIVE });
+
+      expect(result.checkoutUrl).toBe("https://checkout.paystack.com/abc123");
+      expect(await alertKinds(t)).toEqual([]);
+    });
+
+    it("carries on taking a test key away from the live site", async () => {
+      const { t, ids } = await world();
+      vi.stubEnv(
+        "ALLOWED_APP_ORIGINS",
+        "http://localhost:3000,https://preview.example.test",
+      );
+
+      for (const origin of [
+        "http://localhost:3000",
+        "https://preview.example.test",
+      ]) {
+        const result = await donate(t, ids.fundraiser, {
+          origin,
+          donorEmail: `${origin.length}@example.test`,
+        });
+        expect(result.checkoutUrl).toBe("https://checkout.paystack.com/abc123");
+      }
+      expect(await alertKinds(t)).toEqual([]);
+    });
+  });
+
   it("tells staff, and not the donor why, when Paystack isn't set up", async () => {
     const { t, ids } = await world();
     vi.stubEnv("PAYSTACK_SECRET_KEY", "");

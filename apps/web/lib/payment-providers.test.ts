@@ -1,41 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { donationIdFromParam, showPaystackSwitch } from "./payment-providers";
+import { donationIdFromParam, paystackEnabled } from "./payment-providers";
 
-describe("showPaystackSwitch", () => {
+describe("paystackEnabled", () => {
   it("is on for local development and for previews", () => {
     expect(
-      showPaystackSwitch({ appEnv: "development", override: undefined }),
+      paystackEnabled({ appEnv: "development", override: undefined }),
     ).toBe(true);
-    expect(showPaystackSwitch({ appEnv: "preview", override: undefined })).toBe(
+    expect(paystackEnabled({ appEnv: "preview", override: undefined })).toBe(
       true,
     );
-    expect(showPaystackSwitch({ appEnv: undefined, override: undefined })).toBe(
+    expect(paystackEnabled({ appEnv: undefined, override: undefined })).toBe(
       true,
     );
   });
 
-  it("is off on the live site, so donors aren't offered an untested option", () => {
-    expect(
-      showPaystackSwitch({ appEnv: "production", override: undefined }),
-    ).toBe(false);
-    expect(showPaystackSwitch({ appEnv: "production", override: "" })).toBe(
+  it("is off on the live site until it is turned on, so donors aren't offered it early", () => {
+    expect(paystackEnabled({ appEnv: "production", override: undefined })).toBe(
       false,
     );
-    expect(showPaystackSwitch({ appEnv: "production", override: "yes" })).toBe(
+    expect(paystackEnabled({ appEnv: "production", override: "" })).toBe(false);
+    expect(paystackEnabled({ appEnv: "production", override: "yes" })).toBe(
       false,
     );
   });
 
   it("can be turned on for the live site, or off anywhere", () => {
-    expect(showPaystackSwitch({ appEnv: "production", override: "true" })).toBe(
+    expect(paystackEnabled({ appEnv: "production", override: "true" })).toBe(
       true,
     );
-    expect(
-      showPaystackSwitch({ appEnv: "production", override: " TRUE " }),
-    ).toBe(true);
-    expect(
-      showPaystackSwitch({ appEnv: "development", override: "false" }),
-    ).toBe(false);
+    expect(paystackEnabled({ appEnv: "production", override: " TRUE " })).toBe(
+      true,
+    );
+    expect(paystackEnabled({ appEnv: "development", override: "false" })).toBe(
+      false,
+    );
   });
 });
 
