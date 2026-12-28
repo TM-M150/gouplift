@@ -43,6 +43,11 @@ export interface FundraiserPreviewProps {
   coverUrl: string | null;
   /** What to say where the cover photo will go. */
   coverNote: string;
+  /** The heading and the line under it. They default to the create form's. */
+  heading?: string;
+  intro?: string;
+  /** Shillings raised so far. A new fundraiser has raised nothing. */
+  raised?: number;
 }
 
 /**
@@ -59,6 +64,9 @@ export function FundraiserPreview({
   forName,
   coverUrl,
   coverNote,
+  heading = "Your fundraiser takes shape here",
+  intro = "This is roughly how donors will see it. It fills in as you answer.",
+  raised = 0,
 }: FundraiserPreviewProps) {
   const typeLabel = FUNDRAISER_TYPE_CHOICES.find(
     (choice) => choice.value === type,
@@ -66,6 +74,9 @@ export function FundraiserPreview({
   const goalAmount = Number(goal);
   const hasGoal = goal !== "" && Number.isFinite(goalAmount) && goalAmount > 0;
   const ends = formatEndDate(endDate);
+  const percent = hasGoal
+    ? Math.min(100, Math.round((raised / goalAmount) * 100))
+    : 0;
   const place = [county, forName ? `For ${forName}` : ""]
     .filter(Boolean)
     .join(" · ");
@@ -73,10 +84,10 @@ export function FundraiserPreview({
   return (
     <div>
       <h2 className="text-balance text-2xl font-semibold tracking-tight">
-        Your fundraiser takes shape here
+        {heading}
       </h2>
       <p className="mt-2 text-pretty text-sm text-sidebar-foreground/75">
-        This is roughly how donors will see it. It fills in as you answer.
+        {intro}
       </p>
 
       <div className="mt-8 overflow-hidden rounded-2xl bg-card text-card-foreground shadow-xl shadow-black/25">
@@ -132,9 +143,16 @@ export function FundraiserPreview({
           )}
 
           <div className="space-y-1.5">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted" />
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${percent}%` }}
+              />
+            </div>
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-medium">{currencyFormatter.format(0)}</span>
+              <span className="font-medium">
+                {currencyFormatter.format(raised)}
+              </span>
               <span
                 className={cn("text-muted-foreground", !hasGoal && "italic")}
               >
