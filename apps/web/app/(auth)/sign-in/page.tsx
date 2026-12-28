@@ -35,6 +35,7 @@ import {
   type SignInNotice,
 } from "@gouplift/shared/sign-in-errors";
 import { FORM_PATH } from "@/lib/fundraiser-draft";
+import { useAfterSignIn } from "@/components/web/auth/use-after-sign-in";
 import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
 
 function SignInForm() {
@@ -44,6 +45,7 @@ function SignInForm() {
   // Where to go afterwards: the page that sent them here, if it was one of ours.
   const requestedNext = searchParams.get("next");
   const next = safeNextPath(requestedNext);
+  const afterSignIn = useAfterSignIn(next);
   // Sent here from the fundraiser form, which is holding their answers.
   const publishing = useKeptFundraiserDraft() && next === FORM_PATH;
 
@@ -112,7 +114,7 @@ function SignInForm() {
             ? "Redirecting your profile..."
             : "Taking you back...",
       });
-      router.push(next);
+      afterSignIn();
     }
   };
 
