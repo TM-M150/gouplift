@@ -47,7 +47,7 @@ export function ExtendEndDate({
 
   if (endDate !== undefined && hasEnded(endDate, now)) {
     return (
-      <section className="mb-8 rounded-xl border p-5">
+      <section className="mb-6 rounded-2xl border bg-card p-5 sm:mb-8 sm:p-6">
         <h2 className="text-lg font-semibold">End date</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {`This fundraiser ended on ${formatEndDate(endDate)} and is no longer taking donations. An ended fundraiser can't be reopened. Start a new one if you need more time.`}
@@ -104,7 +104,7 @@ export function ExtendEndDate({
   }
 
   return (
-    <section className="mb-8 space-y-3 rounded-xl border p-5">
+    <section className="mb-6 space-y-4 rounded-2xl border bg-card p-5 sm:mb-8 sm:p-6">
       <div>
         <h2 className="text-lg font-semibold">
           {endDate === undefined ? "Set an end date" : "Extend the end date"}
@@ -122,8 +122,8 @@ export function ExtendEndDate({
           back later to extend it again.
         </p>
       ) : (
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-2">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="space-y-2 sm:w-56">
             <Label htmlFor="newEndDate">
               {endDate === undefined ? "End date" : "New end date"}
             </Label>
@@ -134,10 +134,13 @@ export function ExtendEndDate({
               min={earliest}
               max={latest}
               onChange={(event) => setValue(event.target.value)}
+              className="h-11 px-3.5"
             />
           </div>
           <Button
             type="button"
+            size="lg"
+            className="max-sm:w-full"
             onClick={handleSave}
             disabled={submitting || value === ""}
           >
