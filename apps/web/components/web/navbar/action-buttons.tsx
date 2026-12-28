@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { useQuery } from "convex/react";
 
+import { api } from "@gouplift/backend/api";
 import { authClient } from "@/lib/auth-client";
 import { buttonVariants } from "../../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,7 +28,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getInitials } from "@gouplift/shared/text";
 import { cn } from "@/lib/utils";
-import { api } from "@gouplift/backend/api";
+import { useIsStaff } from "./use-is-staff";
 
 interface ActionButtonsProps {
   onNavigate?: () => void;
@@ -43,12 +44,9 @@ export function ActionButtons({
   const { user: currentUser } = session ?? {};
 
   const profile = useQuery(api.users.getCurrentUserProfile);
-  // Staff get a link to the admin area. It is also shown to staff who are held
-  // back (for example an unconfirmed email), so the notice there can tell them
-  // why; everyone else never sees it.
-  const staffAccess = useQuery(api.admin.getStaffAccess, session ? {} : "skip");
-  const isStaff =
-    staffAccess !== undefined && staffAccess.state !== "NOT_STAFF";
+  // Staff get a button for the admin area in the bar, and a link at the top of
+  // the menu. See useIsStaff for who counts.
+  const isStaff = useIsStaff();
   const { name = "" } = currentUser ?? {};
   const avatarUrl = profile?.image || currentUser?.image || "";
 
@@ -79,70 +77,85 @@ export function ActionButtons({
       {isPending ? (
         <Skeleton className="h-9 w-24 rounded-md" />
       ) : session ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2">
-            <Avatar className="h-8 w-8 border">
-              {avatarUrl && <AvatarImage src={avatarUrl} alt={name} />}
-              <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
-                {getInitials(name)}
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-sm font-medium max-w-[100px] truncate">
-              {firstName}
-            </span>
-            <ChevronDown className="size-4 text-muted-foreground" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem
-              onClick={() => handleNavigate("/profile")}
-              className="cursor-pointer h-4"
+        <>
+          {isStaff && (
+            <Link
+              href="/admin"
+              onClick={onNavigate}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "gap-2 font-medium",
+              )}
             >
-              <User className="mr-2 size-4" />
-              <span>Profile</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => handleNavigate("/fundraiser-form")}
-              className="cursor-pointer h-4"
-            >
-              <Plus className="mr-2 size-4" />
-              <span>Create Fundraiser</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => handleNavigate("/verification")}
-              className="cursor-pointer h-4"
-            >
-              <ShieldCheck className="mr-2 size-4" />
-              <span>Verification</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => handleNavigate("/payouts")}
-              className="cursor-pointer h-4"
-            >
-              <Wallet className="mr-2 size-4" />
-              <span>Payouts</span>
-            </DropdownMenuItem>
-            {isStaff && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => handleNavigate("/admin")}
-                  className="cursor-pointer h-4"
-                >
-                  <LayoutDashboard className="mr-2 size-4" />
-                  <span>Admin area</span>
-                </DropdownMenuItem>
-              </>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={handleSignOut}
-              className="cursor-pointer text-destructive focus:text-destructive"
-            >
-              <LogOut className="mr-2 size-4" />
-              <span>Sign out</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              <LayoutDashboard className="size-4" aria-hidden />
+              Admin
+            </Link>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2">
+              <Avatar className="h-8 w-8 border">
+                {avatarUrl && <AvatarImage src={avatarUrl} alt={name} />}
+                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
+                  {getInitials(name)}
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-sm font-medium max-w-[100px] truncate">
+                {firstName}
+              </span>
+              <ChevronDown className="size-4 text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              {isStaff && (
+                <>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/admin")}
+                    className="cursor-pointer h-4"
+                  >
+                    <LayoutDashboard className="mr-2 size-4" />
+                    <span>Admin area</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
+              <DropdownMenuItem
+                onClick={() => handleNavigate("/profile")}
+                className="cursor-pointer h-4"
+              >
+                <User className="mr-2 size-4" />
+                <span>Profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => handleNavigate("/fundraiser-form")}
+                className="cursor-pointer h-4"
+              >
+                <Plus className="mr-2 size-4" />
+                <span>Create Fundraiser</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => handleNavigate("/verification")}
+                className="cursor-pointer h-4"
+              >
+                <ShieldCheck className="mr-2 size-4" />
+                <span>Verification</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => handleNavigate("/payouts")}
+                className="cursor-pointer h-4"
+              >
+                <Wallet className="mr-2 size-4" />
+                <span>Payouts</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={handleSignOut}
+                className="cursor-pointer text-destructive focus:text-destructive"
+              >
+                <LogOut className="mr-2 size-4" />
+                <span>Sign out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
       ) : (
         <>
           <Link

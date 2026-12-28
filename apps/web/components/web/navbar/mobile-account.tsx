@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { MobileNavigationSection } from "./mobile-navigation-section";
 import type { NavigationItem } from "./navigation-data";
+import { useIsStaff } from "./use-is-staff";
 
 // Same places as the account menu on a wide screen.
 const accountItems: NavigationItem[] = [
@@ -26,20 +27,17 @@ const accountItems: NavigationItem[] = [
 /** The account links, in the list with the others. Nothing until someone is signed in. */
 export function MobileAccountLinks({ onNavigate }: { onNavigate: () => void }) {
   const { data: session } = authClient.useSession();
-  // Staff (including those held back, so the notice can tell them why) get a
-  // link to the admin area; nobody else does.
-  const staffAccess = useQuery(api.admin.getStaffAccess, session ? {} : "skip");
+  // Staff get a link to the admin area, first in the list; nobody else does.
+  const isStaff = useIsStaff();
   if (!session) return null;
-  const isStaff =
-    staffAccess !== undefined && staffAccess.state !== "NOT_STAFF";
   return (
     <MobileNavigationSection
       label="Your account"
       items={
         isStaff
           ? [
-              ...accountItems,
               { title: "Admin area", description: "", href: "/admin" },
+              ...accountItems,
             ]
           : accountItems
       }

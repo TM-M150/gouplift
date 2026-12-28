@@ -23,10 +23,12 @@ import { NavigationSection } from "./navigation-section";
 import { MobileNavigationSection } from "./mobile-navigation-section";
 import { MobileAccountFooter, MobileAccountLinks } from "./mobile-account";
 import { ActionButtons } from "./action-buttons";
+import { useIsStaff } from "./use-is-staff";
 import { fundraise, donate, about } from "./navigation-data";
 
 export function Navbar({ children }: { children?: React.ReactNode }) {
   const [menuState, setMenuState] = React.useState(false);
+  const isStaff = useIsStaff();
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 1024px)");
@@ -63,17 +65,18 @@ export function Navbar({ children }: { children?: React.ReactNode }) {
                 </span>
               </Link>
 
-              {/* On a phone the main action stays in the bar, next to the menu. */}
+              {/* On a phone the main action stays in the bar, next to the menu:
+                  for staff that is the admin area. */}
               <Sheet open={menuState} onOpenChange={setMenuState}>
                 <div className="flex items-center gap-1 lg:hidden">
                   <Link
-                    href="/fundraiser-form"
+                    href={isStaff ? "/admin" : "/fundraiser-form"}
                     className={cn(
                       buttonVariants({ size: "sm" }),
                       "font-medium",
                     )}
                   >
-                    Start a Fundraiser
+                    {isStaff ? "Admin" : "Start a Fundraiser"}
                   </Link>
                   <SheetTrigger
                     render={
