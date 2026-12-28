@@ -29,6 +29,16 @@ export const STEP_TITLE_CLASS =
 /** The input and select look shared by every form: tall, with room at the sides. */
 export const INPUT_CLASS = "h-11 px-3.5";
 
+/**
+ * The same look for a dropdown's button. It names the size rule because the
+ * dropdown's own height rule is more specific than a plain h-11, so on a
+ * mouse the button would stay shorter than the boxes beside it. The grey
+ * "Choose" it shows is just under the contrast minimum on the box's grey, so
+ * it is darkened.
+ */
+export const SELECT_CLASS =
+  "w-full px-3.5 data-[size=default]:h-11 data-placeholder:text-foreground/70";
+
 /** A ready-made answer: white until ticked, then the deep-green outline on mint. */
 export const CHOICE_CARD_CLASS =
   "flex cursor-pointer items-center gap-3 rounded-2xl border bg-background p-4 text-sm transition-colors hover:bg-muted/60 has-data-checked:border-primary has-data-checked:bg-mint has-data-checked:ring-1 has-data-checked:ring-primary has-data-checked:hover:bg-mint has-focus-visible:ring-3 has-focus-visible:ring-ring/30";
@@ -222,65 +232,92 @@ interface Need {
   detail: string;
 }
 
-const NEEDS: Record<"level1" | "level2" | "progress", Need[]> = {
-  level1: [
-    {
-      icon: IconId,
-      title: "Your National ID or passport",
-      detail: "And a clear photo of it. An ID needs a photo of both sides.",
-    },
-    {
-      icon: IconDeviceMobile,
-      title: "A Kenyan mobile number in your name",
-      detail: "Payouts are sent to M-Pesa.",
-    },
-    {
-      icon: IconCoins,
-      title: "What the money is for",
-      detail: "And roughly how much you expect to raise. An estimate is fine.",
-    },
-  ],
-  level2: [
-    {
-      icon: IconFileDescription,
-      title: "Evidence for your campaign",
-      detail:
-        "A hospital invoice, funeral notice, school fee structure, or a letter from your community or institution.",
-    },
-    {
-      icon: IconReceiptTax,
-      title: "Your KRA PIN and its certificate",
-      detail: "In the same name as your ID.",
-    },
-    {
-      icon: IconBuildingBank,
-      title: "Proof of your payout account",
-      detail:
-        "A bank letter or statement header, or an M-Pesa statement, in your name.",
-    },
-  ],
-  progress: [
-    {
-      icon: IconFileDescription,
-      title: "You send your details and documents",
-      detail: "Each level is one short form.",
-    },
-    {
-      icon: IconUserCheck,
-      title: "A member of our team reviews them",
-      detail: "A computer never decides this on its own.",
-    },
-    {
-      icon: IconCoins,
-      title: "Your payout limit goes up",
-      detail: "You see the result on this page.",
-    },
-  ],
-};
+const NEEDS: Record<"level1" | "level2" | "progress" | "organization", Need[]> =
+  {
+    level1: [
+      {
+        icon: IconId,
+        title: "Your National ID or passport",
+        detail: "And a clear photo of it. An ID needs a photo of both sides.",
+      },
+      {
+        icon: IconDeviceMobile,
+        title: "A Kenyan mobile number in your name",
+        detail: "Payouts are sent to M-Pesa.",
+      },
+      {
+        icon: IconCoins,
+        title: "What the money is for",
+        detail:
+          "And roughly how much you expect to raise. An estimate is fine.",
+      },
+    ],
+    level2: [
+      {
+        icon: IconFileDescription,
+        title: "Evidence for your campaign",
+        detail:
+          "A hospital invoice, funeral notice, school fee structure, or a letter from your community or institution.",
+      },
+      {
+        icon: IconReceiptTax,
+        title: "Your KRA PIN and its certificate",
+        detail: "In the same name as your ID.",
+      },
+      {
+        icon: IconBuildingBank,
+        title: "Proof of your payout account",
+        detail:
+          "A bank letter or statement header, or an M-Pesa statement, in your name.",
+      },
+    ],
+    organization: [
+      {
+        icon: IconFileDescription,
+        title: "Your registration documents",
+        detail:
+          "Which ones depends on the type of organization. The last step lists them.",
+      },
+      {
+        icon: IconId,
+        title: "IDs of you and another official",
+        detail: "National ID or passport, front and back.",
+      },
+      {
+        icon: IconBuildingBank,
+        title: "Proof of the organization's payout account",
+        detail:
+          "A bank letter or statement header, or an M-Pesa Paybill or Till confirmation, in the organization's name.",
+      },
+      {
+        icon: IconUserCheck,
+        title: "Who owns or controls it",
+        detail: "Each person's full name, ID number and a copy of their ID.",
+      },
+    ],
+    progress: [
+      {
+        icon: IconFileDescription,
+        title: "You send your details and documents",
+        detail: "Each level is one short form.",
+      },
+      {
+        icon: IconUserCheck,
+        title: "A member of our team reviews them",
+        detail: "A computer never decides this on its own.",
+      },
+      {
+        icon: IconCoins,
+        title: "Your payout limit goes up",
+        detail: "You see the result on this page.",
+      },
+    ],
+  };
 
 const PANEL_TITLES = {
   level1: "Have these ready",
   level2: "Have these ready",
+  organization: "Have these ready",
   progress: "How verification works",
 } as const;
 

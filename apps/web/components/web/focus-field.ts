@@ -1,0 +1,32 @@
+/**
+ * Puts the cursor in the control with this id, so a form can take the person
+ * to what needs fixing. The id may belong to the control itself, to the hidden
+ * input behind a checkbox, or to a group of choices.
+ */
+export function focusFieldElement(id: string) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  let target: HTMLElement | null | undefined;
+  if (element.matches("input[aria-hidden=true]")) {
+    // A checkbox's id sits on a hidden input. The box itself is beside it.
+    target = element
+      .closest("label")
+      ?.querySelector<HTMLElement>("[role=checkbox]");
+  } else if (element.matches("input, textarea, button, select")) {
+    target = element;
+  } else {
+    // A group of choices: the first one. Or a message that can be focused.
+    target =
+      element.querySelector<HTMLElement>("[role=radio]") ??
+      (element.hasAttribute("tabindex") ? element : null);
+  }
+  if (!target) return;
+  // Focusing alone would scroll the field to the edge, under the fixed header.
+  // So focus without scrolling, then bring it to the middle of the screen.
+  target.focus({ preventScroll: true });
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({
+    block: "center",
+    behavior: calm ? "auto" : "smooth",
+  });
+}
