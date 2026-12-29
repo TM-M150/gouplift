@@ -72,7 +72,13 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ConvexClientProvider>
           <TooltipProvider>{children}</TooltipProvider>
-          <Toaster position="bottom-right" richColors />
+          {/* On a phone the bottom bars (Save, Continue, Donate) are about 80px tall,
+              so toasts sit above them instead of over the button just pressed. */}
+          <Toaster
+            position="bottom-right"
+            richColors
+            mobileOffset={{ bottom: 88, left: 16, right: 16 }}
+          />
           <AuthNoticeToast />
           <Analytics />
           <SpeedInsights />

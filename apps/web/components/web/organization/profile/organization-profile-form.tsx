@@ -18,10 +18,17 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { AuthNotice } from "@/components/web/auth/auth-form-parts";
+import { focusFieldElement } from "@/components/web/focus-field";
+import {
+  INPUT_CLASS,
+  KycField,
+  describedBy,
+} from "@/components/web/kyc/kyc-parts";
 import { useDocumentUpload } from "@/components/web/kyc/use-document-upload";
+import { useLeaveWarning } from "@/components/web/kyc/use-leave-warning";
 import {
   ImageField,
   KEEP,
@@ -122,8 +129,10 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   const [banner, setBanner] = React.useState<ImageDraft>(KEEP);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [descriptionError, setDescriptionError] = React.useState<string | null>(
+    null,
+  );
   const [websiteError, setWebsiteError] = React.useState<string | null>(null);
-  const websiteRef = React.useRef<HTMLInputElement>(null);
 
   const descriptionValue = description ?? profile.description;
   const websiteValue = website ?? profile.website;
@@ -132,6 +141,9 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     website !== null ||
     logo.kind !== "keep" ||
     banner.kind !== "keep";
+
+  // Nothing typed or chosen is kept anywhere until it is saved.
+  useLeaveWarning(dirty && !saving);
 
   // A picture that was uploaded for a failed save and is then replaced or
   // cancelled is deleted; the server's clean-up would get it in a day anyway.
@@ -144,13 +156,9 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     set(next);
   }
 
-  function checkWebsite(value: string) {
-    const parsed = organizationProfileSchema.shape.website.safeParse(value);
-    const message = parsed.success
-      ? null
-      : (parsed.error.issues[0]?.message ?? null);
-    setWebsiteError(message);
-    return message === null;
+  function problemWith(field: "description" | "website", value: string) {
+    const parsed = organizationProfileSchema.shape[field].safeParse(value);
+    return parsed.success ? null : (parsed.error.issues[0]?.message ?? null);
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -158,16 +166,23 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     if (saving || !dirty) return;
     setError(null);
 
+    // Everything wrong is shown at once, each under its own box. Only when
+    // Save is pressed: an error that appeared as the box lost focus would move
+    // Save down from under the pointer before the click landed.
     const parsedDescription =
       organizationProfileSchema.shape.description.safeParse(descriptionValue);
-    if (!parsedDescription.success) {
-      setError(
-        parsedDescription.error.issues[0]?.message ?? "Check the description.",
+    const descriptionProblem = parsedDescription.success
+      ? null
+      : (parsedDescription.error.issues[0]?.message ??
+        "Check the description.");
+    const websiteProblem =
+      website !== null ? problemWith("website", website) : null;
+    setDescriptionError(descriptionProblem);
+    setWebsiteError(websiteProblem);
+    if (!parsedDescription.success || websiteProblem) {
+      focusFieldElement(
+        descriptionProblem ? "profile-description" : "profile-website",
       );
-      return;
-    }
-    if (website !== null && !checkWebsite(website)) {
-      websiteRef.current?.focus();
       return;
     }
 
@@ -200,6 +215,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
       setWebsite(null);
       setLogo(KEEP);
       setBanner(KEEP);
+      setDescriptionError(null);
       setWebsiteError(null);
       toast.success("Profile saved. It's live on your public page.");
     } catch (err) {
@@ -271,33 +287,36 @@ function ProfileEditor({ profile }: { profile: Profile }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="profile-description">Description</Label>
+          <KycField
+            id="profile-description"
+            label="Description"
+            error={descriptionError ?? undefined}
+            aside={`${descriptionValue.length} / ${MAX_DESCRIPTION_LENGTH}`}
+          >
             <Textarea
               id="profile-description"
               value={descriptionValue}
-              onChange={(event) => setDescription(event.target.value)}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                if (descriptionError) setDescriptionError(null);
+              }}
               rows={6}
               disabled={saving}
-              aria-describedby="profile-description-count"
-              className="min-h-32"
-            />
-            <p
-              id="profile-description-count"
-              className={cn(
-                "text-right text-xs text-muted-foreground",
-                descriptionValue.length > MAX_DESCRIPTION_LENGTH &&
-                  "text-destructive",
+              aria-invalid={descriptionError ? true : undefined}
+              aria-describedby={describedBy(
+                "profile-description",
+                descriptionError ?? undefined,
               )}
-            >
-              {descriptionValue.length} / {MAX_DESCRIPTION_LENGTH}
-            </p>
-          </div>
+              className="min-h-32 px-3.5 py-3"
+            />
+          </KycField>
 
-          <div className="space-y-2">
-            <Label htmlFor="profile-website">Website</Label>
+          <KycField
+            id="profile-website"
+            label="Website"
+            error={websiteError ?? undefined}
+          >
             <Input
-              ref={websiteRef}
               id="profile-website"
               type="text"
               inputMode="url"
@@ -308,45 +327,51 @@ function ProfileEditor({ profile }: { profile: Profile }) {
                 setWebsite(event.target.value);
                 if (websiteError) setWebsiteError(null);
               }}
-              onBlur={() => {
-                if (website !== null) checkWebsite(website);
-              }}
               disabled={saving}
               aria-invalid={websiteError ? true : undefined}
-              aria-describedby={
-                websiteError ? "profile-website-error" : undefined
-              }
+              aria-describedby={describedBy(
+                "profile-website",
+                websiteError ?? undefined,
+              )}
+              className={INPUT_CLASS}
             />
-            {websiteError && (
-              <p
-                id="profile-website-error"
-                role="alert"
-                className="text-sm text-destructive"
-              >
-                {websiteError}
-              </p>
-            )}
-          </div>
+          </KycField>
         </CardContent>
       </Card>
 
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <AuthNotice tone="error">{error}</AuthNotice>}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="lg" disabled={!dirty || saving}>
-          {saving ? "Saving…" : "Save changes"}
-        </Button>
-        <Link
-          href={`/organizations/${profile.slug}`}
-          className={buttonVariants({ variant: "outline", size: "lg" })}
-        >
-          <ExternalLink data-icon="inline-start" />
-          View public page
-        </Link>
+      {/* Kept at the bottom of the screen on a phone, so Save is never far
+          below the pictures. Wider screens keep it in the flow. */}
+      <div
+        className={cn(
+          "sticky bottom-0 z-20 -mx-4 space-y-2 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+          "sm:static sm:z-auto sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0",
+        )}
+      >
+        <p role="status" className="text-sm text-muted-foreground empty:hidden">
+          {dirty && !saving ? "You have changes that aren't saved yet." : null}
+        </p>
+        <div className="flex items-center gap-3">
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 flex-1 sm:flex-none sm:px-6"
+            disabled={!dirty || saving}
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </Button>
+          <Link
+            href={`/organizations/${profile.slug}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "h-11 px-4",
+            )}
+          >
+            <ExternalLink data-icon="inline-start" />
+            View public page
+          </Link>
+        </div>
       </div>
     </form>
   );
