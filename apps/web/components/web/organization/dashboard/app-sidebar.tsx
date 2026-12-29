@@ -96,7 +96,11 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader className="p-3 pb-1">
+      <SidebarHeader
+        role="region"
+        aria-label="Your organization"
+        className="p-3 pb-1"
+      >
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -122,7 +126,7 @@ export function AppSidebar({
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent role="navigation" aria-label="Organization dashboard">
         <NavMain
           items={navMain}
           quickCreate={{
@@ -132,7 +136,11 @@ export function AppSidebar({
         />
         <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border p-3">
+      <SidebarFooter
+        role="region"
+        aria-label="Your account"
+        className="border-t border-sidebar-border p-3"
+      >
         {!isPending && <NavUser user={user} />}
       </SidebarFooter>
     </Sidebar>
