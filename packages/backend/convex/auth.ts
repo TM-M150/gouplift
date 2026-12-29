@@ -12,6 +12,10 @@ import { EMAIL_FROM, replyToField, sendEmail } from "./lib/email";
 import { emailConfirmationOptions } from "./lib/emailConfirmation";
 import { createSignInRules } from "./lib/signInRules";
 import { sendSms } from "./lib/sms";
+import {
+  PASSWORD_RESET_LINK_LIFETIME,
+  PASSWORD_RESET_LINK_MINUTES,
+} from "@gouplift/shared/password-reset";
 
 const siteUrl = process.env.SITE_URL || "http://localhost:3000";
 
@@ -73,7 +77,7 @@ async function sendPasswordResetEmail(
           </p>
 
           <p>
-            This link expires in 1 hour.
+            This link expires in ${PASSWORD_RESET_LINK_LIFETIME}.
             If you did not request a password reset,
             you can safely ignore this email.
           </p>
@@ -223,6 +227,8 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
       // Whoever resets a password is signed out everywhere else. If someone
       // else had got into the account, a reset now puts them out.
       revokeSessionsOnPasswordReset: true,
+      // Said on the "check your email" page and in the email itself.
+      resetPasswordTokenExpiresIn: PASSWORD_RESET_LINK_MINUTES * 60,
     },
 
     // The "confirm your email" message sent at sign-up and again from the

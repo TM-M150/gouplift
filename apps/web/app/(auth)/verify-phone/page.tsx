@@ -4,14 +4,14 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import {
   AuthHeading,
-  AuthNotice,
   SubmitButton,
 } from "@/components/web/auth/auth-form-parts";
+import { useSecondsLeft } from "@/components/web/auth/use-seconds-left";
 import { authClient } from "@/lib/auth-client";
 import {
   KENYAN_MOBILE_MESSAGE,
@@ -32,21 +32,6 @@ import { signInHref } from "@gouplift/shared/safe-redirect";
 
 const RESEND_MS = PHONE_RESEND_SECONDS * 1000;
 const CODE_LIFETIME_MS = PHONE_CODE_MINUTES * 60 * 1000;
-
-/** Seconds left until `endsAt`, counting down once a second while there are any. */
-function useSecondsLeft(endsAt: number) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (endsAt <= Date.now()) return;
-    const id = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= endsAt) clearInterval(id);
-    }, 500);
-    return () => clearInterval(id);
-  }, [endsAt]);
-  return Math.max(0, Math.ceil((endsAt - now) / 1000));
-}
 
 /**
  * The number typed at sign-up and the code sent for it, if the browser kept
@@ -91,6 +76,22 @@ function VerifyPhoneForm() {
   const [done, setDone] = useState(false);
   const secondsLeft = useSecondsLeft(resendAt);
 
+  // A problem with the box on screen is shown under it, and the cursor goes
+  // back to it. That happens in an effect, after the render that shows the
+  // message and turns the box back on, so it works after a wait too (a box
+  // that is disabled while the code is being checked can't take the cursor).
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const [focusTick, setFocusTick] = useState(0);
+  useEffect(() => {
+    if (focusTick === 0) return;
+    (sentTo === null ? phoneRef : codeRef).current?.focus();
+  }, [focusTick, sentTo]);
+  function showError(message: string) {
+    setError(message);
+    setFocusTick((tick) => tick + 1);
+  }
+
   // Signed out: there is nobody to confirm a number for. (Not when they just
   // chose to sign out here: that goes to the home page.)
   const signingOut = useRef(false);
@@ -124,7 +125,7 @@ function VerifyPhoneForm() {
         phoneNumber: to,
       });
       if (failure) {
-        setError(
+        showError(
           failure.message ||
             "We couldn't send the code. Please try again in a few minutes.",
         );
@@ -134,11 +135,13 @@ function VerifyPhoneForm() {
       setSentTo(to);
       setCode("");
       setResendAt(nextResendAt());
+      // A new code was asked for from the code step: back to the box for it.
+      setFocusTick((tick) => tick + 1);
       toast.success("Code sent", {
         description: `We texted a ${PHONE_CODE_LENGTH}-digit code to ${formatKenyanMobile(to)}.`,
       });
     } catch {
-      setError(
+      showError(
         "We couldn't send the code. Check your connection and try again.",
       );
     } finally {
@@ -150,7 +153,7 @@ function VerifyPhoneForm() {
     event.preventDefault();
     const normalized = normalizeKenyanMobile(phone);
     if (!normalized) {
-      setError(KENYAN_MOBILE_MESSAGE);
+      showError(KENYAN_MOBILE_MESSAGE);
       return;
     }
     await sendCode(normalized);
@@ -160,7 +163,7 @@ function VerifyPhoneForm() {
     event.preventDefault();
     if (!sentTo) return;
     if (code.length !== PHONE_CODE_LENGTH) {
-      setError(
+      showError(
         `Enter the ${PHONE_CODE_LENGTH}-digit code from the text message.`,
       );
       return;
@@ -174,7 +177,7 @@ function VerifyPhoneForm() {
         updatePhoneNumber: true,
       });
       if (failure) {
-        setError(codeFailureMessage(failure));
+        showError(codeFailureMessage(failure));
         return;
       }
       forgetPendingPhone();
@@ -183,7 +186,7 @@ function VerifyPhoneForm() {
         description: `${formatKenyanMobile(sentTo)} is now on your account.`,
       });
     } catch {
-      setError(
+      showError(
         "We couldn't check the code. Check your connection and try again.",
       );
     } finally {
@@ -238,11 +241,10 @@ function VerifyPhoneForm() {
             noValidate
             className="flex flex-col gap-5"
           >
-            {error && <AuthNotice>{error}</AuthNotice>}
-
             <Field>
               <FieldLabel htmlFor="phoneNumber">Phone number</FieldLabel>
               <Input
+                ref={phoneRef}
                 id="phoneNumber"
                 type="tel"
                 inputMode="tel"
@@ -250,10 +252,28 @@ function VerifyPhoneForm() {
                 placeholder="0712 345 678"
                 className="h-11 px-3.5"
                 value={phone}
-                onChange={(event) => setPhone(event.target.value)}
+                onChange={(event) => {
+                  setPhone(event.target.value);
+                  setError(null);
+                }}
                 aria-invalid={!!error}
+                aria-describedby={
+                  error ? "phoneNumber-error" : "phoneNumber-hint"
+                }
                 autoFocus
               />
+              {error ? (
+                <FieldError id="phoneNumber-error" className="text-sm">
+                  {error}
+                </FieldError>
+              ) : (
+                <p
+                  id="phoneNumber-hint"
+                  className="text-sm text-muted-foreground"
+                >
+                  A Kenyan mobile number, like 0712 345 678.
+                </p>
+              )}
             </Field>
 
             <SubmitButton
@@ -279,11 +299,10 @@ function VerifyPhoneForm() {
             noValidate
             className="flex flex-col gap-5"
           >
-            {error && <AuthNotice>{error}</AuthNotice>}
-
             <Field>
               <FieldLabel htmlFor="code">Code</FieldLabel>
               <Input
+                ref={codeRef}
                 id="code"
                 type="text"
                 inputMode="numeric"
@@ -293,17 +312,24 @@ function VerifyPhoneForm() {
                 placeholder={"0".repeat(PHONE_CODE_LENGTH)}
                 className="h-12 text-center font-mono text-xl tracking-[0.4em]"
                 value={code}
-                onChange={(event) =>
+                onChange={(event) => {
                   setCode(
                     event.target.value
                       .replace(/\D/g, "")
                       .slice(0, PHONE_CODE_LENGTH),
-                  )
-                }
+                  );
+                  setError(null);
+                }}
                 aria-invalid={!!error}
+                aria-describedby={error ? "code-error" : undefined}
                 disabled={checking}
                 autoFocus
               />
+              {error && (
+                <FieldError id="code-error" className="text-sm">
+                  {error}
+                </FieldError>
+              )}
             </Field>
 
             <div className="flex flex-col gap-2">
