@@ -7,7 +7,6 @@ import { api } from "@gouplift/backend/api";
 import type { Id } from "@gouplift/backend/dataModel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -17,8 +16,18 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage } from "@/components/web/admin/utils";
+import { AuthNotice } from "@/components/web/auth/auth-form-parts";
+import { focusFieldElement } from "@/components/web/focus-field";
+import {
+  INPUT_CLASS,
+  KycField,
+  SELECT_CLASS,
+  describedBy,
+} from "@/components/web/kyc/kyc-parts";
 import { useDocumentUpload } from "@/components/web/kyc/use-document-upload";
+import { useLeaveWarning } from "@/components/web/kyc/use-leave-warning";
 import { DocumentUploadSlot } from "@/components/web/organization/document-upload-slot";
+import { fieldErrors, firstWithError } from "@/lib/kyc-form";
 import {
   PAYOUT_HOLDERS,
   PAYOUT_HOLDER_LABELS,
@@ -40,6 +49,21 @@ interface AddAccountFormProps {
   onCancel: () => void;
 }
 
+// Which box each rule is about, top to bottom, so the form can take the person
+// to the first one that needs fixing.
+const FIELD_IDS = {
+  accountName: "payout-name",
+  mpesaNumber: "payout-mpesa",
+  bankName: "payout-bank",
+  bankAccountNumber: "payout-bank-number",
+  justification: "payout-justification",
+  proof: "payout-proof",
+} as const;
+type FieldName = keyof typeof FIELD_IDS;
+const FIELD_ORDER = Object.keys(FIELD_IDS) as FieldName[];
+
+const MAX_JUSTIFICATION_LENGTH = 500;
+
 function isMethod(value: string | null): value is PayoutMethod {
   return (
     value !== null && (PAYOUT_METHODS as readonly string[]).includes(value)
@@ -59,6 +83,7 @@ export function AddAccountForm({
 }: AddAccountFormProps) {
   const addAccount = useMutation(api.payoutAccounts.addPayoutAccount);
   const { upload, discard } = useDocumentUpload();
+  const titleId = React.useId();
 
   const [method, setMethod] = React.useState<PayoutMethod>("MPESA");
   const [holder, setHolder] = React.useState<PayoutHolder>("OWN");
@@ -68,6 +93,7 @@ export function AddAccountForm({
   const [bankAccountNumber, setBankAccountNumber] = React.useState("");
   const [justification, setJustification] = React.useState("");
   const [proof, setProof] = React.useState<File[]>([]);
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [proofMissing, setProofMissing] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -77,14 +103,48 @@ export function AddAccountForm({
     !organizationId &&
     isVerifiedKycPhone({ method, holder, mpesaNumber }, verifiedPhone);
 
+  // Nothing typed here is kept anywhere until it is sent.
+  const dirty =
+    accountName !== "" ||
+    mpesaNumber !== "" ||
+    bankName !== "" ||
+    bankAccountNumber !== "" ||
+    justification !== "" ||
+    proof.length > 0 ||
+    method !== "MPESA" ||
+    holder !== "OWN";
+  useLeaveWarning(dirty && !submitting);
+
   function changeProof(next: File[]) {
     discard(proof.filter((file) => !next.includes(file)));
     setProof(next);
     if (next.length > 0) setProofMissing(false);
   }
 
+  // Typing in a box takes its message away; the rest stay until Send.
+  function clearError(field: FieldName) {
+    setErrors((current) => {
+      if (!(field in current)) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
+  // The messages belong to the boxes on screen, and another choice shows
+  // other boxes.
+  function chooseMethod(next: PayoutMethod) {
+    setMethod(next);
+    setErrors({});
+  }
+  function chooseHolder(next: PayoutHolder) {
+    setHolder(next);
+    setErrors({});
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     setError(null);
 
     const parsed = payoutAccountDetailsSchema.safeParse({
@@ -96,17 +156,29 @@ export function AddAccountForm({
       bankAccountNumber,
       justification,
     });
+
+    // Everything wrong is shown at once, each under its own box, and the
+    // cursor goes to the first. Only when Send is pressed: a message that
+    // appeared as a box was left would move the buttons from under the
+    // pointer before the click landed.
+    const found = parsed.success ? {} : fieldErrors(parsed.error.issues);
+    const needsProof = !isVerifiedNumber && proof.length === 0;
+    setErrors(found);
+    setProofMissing(needsProof);
+    const first = firstWithError(
+      needsProof ? { ...found, proof: "" } : found,
+      FIELD_ORDER,
+    ) as FieldName | null;
+    if (first) {
+      focusFieldElement(FIELD_IDS[first]);
+      return;
+    }
     if (!parsed.success) {
+      // A problem that belongs to no box on the screen.
       setError(
         parsed.error.issues[0]?.message ??
           "Please check your details and try again.",
       );
-      return;
-    }
-
-    if (!isVerifiedNumber && proof.length === 0) {
-      setProofMissing(true);
-      setError("Upload proof that the account is what you say it is.");
       return;
     }
 
@@ -127,9 +199,7 @@ export function AddAccountForm({
       );
       onDone();
     } catch (err) {
-      const message = errorMessage(err);
-      setError(message);
-      toast.error(message);
+      setError(errorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -138,18 +208,27 @@ export function AddAccountForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-xl border bg-muted/20 p-4"
+      noValidate
+      aria-labelledby={titleId}
+      // A box of its own on a wider screen. On a phone it would take 32 pixels
+      // of the width, so it is just a section under a line.
+      className="space-y-5 rounded-xl border bg-muted/20 p-4 max-sm:rounded-none max-sm:border-0 max-sm:border-t max-sm:bg-transparent max-sm:p-0 max-sm:pt-5"
     >
       <fieldset disabled={submitting} className="min-w-0 space-y-5">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="payout-method">How should money be sent?</Label>
+        <p id={titleId} className="text-base font-medium">
+          Add a payout account
+        </p>
+
+        {/* One under the other: the second one's words are too long for half
+            of the form. */}
+        <div className="space-y-5">
+          <KycField id="payout-method" label="How should money be sent?">
             <Select
               items={PAYOUT_METHOD_LABELS}
               value={method}
-              onValueChange={(value) => isMethod(value) && setMethod(value)}
+              onValueChange={(value) => isMethod(value) && chooseMethod(value)}
             >
-              <SelectTrigger id="payout-method" className="w-full">
+              <SelectTrigger id="payout-method" className={SELECT_CLASS}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -160,15 +239,14 @@ export function AddAccountForm({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="payout-holder">Whose account is it?</Label>
+          </KycField>
+          <KycField id="payout-holder" label="Whose account is it?">
             <Select
               items={PAYOUT_HOLDER_LABELS}
               value={holder}
-              onValueChange={(value) => isHolder(value) && setHolder(value)}
+              onValueChange={(value) => isHolder(value) && chooseHolder(value)}
             >
-              <SelectTrigger id="payout-holder" className="w-full">
+              <SelectTrigger id="payout-holder" className={SELECT_CLASS}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -179,75 +257,127 @@ export function AddAccountForm({
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </KycField>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="payout-name">Name on the account</Label>
+        <KycField
+          id="payout-name"
+          label="Name on the account"
+          error={errors.accountName}
+          hint="Exactly as it appears on the account."
+        >
           <Input
             id="payout-name"
             value={accountName}
-            onChange={(event) => setAccountName(event.target.value)}
+            onChange={(event) => {
+              setAccountName(event.target.value);
+              clearError("accountName");
+            }}
             autoComplete="off"
-            required
+            maxLength={100}
+            aria-invalid={errors.accountName ? true : undefined}
+            aria-describedby={describedBy(
+              "payout-name",
+              errors.accountName,
+              "Exactly as it appears on the account.",
+            )}
+            className={INPUT_CLASS}
           />
-        </div>
+        </KycField>
 
         {method === "MPESA" ? (
-          <div className="space-y-2">
-            <Label htmlFor="payout-mpesa">M-Pesa number</Label>
+          <KycField
+            id="payout-mpesa"
+            label="M-Pesa number"
+            error={errors.mpesaNumber}
+          >
             <Input
               id="payout-mpesa"
               type="tel"
+              inputMode="tel"
               value={mpesaNumber}
-              onChange={(event) => setMpesaNumber(event.target.value)}
+              onChange={(event) => {
+                setMpesaNumber(event.target.value);
+                clearError("mpesaNumber");
+              }}
               placeholder="0712 345 678"
               autoComplete="off"
-              required
+              maxLength={30}
+              aria-invalid={errors.mpesaNumber ? true : undefined}
+              aria-describedby={describedBy("payout-mpesa", errors.mpesaNumber)}
+              className={INPUT_CLASS}
             />
-          </div>
+          </KycField>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="payout-bank">Bank</Label>
+            <KycField id="payout-bank" label="Bank" error={errors.bankName}>
               <Input
                 id="payout-bank"
                 value={bankName}
-                onChange={(event) => setBankName(event.target.value)}
+                onChange={(event) => {
+                  setBankName(event.target.value);
+                  clearError("bankName");
+                }}
                 placeholder="Equity Bank"
                 autoComplete="off"
-                required
+                maxLength={60}
+                aria-invalid={errors.bankName ? true : undefined}
+                aria-describedby={describedBy("payout-bank", errors.bankName)}
+                className={INPUT_CLASS}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="payout-bank-number">Account number</Label>
+            </KycField>
+            <KycField
+              id="payout-bank-number"
+              label="Account number"
+              error={errors.bankAccountNumber}
+              hint="6 to 20 digits. Spaces and dashes are fine."
+            >
               <Input
                 id="payout-bank-number"
                 value={bankAccountNumber}
-                onChange={(event) => setBankAccountNumber(event.target.value)}
+                onChange={(event) => {
+                  setBankAccountNumber(event.target.value);
+                  clearError("bankAccountNumber");
+                }}
                 inputMode="numeric"
                 autoComplete="off"
-                required
+                maxLength={40}
+                aria-invalid={errors.bankAccountNumber ? true : undefined}
+                aria-describedby={describedBy(
+                  "payout-bank-number",
+                  errors.bankAccountNumber,
+                  "6 to 20 digits. Spaces and dashes are fine.",
+                )}
+                className={INPUT_CLASS}
               />
-            </div>
+            </KycField>
           </div>
         )}
 
         {holder === "THIRD_PARTY" && (
-          <div className="space-y-2">
-            <Label htmlFor="payout-justification">
-              Why should the money go to this account?
-            </Label>
+          <KycField
+            id="payout-justification"
+            label="Why should the money go to this account?"
+            error={errors.justification}
+            aside={`${justification.length} / ${MAX_JUSTIFICATION_LENGTH}`}
+          >
             <Textarea
               id="payout-justification"
               value={justification}
-              onChange={(event) => setJustification(event.target.value)}
+              onChange={(event) => {
+                setJustification(event.target.value);
+                clearError("justification");
+              }}
               placeholder="e.g. This is the hospital's account for my father's surgery bill."
-              className="min-h-20"
-              maxLength={500}
-              required
+              maxLength={MAX_JUSTIFICATION_LENGTH}
+              aria-invalid={errors.justification ? true : undefined}
+              aria-describedby={describedBy(
+                "payout-justification",
+                errors.justification,
+              )}
+              className="min-h-24 px-3.5 py-3"
             />
-          </div>
+          </KycField>
         )}
 
         {isVerifiedNumber ? (
@@ -256,23 +386,28 @@ export function AddAccountForm({
             extra review.
           </p>
         ) : (
-          <DocumentUploadSlot
-            slot={PAYOUT_PROOF_SLOT}
-            files={proof}
-            onChange={changeProof}
-            disabled={submitting}
-            invalid={proofMissing}
-          />
+          <div id="payout-proof">
+            <DocumentUploadSlot
+              slot={PAYOUT_PROOF_SLOT}
+              files={proof}
+              onChange={changeProof}
+              disabled={submitting}
+              invalid={proofMissing}
+            />
+          </div>
         )}
 
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        {error && <AuthNotice tone="error">{error}</AuthNotice>}
 
+        {/* Not pinned to the bottom of the screen like the longer forms: this
+            sits inside a card that clips what overflows it. */}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button type="submit" disabled={submitting}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={submitting}
+            className="h-11 sm:px-6"
+          >
             {submitting
               ? "Saving…"
               : isVerifiedNumber
@@ -282,8 +417,10 @@ export function AddAccountForm({
           <Button
             type="button"
             variant="ghost"
+            size="lg"
             onClick={onCancel}
             disabled={submitting}
+            className="h-11"
           >
             Cancel
           </Button>
