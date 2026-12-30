@@ -18,6 +18,7 @@ import {
   kycSubmissionStatusValidator,
 } from "./lib/kycValidators";
 import { isMlro } from "./lib/mlro";
+import { queueNotification } from "./lib/notifications";
 import {
   assessmentPatch,
   createRiskProfile,
@@ -498,6 +499,11 @@ export const approveKyc = mutation({
       statusAfter: "APPROVED",
       note: `Tier ${submission.requestedTier}`,
     });
+    await queueNotification(ctx, {
+      kind: "KYC_APPROVED",
+      recipients: [submission.userId],
+      about: { kycSubmissionId: submission._id },
+    });
   },
 });
 
@@ -572,6 +578,11 @@ export const rejectKyc = mutation({
       statusBefore: submission.status,
       statusAfter: "REJECTED",
       note: reason,
+    });
+    await queueNotification(ctx, {
+      kind: "KYC_REJECTED",
+      recipients: [submission.userId],
+      about: { kycSubmissionId: submission._id },
     });
   },
 });

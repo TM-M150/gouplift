@@ -334,6 +334,63 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_commentToken", ["commentToken"]),
 
+  // An email telling someone how a review or a payout turned out (verification
+  // approved or not, a payout approved, paid and so on). One row per email, made
+  // in the same transaction as the decision, so a decision is never made without
+  // the email being queued and an email is never queued for a decision that was
+  // rolled back. Sent and retried the way receipts are. It holds no address and
+  // no message: both are worked out when it is sent, from what is true then.
+  notificationEmails: defineTable({
+    recipientUserId: v.id("users"),
+    kind: v.union(
+      v.literal("KYC_APPROVED"),
+      v.literal("KYC_REJECTED"),
+      v.literal("ORGANIZATION_VERIFIED"),
+      v.literal("ORGANIZATION_REJECTED"),
+      v.literal("PAYOUT_ACCOUNT_VERIFIED"),
+      v.literal("PAYOUT_ACCOUNT_REJECTED"),
+      v.literal("PAYOUT_APPROVED"),
+      v.literal("PAYOUT_REJECTED"),
+      v.literal("PAYOUT_PAID"),
+      v.literal("PAYOUT_FAILED"),
+    ),
+    // What it is about. Which of these is set depends on `kind`.
+    kycSubmissionId: v.optional(v.id("kycSubmissions")),
+    organizationId: v.optional(v.id("organizations")),
+    payoutAccountId: v.optional(v.id("payoutAccounts")),
+    payoutId: v.optional(v.id("payouts")),
+    status: v.union(
+      v.literal("PENDING"), // queued, not yet tried
+      v.literal("RETRYING"), // tried, will try again at nextAttemptAt
+      v.literal("SENT"),
+      v.literal("FAILED"), // gave up; `notificationEmails:requeueFailed` tries them again
+      v.literal("SKIPPED"), // deliberately not sent, see skippedReason
+    ),
+    skippedReason: v.optional(
+      v.union(
+        v.literal("NO_EMAIL"),
+        v.literal("INVALID_EMAIL"),
+        // The thing it was about changed in the seconds since (a payout
+        // approved and then rejected before the first email went), so what
+        // it would say is no longer true.
+        v.literal("NO_LONGER_APPLIES"),
+      ),
+    ),
+    attempts: v.number(),
+    // Goes up each time a failed email is queued again, so the retry isn't
+    // mistaken by the email service for a repeat of the failed request.
+    generation: v.number(),
+    lastError: v.optional(v.string()),
+    lastStatusCode: v.optional(v.number()),
+    lastAttemptAt: v.optional(v.number()),
+    nextAttemptAt: v.optional(v.number()),
+    emailId: v.optional(v.string()), // Resend's id for the sent email
+    sentAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_status", ["status"])
+    .index("by_recipientUserId", ["recipientUserId"]),
+
   paypalSubscriptions: defineTable({
     fundraiserId: v.id("fundraisers"),
     donorUserId: v.optional(v.id("users")),

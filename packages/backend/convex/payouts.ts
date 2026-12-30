@@ -48,6 +48,7 @@ import {
   toOwnerPayoutView,
 } from "./lib/payouts";
 import { isMlro } from "./lib/mlro";
+import { queueNotification } from "./lib/notifications";
 import { getAdminUser, getCurrentUserDoc, requireAdmin } from "./lib/staff";
 
 // Taking money out of a fundraiser. The owner asks for an amount; an admin
@@ -612,6 +613,11 @@ export const approvePayout = mutation({
       statusAfter: "APPROVED",
       note,
     });
+    await queueNotification(ctx, {
+      kind: "PAYOUT_APPROVED",
+      recipients: [payout.requestedBy],
+      about: { payoutId: payout._id },
+    });
     return null;
   },
 });
@@ -653,6 +659,11 @@ export const rejectPayout = mutation({
       statusBefore: payout.status,
       statusAfter: "REJECTED",
       note: reason,
+    });
+    await queueNotification(ctx, {
+      kind: "PAYOUT_REJECTED",
+      recipients: [payout.requestedBy],
+      about: { payoutId: payout._id },
     });
     return null;
   },
@@ -726,6 +737,11 @@ export const markPayoutPaid = mutation({
       statusAfter: "PAID",
       note: `Reference ${reference}. Transfer charge KES ${fee}.`,
     });
+    await queueNotification(ctx, {
+      kind: "PAYOUT_PAID",
+      recipients: [payout.requestedBy],
+      about: { payoutId: payout._id },
+    });
     return null;
   },
 });
@@ -767,6 +783,11 @@ export const markPayoutFailed = mutation({
       statusBefore: "APPROVED",
       statusAfter: "FAILED",
       note: reason,
+    });
+    await queueNotification(ctx, {
+      kind: "PAYOUT_FAILED",
+      recipients: [payout.requestedBy],
+      about: { payoutId: payout._id },
     });
     return null;
   },
