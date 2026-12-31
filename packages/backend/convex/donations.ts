@@ -511,6 +511,13 @@ export const markDonationCompleted = internalMutation({
     await ctx.scheduler.runAfter(0, internal.receipts.queueReceipt, {
       donationId: args.donationId,
     });
+
+    // And the person running the fundraiser hears about it, the same way.
+    await ctx.scheduler.runAfter(
+      0,
+      internal.notificationEmails.queueDonationReceived,
+      { donationId: args.donationId },
+    );
   },
 });
 

@@ -51,6 +51,9 @@ async function setup() {
       role: "USER",
       isPrivate: false,
       isVerified: false,
+      // These tests count the emails sent, and are about the donor's receipt:
+      // the fundraiser's own email about the donation has its own tests.
+      donationEmails: false,
       createdAt: now,
       updatedAt: now,
     });

@@ -17,6 +17,7 @@ import {
   describePayoutAccount,
   type NotificationEmailData,
 } from "./lib/notificationEmail";
+import { organizationOwnerIds, queueNotification } from "./lib/notifications";
 import { isPlausibleEmail } from "./lib/receiptEmail";
 import { SITE_URL } from "@gouplift/shared/site";
 
@@ -33,6 +34,7 @@ const skippedReasonValidator = v.union(
   v.literal("NO_EMAIL"),
   v.literal("INVALID_EMAIL"),
   v.literal("NO_LONGER_APPLIES"),
+  v.literal("OPTED_OUT"),
 );
 
 const outcomeValidator = v.union(
@@ -58,6 +60,53 @@ type Job =
 
 const NO_LONGER_APPLIES: Job = { kind: "skip", reason: "NO_LONGER_APPLIES" };
 
+/** Whether this person wants these emails. Only an explicit "no" turns them off. */
+export function wantsDonationEmails(user: Doc<"users">): boolean {
+  return user.donationEmails !== false;
+}
+
+/**
+ * Called, through the scheduler, when a donation is marked completed. Queues an
+ * email to the person who runs the fundraiser, and to the owners of its
+ * organization if it has one. Does nothing if the donation has already been
+ * announced, so a repeated payment callback can't send a second email.
+ *
+ * Whether each person wants it is decided when it is sent (see getJob), so a
+ * change of mind is respected up to the last moment.
+ */
+export const queueDonationReceived = internalMutation({
+  args: { donationId: v.id("donations") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const already = await ctx.db
+      .query("notificationEmails")
+      .withIndex("by_donationId", (q) => q.eq("donationId", args.donationId))
+      .first();
+    if (already) return null;
+
+    const donation = await ctx.db.get(args.donationId);
+    if (!donation || donation.status !== "COMPLETED") return null;
+    const fundraiser = await ctx.db.get(donation.fundraiserId);
+    if (!fundraiser) return null;
+
+    const people = [
+      fundraiser.creatorId,
+      ...(fundraiser.organizationId
+        ? await organizationOwnerIds(ctx, fundraiser.organizationId)
+        : []),
+    ];
+    // Nobody needs an email about their own gift.
+    const recipients = people.filter((id) => id !== donation.donorUserId);
+
+    await queueNotification(ctx, {
+      kind: "DONATION_RECEIVED",
+      recipients,
+      about: { donationId: args.donationId },
+    });
+    return null;
+  },
+});
+
 export const getJob = internalQuery({
   args: { notificationId: v.id("notificationEmails") },
   handler: async (ctx, args): Promise<Job> => {
@@ -70,6 +119,11 @@ export const getJob = internalQuery({
     const to = user?.email.trim();
     if (!user || !to) return { kind: "skip", reason: "NO_EMAIL" };
     if (!isPlausibleEmail(to)) return { kind: "skip", reason: "INVALID_EMAIL" };
+
+    // Their choice, as it is now: switching it off stops emails already queued.
+    if (row.kind === "DONATION_RECEIVED" && !wantsDonationEmails(user)) {
+      return { kind: "skip", reason: "OPTED_OUT" };
+    }
 
     const recipientName = user.displayName;
     const idempotencyKey = `notification-${row._id}-${row.generation}`;
@@ -112,6 +166,35 @@ export const getJob = internalQuery({
           recipientName,
           organizationName: org.name,
           organizationSlug: org.slug,
+        });
+      }
+
+      case "DONATION_RECEIVED": {
+        const donation = row.donationId
+          ? await ctx.db.get(row.donationId)
+          : null;
+        // Refunded in the seconds since: don't announce money that went back.
+        if (!donation || donation.status !== "COMPLETED") {
+          return NO_LONGER_APPLIES;
+        }
+        const fundraiser = await ctx.db.get(donation.fundraiserId);
+        if (!fundraiser) return NO_LONGER_APPLIES;
+        return send({
+          kind: row.kind,
+          recipientName,
+          fundraiserId: fundraiser._id,
+          fundraiserTitle: fundraiser.title,
+          amount: donation.grossAmount,
+          // The name the fundraiser page would show: none for an anonymous gift.
+          donorName: donation.isAnonymous
+            ? null
+            : donation.donorName?.trim() || null,
+          isMonthly: donation.isSubscriptionPayment === true,
+          progress:
+            fundraiser.currency === "KES"
+              ? { raised: fundraiser.amountRaised, goal: fundraiser.goalAmount }
+              : null,
+          receivedAt: donation.completedAt ?? donation.createdAt,
         });
       }
 
