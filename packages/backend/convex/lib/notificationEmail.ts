@@ -1,3 +1,4 @@
+import { SETTINGS_PATH } from "@gouplift/shared/sign-in-methods";
 import { SITE_URL } from "@gouplift/shared/site";
 import {
   escapeHtml,
@@ -46,6 +47,19 @@ export type NotificationEmailData =
       fundraiserTitle: string;
       amount: number;
       account: string;
+    }
+  | {
+      kind: "DONATION_RECEIVED";
+      recipientName: string | null;
+      fundraiserId: string;
+      fundraiserTitle: string;
+      amount: number;
+      // Null when the donor chose to give anonymously, or gave no name.
+      donorName: string | null;
+      isMonthly: boolean;
+      // Only for a fundraiser counted in shillings, so the two can't be mixed.
+      progress: { raised: number; goal: number } | null;
+      receivedAt: number;
     }
   | {
       kind: "PAYOUT_PAID";
@@ -99,6 +113,8 @@ interface Content {
   paragraphs: string[];
   rows?: Row[];
   button: { label: string; path: string };
+  // For emails that can be turned off: where to do it.
+  note?: { text: string; label: string; path: string };
 }
 
 function contentFor(data: NotificationEmailData): Content {
@@ -200,6 +216,48 @@ function contentFor(data: NotificationEmailData): Content {
         button: { label: "See why", path: "/payouts" },
       };
     }
+    case "DONATION_RECEIVED": {
+      const title = oneLine(data.fundraiserTitle, 100);
+      const donor = data.donorName ? oneLine(data.donorName, 60) : "";
+      const who = donor || "Someone";
+      return {
+        subject: `${kes(data.amount)} donated to ${oneLine(title, 60)}`,
+        preview: donor
+          ? `${donor} gave ${kes(data.amount)}.`
+          : `Someone gave ${kes(data.amount)}.`,
+        paragraphs: [
+          `${who} donated ${kes(data.amount)} to "${title}".${
+            data.isMonthly
+              ? " It is a monthly donation, so it will come again."
+              : ""
+          }`,
+          ...(donor
+            ? []
+            : ["They chose not to show their name, so we haven't either."]),
+        ],
+        rows: [
+          ["Donation", kes(data.amount)],
+          ...(data.progress
+            ? ([
+                [
+                  "Raised so far",
+                  `${kes(data.progress.raised)} of ${kes(data.progress.goal)}`,
+                ],
+              ] as Row[])
+            : []),
+          ["Date", formatReceiptDate(data.receivedAt)],
+        ],
+        button: {
+          label: "See your fundraiser",
+          path: `/fundraiser/${encodeURIComponent(data.fundraiserId)}`,
+        },
+        note: {
+          text: "You get this each time someone donates.",
+          label: "Turn these emails off",
+          path: SETTINGS_PATH,
+        },
+      };
+    }
     case "PAYOUT_PAID": {
       const title = oneLine(data.fundraiserTitle, 100);
       const rows: Row[] = [
@@ -266,6 +324,12 @@ export function buildNotificationEmail(
     `${content.button.label}: ${buttonUrl}`,
     "",
     REASON,
+    ...(content.note
+      ? [
+          content.note.text,
+          `${content.note.label}: ${base}${content.note.path}`,
+        ]
+      : []),
     `Questions? ${helpUrl}`,
     "",
     "GoUplift",
@@ -327,6 +391,11 @@ export function buildNotificationEmail(
               <td style="padding:24px 28px 24px 28px;">
                 <div style="border-top:1px solid ${BORDER};padding-top:16px;font-size:12px;line-height:18px;color:${MUTED};">
                   ${escapeHtml(REASON)}<br />
+                  ${
+                    content.note
+                      ? `${escapeHtml(content.note.text)} <a href="${escapeHtml(`${base}${content.note.path}`)}" style="color:${MUTED};">${escapeHtml(content.note.label)}</a><br />`
+                      : ""
+                  }
                   <a href="${escapeHtml(helpUrl)}" style="color:${MUTED};">Help</a>
                 </div>
               </td>

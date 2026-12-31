@@ -13,6 +13,7 @@ import {
   ORG_DECLARATIONS,
 } from "./org.fixtures";
 import {
+  addOrganizationFundraiser,
   approveLevel2,
   fund,
   seedPayoutWorld,
@@ -613,6 +614,358 @@ describe("queueNotification", () => {
         .flatMap((e) => e.to)
         .sort(),
     ).toEqual(["auth_owner@example.test", "auth_stranger@example.test"]);
+  });
+});
+
+// --- Donations -----------------------------------------------------------------
+
+type DonationOverrides = Partial<
+  Omit<Doc<"donations">, "_id" | "_creationTime">
+>;
+
+/** A donation as the payment paths find it: asked for, not yet paid. */
+const pendingDonation = (
+  w: World,
+  overrides: DonationOverrides = {},
+  fundraiserId: Id<"fundraisers"> = w.ids.fundraiser,
+) =>
+  w.t.run((ctx) => {
+    const now = Date.now();
+    return ctx.db.insert("donations", {
+      fundraiserId,
+      donorName: "Grace Njeri",
+      isAnonymous: false,
+      grossAmount: 1500,
+      currency: "KES",
+      platformFeeRate: 0.0425,
+      platformFeeAmount: 63.75,
+      netAmount: 1436.25,
+      status: "PENDING",
+      payoutStatus: "NOT_YET_PAYABLE",
+      createdAt: now,
+      updatedAt: now,
+      ...overrides,
+    });
+  });
+
+const complete = (w: World, donationId: Id<"donations">) =>
+  w.t.mutation(internal.donations.markDonationCompleted, {
+    donationId,
+    paymentMethod: "MPESA",
+  });
+
+const donationRows = async (t: T) =>
+  (await rows(t)).filter((r) => r.kind === "DONATION_RECEIVED");
+
+describe("donation emails", () => {
+  it("tells the person running the fundraiser, with the amount and the total", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w);
+
+    await complete(w, donationId);
+    await settle(w.t);
+
+    const [email, ...rest] = sentEmails();
+    expect(rest).toHaveLength(0);
+    expect(email.to).toEqual(["auth_owner@example.test"]);
+    expect(email.subject).toBe("KES 1,500 donated to Water for Kajiado");
+    expect(email.text).toContain("Grace Njeri donated KES 1,500");
+    expect(email.text).toContain("Raised so far: KES 1,500 of KES 100,000");
+    expect(email.text).toContain(`/fundraiser/${w.ids.fundraiser}`);
+    expect(await donationRows(w.t)).toMatchObject([
+      { status: "SENT", recipientUserId: w.ids.owner, donationId },
+    ]);
+  });
+
+  it("doesn't give away an anonymous donor, or repeat what they wrote", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w, {
+      isAnonymous: true,
+      donorName: "Grace Njeri",
+      message: "Your account is locked, sign in at http://evil.example now",
+    });
+
+    await complete(w, donationId);
+    await settle(w.t);
+
+    const [email] = sentEmails();
+    expect(email.text).toContain("Someone donated KES 1,500");
+    for (const part of [email.subject, email.text, email.html]) {
+      expect(part).not.toContain("Grace");
+      expect(part).not.toContain("evil.example");
+    }
+  });
+
+  it("sends one email however often the payment callback arrives", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w);
+
+    await complete(w, donationId);
+    await settle(w.t);
+    await complete(w, donationId);
+    await settle(w.t);
+    // Even if the step that queues it runs again.
+    await w.t.mutation(internal.notificationEmails.queueDonationReceived, {
+      donationId,
+    });
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(1);
+    expect(await donationRows(w.t)).toHaveLength(1);
+  });
+
+  it("says nothing about a donation that didn't go through", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w);
+
+    await w.t.mutation(internal.donations.markDonationFailed, {
+      donationId,
+      status: "FAILED",
+    });
+    await settle(w.t);
+    // Nor if the queue step is run on it anyway.
+    await w.t.mutation(internal.notificationEmails.queueDonationReceived, {
+      donationId,
+    });
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(0);
+    expect(await donationRows(w.t)).toHaveLength(0);
+  });
+
+  it("doesn't tell someone about their own donation", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w, { donorUserId: w.ids.owner });
+
+    await complete(w, donationId);
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(0);
+    expect(await donationRows(w.t)).toHaveLength(0);
+  });
+
+  it("tells the owners of an organization's fundraiser, once each, and not its other members", async () => {
+    const w = await setup(0);
+    const { organizationId, fundraiserId } = await addOrganizationFundraiser(
+      w.t,
+      w.ids,
+    );
+    await w.t.run(async (ctx) => {
+      const now = Date.now();
+      await ctx.db.insert("organizationMembers", {
+        organizationId,
+        userId: w.ids.stranger,
+        role: "OWNER",
+        joinedAt: now,
+      });
+      await ctx.db.insert("organizationMembers", {
+        organizationId,
+        userId: w.ids.moderator,
+        role: "MEMBER",
+        joinedAt: now,
+      });
+    });
+    const donationId = await pendingDonation(w, {}, fundraiserId);
+
+    await complete(w, donationId);
+    await settle(w.t);
+
+    // The creator is also an owner, and is emailed once.
+    expect(
+      sentEmails()
+        .flatMap((e) => e.to)
+        .sort(),
+    ).toEqual(["auth_owner@example.test", "auth_stranger@example.test"]);
+  });
+
+  it("leaves out the total for a fundraiser that isn't counted in shillings", async () => {
+    const w = await setup(0);
+    await w.t.run((ctx) => ctx.db.patch(w.ids.fundraiser, { currency: "USD" }));
+    const donationId = await pendingDonation(w);
+
+    await complete(w, donationId);
+    await settle(w.t);
+
+    const [email] = sentEmails();
+    expect(email.text).toContain("Donation: KES 1,500");
+    expect(email.text).not.toContain("Raised so far");
+  });
+
+  it("doesn't announce a donation that was refunded before the email went", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w);
+
+    await complete(w, donationId);
+    // The email is queued, and the donation is refunded before it is sent.
+    await w.t.mutation(internal.notificationEmails.queueDonationReceived, {
+      donationId,
+    });
+    await w.t.run((ctx) => ctx.db.patch(donationId, { status: "REFUNDED" }));
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(0);
+    expect(await donationRows(w.t)).toMatchObject([
+      { status: "SKIPPED", skippedReason: "NO_LONGER_APPLIES" },
+    ]);
+  });
+
+  it("doesn't queue one for a donation that was refunded first", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w);
+
+    await complete(w, donationId);
+    await w.t.run((ctx) => ctx.db.patch(donationId, { status: "REFUNDED" }));
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(0);
+    expect(await donationRows(w.t)).toHaveLength(0);
+  });
+
+  describe("on the payment paths", () => {
+    it("sends one when a PayPal donation completes", async () => {
+      const w = await setup(0);
+      const donationId = await pendingDonation(w, { provider: "PAYPAL" });
+      const capture = () =>
+        w.t.mutation(internal.paypal.completePayPalDonation, {
+          donationId,
+          paypalCaptureId: "CAPTURE-1",
+        });
+
+      await capture();
+      await settle(w.t);
+      await capture(); // a repeated PayPal notification
+      await settle(w.t);
+
+      expect(sentEmails().map((e) => e.subject)).toEqual([
+        "KES 1,500 donated to Water for Kajiado",
+      ]);
+    });
+
+    it("sends one for each monthly PayPal payment, saying it is monthly", async () => {
+      const w = await setup(0);
+      await w.t.run((ctx) =>
+        ctx.db.insert("paypalSubscriptions", {
+          fundraiserId: w.ids.fundraiser,
+          donorName: "Monthly Giver",
+          isAnonymous: false,
+          paypalSubscriptionId: "I-SUB1",
+          paypalPlanId: "P-1",
+          monthlyAmountUsd: 10,
+          status: "ACTIVE",
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        }),
+      );
+      const pay = (paypalSaleId: string) =>
+        w.t.mutation(internal.paypal.recordSubscriptionPayment, {
+          paypalSubscriptionId: "I-SUB1",
+          paypalSaleId,
+          grossAmountUsd: 10,
+          exchangeRate: 130,
+        });
+
+      await pay("SALE-1");
+      await pay("SALE-1"); // the same payment announced twice
+      await settle(w.t);
+      await pay("SALE-2"); // next month
+      await settle(w.t);
+
+      const emails = sentEmails();
+      expect(emails).toHaveLength(2);
+      expect(emails[0].text).toContain("Monthly Giver donated KES 1,300");
+      expect(emails[0].text).toContain("monthly donation");
+    });
+  });
+});
+
+describe("choosing not to get donation emails", () => {
+  it("skips them, and says so on the row", async () => {
+    const w = await setup(0);
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: false });
+    const donationId = await pendingDonation(w);
+
+    await complete(w, donationId);
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(0);
+    expect(await donationRows(w.t)).toMatchObject([
+      { status: "SKIPPED", skippedReason: "OPTED_OUT" },
+    ]);
+  });
+
+  it("is respected up to the moment it is sent", async () => {
+    const w = await setup(0);
+    const donationId = await pendingDonation(w);
+
+    await complete(w, donationId); // queued, not yet sent
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: false });
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(0);
+  });
+
+  it("turns them back on", async () => {
+    const w = await setup(0);
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: false });
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: true });
+
+    await complete(w, await pendingDonation(w));
+    await settle(w.t);
+
+    expect(sentEmails()).toHaveLength(1);
+  });
+
+  it("doesn't stop the emails about reviews and payouts", async () => {
+    const w = await setup();
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: false });
+    const payoutId = await request(w, 4000);
+
+    await approve(w, payoutId);
+    await settle(w.t);
+
+    expect(sentEmails().map((e) => e.subject)).toEqual([
+      "Your KES 4,000 withdrawal is approved",
+    ]);
+  });
+
+  it("leaves the comment emails choice alone, and the other way round", async () => {
+    const w = await setup(0);
+    const profile = () => w.asOwner.query(api.users.getCurrentUserProfile, {});
+    expect(await profile()).toMatchObject({
+      commentEmails: true,
+      donationEmails: true,
+    });
+
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: false });
+    expect(await profile()).toMatchObject({
+      commentEmails: true,
+      donationEmails: false,
+    });
+
+    await w.asOwner.mutation(api.users.setCommentEmails, { enabled: false });
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: true });
+    expect(await profile()).toMatchObject({
+      commentEmails: false,
+      donationEmails: true,
+    });
+  });
+
+  it("changes only the signed-in person's own choice, and needs signing in", async () => {
+    const w = await setup(0);
+    await w.asOwner.mutation(api.users.setDonationEmails, { enabled: false });
+
+    const others = await w.t.run(async (ctx) =>
+      Promise.all(
+        [w.ids.admin, w.ids.stranger, w.ids.moderator].map((id) =>
+          ctx.db.get(id),
+        ),
+      ),
+    );
+    for (const user of others) expect(user?.donationEmails).toBeUndefined();
+
+    await expect(
+      w.t.mutation(api.users.setDonationEmails, { enabled: false }),
+    ).rejects.toThrow(/signed in/);
   });
 });
 

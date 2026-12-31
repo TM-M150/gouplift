@@ -65,6 +65,9 @@ export default defineSchema({
     // Whether to email this person when donors comment on their fundraisers.
     // Unset means yes; only an explicit false turns it off.
     commentEmails: v.optional(v.boolean()),
+    // The same for an email each time someone donates to their fundraisers (or
+    // to one of the organizations they own). Unset means yes.
+    donationEmails: v.optional(v.boolean()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -353,12 +356,14 @@ export default defineSchema({
       v.literal("PAYOUT_REJECTED"),
       v.literal("PAYOUT_PAID"),
       v.literal("PAYOUT_FAILED"),
+      v.literal("DONATION_RECEIVED"),
     ),
     // What it is about. Which of these is set depends on `kind`.
     kycSubmissionId: v.optional(v.id("kycSubmissions")),
     organizationId: v.optional(v.id("organizations")),
     payoutAccountId: v.optional(v.id("payoutAccounts")),
     payoutId: v.optional(v.id("payouts")),
+    donationId: v.optional(v.id("donations")),
     status: v.union(
       v.literal("PENDING"), // queued, not yet tried
       v.literal("RETRYING"), // tried, will try again at nextAttemptAt
@@ -374,6 +379,8 @@ export default defineSchema({
         // approved and then rejected before the first email went), so what
         // it would say is no longer true.
         v.literal("NO_LONGER_APPLIES"),
+        // They have turned this kind of email off in their profile.
+        v.literal("OPTED_OUT"),
       ),
     ),
     attempts: v.number(),
@@ -389,7 +396,9 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_status", ["status"])
-    .index("by_recipientUserId", ["recipientUserId"]),
+    .index("by_recipientUserId", ["recipientUserId"])
+    // So a donation is only ever announced once.
+    .index("by_donationId", ["donationId"]),
 
   paypalSubscriptions: defineTable({
     fundraiserId: v.id("fundraisers"),

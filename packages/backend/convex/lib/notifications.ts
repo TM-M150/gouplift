@@ -22,6 +22,7 @@ export async function queueNotification(
       organizationId?: Id<"organizations">;
       payoutAccountId?: Id<"payoutAccounts">;
       payoutId?: Id<"payouts">;
+      donationId?: Id<"donations">;
     };
   },
 ): Promise<void> {

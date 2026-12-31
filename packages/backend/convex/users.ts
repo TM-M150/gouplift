@@ -1,5 +1,5 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, type MutationCtx } from "./_generated/server";
 import { authComponent } from "./auth";
 import { claimRegisteredImage, deleteStoredImage } from "./lib/profileImages";
 import { getCurrentUserDoc } from "./lib/staff";
@@ -164,34 +164,46 @@ export const getCurrentUserProfile = query({
       website: user.website ?? "",
       email: user.email,
       phoneNumber: user.phoneNumber ?? "",
-      // On unless they have turned it off.
+      // On unless they have turned them off.
       commentEmails: user.commentEmails !== false,
+      donationEmails: user.donationEmails !== false,
     };
   },
 });
+
+/** Saves one of the person's yes-or-no choices about email. */
+async function saveEmailChoice(
+  ctx: MutationCtx,
+  field: "commentEmails" | "donationEmails",
+  enabled: boolean,
+): Promise<null> {
+  const authUser = await authComponent.safeGetAuthUser(ctx);
+  if (!authUser) {
+    throw new ConvexError("You must be signed in to change this setting.");
+  }
+
+  const user = await ctx.db
+    .query("users")
+    .withIndex("by_authUserId", (q) => q.eq("authUserId", authUser._id))
+    .unique();
+  if (!user) throw new ConvexError("Profile not found");
+
+  await ctx.db.patch(user._id, { [field]: enabled, updatedAt: Date.now() });
+  return null;
+}
 
 /** Turns the emails about new comments on the person's fundraisers on or off. */
 export const setCommentEmails = mutation({
   args: { enabled: v.boolean() },
   returns: v.null(),
-  handler: async (ctx, args) => {
-    const authUser = await authComponent.safeGetAuthUser(ctx);
-    if (!authUser) {
-      throw new ConvexError("You must be signed in to change this setting.");
-    }
+  handler: (ctx, args) => saveEmailChoice(ctx, "commentEmails", args.enabled),
+});
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_authUserId", (q) => q.eq("authUserId", authUser._id))
-      .unique();
-    if (!user) throw new ConvexError("Profile not found");
-
-    await ctx.db.patch(user._id, {
-      commentEmails: args.enabled,
-      updatedAt: Date.now(),
-    });
-    return null;
-  },
+/** Turns the email for each new donation to the person's fundraisers on or off. */
+export const setDonationEmails = mutation({
+  args: { enabled: v.boolean() },
+  returns: v.null(),
+  handler: (ctx, args) => saveEmailChoice(ctx, "donationEmails", args.enabled),
 });
 
 export const getUserById = query({

@@ -54,6 +54,17 @@ const ALL: {
     amount: 4000,
     account: "M-Pesa number ending 678",
   },
+  DONATION_RECEIVED: {
+    kind: "DONATION_RECEIVED",
+    recipientName: NAME,
+    fundraiserId: "jd7abc123",
+    fundraiserTitle: "Water for Kajiado",
+    amount: 1500,
+    donorName: "Grace Njeri",
+    isMonthly: false,
+    progress: { raised: 21500, goal: 100000 },
+    receivedAt: Date.UTC(2026, 10, 12, 9, 30),
+  },
   PAYOUT_PAID: {
     kind: "PAYOUT_PAID",
     recipientName: NAME,
@@ -293,6 +304,81 @@ describe("payouts", () => {
     expect(email.html).not.toContain("<img");
     expect(email.html).toContain("&lt;img");
     expect(email.text).not.toContain("\nline two");
+  });
+});
+
+describe("a donation", () => {
+  const donation = ALL.DONATION_RECEIVED;
+
+  it("says who gave what, and how far the fundraiser has come", () => {
+    const email = build(donation);
+    expect(email.subject).toBe("KES 1,500 donated to Water for Kajiado");
+    expect(email.text).toContain(
+      'Grace Njeri donated KES 1,500 to "Water for Kajiado".',
+    );
+    expect(email.text).toContain("Donation: KES 1,500");
+    expect(email.text).toContain("Raised so far: KES 21,500 of KES 100,000");
+    expect(email.text).toContain("Date: 12 Nov 2026");
+    expect(email.text).toContain(`${SITE}/fundraiser/jd7abc123`);
+    // A named donor needs no explanation.
+    expect(email.text).not.toContain("chose not to show");
+  });
+
+  it("doesn't name an anonymous donor, and says why", () => {
+    const email = build({
+      ...donation,
+      kind: "DONATION_RECEIVED",
+      donorName: null,
+    });
+    expect(email.text).toContain(
+      'Someone donated KES 1,500 to "Water for Kajiado".',
+    );
+    expect(email.text).toContain("chose not to show their name");
+    expect(email.text).not.toContain("Grace");
+  });
+
+  it("says when it is a monthly donation", () => {
+    const email = build({
+      ...donation,
+      kind: "DONATION_RECEIVED",
+      isMonthly: true,
+    });
+    expect(email.text).toContain("monthly donation");
+    expect(build(donation).text).not.toContain("monthly");
+  });
+
+  it("leaves out the total when it can't be shown in shillings", () => {
+    const email = build({
+      ...donation,
+      kind: "DONATION_RECEIVED",
+      progress: null,
+    });
+    expect(email.text).not.toContain("Raised so far");
+    expect(email.text).toContain("Donation: KES 1,500");
+  });
+
+  it("is the only email that says how to turn it off, and where", () => {
+    const email = build(donation);
+    expect(email.text).toContain(
+      `Turn these emails off: ${SITE}/profile?tab=settings`,
+    );
+    expect(email.html).toContain(`href="${SITE}/profile?tab=settings"`);
+    for (const [kind, data] of Object.entries(ALL)) {
+      if (kind === "DONATION_RECEIVED") continue;
+      expect(build(data).text).not.toContain("Turn these emails off");
+    }
+  });
+
+  it("escapes a donor's name and keeps it on one line", () => {
+    const email = build({
+      ...donation,
+      kind: "DONATION_RECEIVED",
+      donorName: '<img src=x onerror="steal()">\nSecond line',
+    });
+    expect(email.html).not.toContain("<img");
+    expect(email.html).toContain("&lt;img");
+    expect(email.text).not.toContain("\nSecond line");
+    expect(email.subject).not.toMatch(/\n/);
   });
 });
 
