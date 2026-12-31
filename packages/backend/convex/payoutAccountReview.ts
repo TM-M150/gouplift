@@ -18,6 +18,7 @@ import {
   payoutAccountReviewCheckValidator,
   payoutAccountStatusValidator,
 } from "./lib/payoutAccountValidators";
+import { queueNotification } from "./lib/notifications";
 import { getStaffUser, requireStaff } from "./lib/staff";
 
 // Staff side of payout accounts (AML policy 5.5). Nothing here is reachable by
@@ -290,6 +291,11 @@ export const approvePayoutAccount = mutation({
       statusAfter: "VERIFIED",
       note: `${PAYOUT_METHOD_LABELS[account.method]}, ${account.holder === "OWN" ? "own account" : "someone else's account"}`,
     });
+    await queueNotification(ctx, {
+      kind: "PAYOUT_ACCOUNT_VERIFIED",
+      recipients: [account.userId],
+      about: { payoutAccountId: account._id },
+    });
   },
 });
 
@@ -324,6 +330,11 @@ export const rejectPayoutAccount = mutation({
       statusBefore: account.status,
       statusAfter: "REJECTED",
       note: reason,
+    });
+    await queueNotification(ctx, {
+      kind: "PAYOUT_ACCOUNT_REJECTED",
+      recipients: [account.userId],
+      about: { payoutAccountId: account._id },
     });
   },
 });

@@ -47,6 +47,7 @@ import {
 import { DAY_MS, EAT_OFFSET_MS } from "@gouplift/shared/time";
 import { organizationReviewCheckValidator } from "./lib/beneficialOwnerValidators";
 import { isMlro } from "./lib/mlro";
+import { organizationOwnerIds, queueNotification } from "./lib/notifications";
 import {
   anyPepDeclared,
   createOrganizationRiskProfile,
@@ -641,6 +642,11 @@ export const verifyOrganization = mutation({
       statusBefore: org.verificationStatus,
       statusAfter: "VERIFIED",
     });
+    await queueNotification(ctx, {
+      kind: "ORGANIZATION_VERIFIED",
+      recipients: await organizationOwnerIds(ctx, org._id),
+      about: { organizationId: org._id },
+    });
   },
 });
 
@@ -716,6 +722,11 @@ export const rejectOrganization = mutation({
       statusBefore: org.verificationStatus,
       statusAfter: "REJECTED",
       note: reason,
+    });
+    await queueNotification(ctx, {
+      kind: "ORGANIZATION_REJECTED",
+      recipients: await organizationOwnerIds(ctx, org._id),
+      about: { organizationId: org._id },
     });
   },
 });
