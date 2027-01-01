@@ -22,6 +22,8 @@ We collect only what we need for the purposes set out in this policy. What we co
 - Your name, email address, and password. We store your password in a protected form, not as plain text.
 - Optionally, a username, phone number, profile photo, a short bio, your location, your website, and other profile details you choose to add. Anything you add to a public profile can be seen by others.
 - If you sign in with Google, the name, email address, and profile photo that Google shares with us.
+- If you add a phone number, we send a text message with a confirmation code to check that the number is yours. We keep a note of whether it has been confirmed.
+- When you tick the box agreeing to our Terms of Use and Privacy Policy (when you sign up, donate, or start a fundraiser), we record the time and which version of those documents you agreed to. We keep that with your account, donation, or fundraiser.
 
 ### If You Donate
 
@@ -55,6 +57,9 @@ We collect only what we need for the purposes set out in this policy. What we co
 - Your withdrawal requests and what happened to them.
 - When donors comment on your fundraiser, we may email the address on your account to say how many new comments there are, with a link to the page. The email does not include the comments or who wrote them. We send at most one of these emails per fundraiser per day, and none about comments you make yourself. You can turn them off using the link in the email or in the settings on your profile.
 - For each of these emails we keep a record of whether it was sent and a random code that is part of the unsubscribe link, so that the link in an old email keeps working. We also keep a note of when each fundraiser was last emailed about, so that we send no more than one a day.
+- When we decide something about your account, we email the address on it. This covers the verification of your identity, the verification of an organisation you act for, a payout account you add, and each withdrawal request (whether it was approved, not approved, sent, or not sent). These emails say what was decided and link to your account. They never include the reason for a rejection, and a payout account is shown only in part. You cannot turn these emails off while you have an account.
+- When someone donates to your fundraiser, we email the address on your account with the amount, the date, and how much has been raised so far. It shows the name the donor typed, or says that they chose not to show their name. It does not show their email address, phone number, or message. You can turn these emails off under “Email notifications” in the settings on your profile.
+- For each of the emails in the two points above we keep a record of the kind of email, when it was sent, whether it was delivered, and the address it went to.
 
 ### If You Act for an Organisation
 
@@ -87,6 +92,10 @@ We use Vercel Web Analytics and Vercel Speed Insights to count visits and measur
 
 We use Sentry to find out when something on the website breaks. When an error happens, Sentry receives technical details about it: the error message, the address of the page (without anything after a question mark), and your browser and device type. We set it up not to send what you type into forms, your cookies, or your account details, and to remove email addresses and phone numbers from error messages where it finds them. You can read how Sentry handles data at https://sentry.io/privacy/.
 
+### Protection Against Automated Sign-Ups
+
+When you create an account, we use Cloudflare Turnstile to tell people from automated programs. While you fill in the form, it sends Cloudflare technical details, such as your IP address, your browser type, and how your browser makes secure connections. Cloudflare may also use cookies or similar storage to run the check. Cloudflare does this on our behalf, and also uses those details to improve its own detection of automated programs. You can read how Cloudflare handles data at https://www.cloudflare.com/turnstile-privacy-policy/.
+
 ### Location
 
 We do not collect your device’s location. A location you type into your profile or fundraiser is shown as you entered it.
@@ -99,7 +108,7 @@ We may combine information into totals and statistics that do not identify anyon
 
 - **To provide the Services you ask for.** To create your account, let you start a fundraiser, take and record donations, send receipts, and review and pay withdrawals. We do this because it is necessary to carry out our agreement with you.
 - **To meet our legal duties.** To verify identity, prevent fraud, money laundering, and terrorist financing, keep records, and respond to lawful requests from authorities.
-- **To keep the Services safe and working.** To prevent abuse, fix problems, and understand how the Services are used so that we can improve them. We do this because it is in our legitimate interests, and yours, to have a secure and reliable service.
+- **To keep the Services safe and working.** To prevent abuse, tell people from automated programs when they sign up, fix problems, and understand how the Services are used so that we can improve them. We do this because it is in our legitimate interests, and yours, to have a secure and reliable service.
 - **To contact you.** About your account, your donations, your fundraisers, and your withdrawals, to tell you about updates on fundraisers you have given to and about comments on your own fundraisers (you can unsubscribe from both at any time), and, if you have signed up, to send you our newsletter.
 - **Where you have chosen it.** For example, if you sign up for the newsletter or write a testimonial. You can withdraw your consent at any time.
 
@@ -119,7 +128,7 @@ We share Personal Data only where it is needed for the purposes above.
 
 - **Payment partners.** SasaPay and Paystack process payments in Kenyan shillings (M-Pesa, Airtel Money, card, and SasaPay wallet) and PayPal processes payments in US dollars. They receive the details needed to take and record the payment, and they handle them under their own privacy policies.
 - **Organisations.** We do not publish your donation message. If you donate to a fundraiser that belongs to a verified organisation that has set up notifications, we tell that organisation the amount and the date and, unless you chose to give anonymously, your name and your message. We do not give it your email address or your phone number.
-- **Service providers.** Companies that help us run the Services, only for that purpose and under their own obligations to protect the data: hosting and database services (Convex and Vercel), email delivery (Resend), sign-in (Google), website analytics (Vercel), and error monitoring (Sentry).
+- **Service providers.** Companies that help us run the Services, only for that purpose and under their own obligations to protect the data: hosting and database services (Convex and Vercel), email delivery (Resend), text messages for confirmation codes (Africa’s Talking), the check on our sign-up page (Cloudflare), sign-in (Google), website analytics (Vercel), and error monitoring (Sentry).
 - **Our team.** Access to verification documents is limited to the members of our team who review them, and their reviews are recorded.
 - **Authorities and legal requirements.** We may release Personal Data when legally required or when we reasonably believe disclosure is necessary to (i) meet a legal duty, (ii) safeguard Go-Uplift LTD’s rights or property, (iii) respond to urgent threats to users or public safety, or (iv) protect against legal liability.
 - **Business transfers.** If Go-Uplift LTD buys or sells a business or assets, or is involved in a merger, restructuring, or similar transaction, Personal Data may be included among the assets transferred.
@@ -132,8 +141,9 @@ Some of the providers above store or process Personal Data in other countries, w
 
 We keep Personal Data only for as long as we need it for the purposes in this policy.
 
-- Account and fundraiser information: while your account is open, and for a reasonable time afterwards.
-- Verification, risk, and payout records: for as long as the law requires, which can be several years after you stop using the Services.
+- Account and fundraiser information: while your account is open. If you ask us to delete your account, we delete or anonymise what we do not have to keep within 30 days.
+- Verification, risk, payout, and donation records (identity documents, checks, withdrawals, receipts, and payment references): seven years after your last activity on the Services, in line with Kenya’s anti-money laundering record-keeping rules. After that we delete them or make them anonymous.
+- Records of your agreement to our Terms of Use and Privacy Policy: for as long as we keep the account, donation, or fundraiser they belong to.
 - Newsletter sign-ups: until you ask us to remove you.
 - Comments on fundraisers, and reports about them: for as long as we need them to show the comment and to deal with reports and complaints.
 - The private comment link in a receipt: for as long as we keep the record of that receipt.
@@ -150,7 +160,10 @@ Under the Data Protection Act you have the right to:
 - ask for access to the Personal Data we hold about you;
 - object to us processing all or part of your Personal Data;
 - ask us to correct Personal Data that is false or misleading; and
-- ask us to delete Personal Data that is false or misleading, and other Personal Data we no longer need.
+- ask us to delete Personal Data that is false or misleading, and other Personal Data we no longer need;
+- ask us to restrict how we use your Personal Data, for example while we check that it is accurate;
+- receive the Personal Data you gave us in a structured, commonly used, machine-readable format, and ask us to pass it to another organisation where that is technically possible; and
+- not be subject to a decision made only by a computer that significantly affects you (see “Automated Checks” above).
 
 You can also withdraw any consent you have given us, for example to receive our newsletter or to show your testimonial, and you can object to update emails about a fundraiser, or to emails about comments on your own fundraisers, at any time using the link in the email.
 
@@ -182,7 +195,7 @@ You can sign in to the Services with your Google account. When you do, Google sh
 
 We take reasonable steps to protect Personal Data against loss, misuse, unauthorised access or disclosure, alteration, and destruction. These include encrypted connections to the Services, storing passwords in a protected form, limiting who on our team can see verification documents and recording their reviews, and limiting repeated attempts. Nevertheless, no transmission over the internet or by email can be guaranteed to be entirely secure or free from errors. Email correspondence in particular may not be secure, so please consider carefully what Personal Data you send to us by email.
 
-If a security incident affects your Personal Data and is likely to put you at risk, we will tell you and the Data Protection Commissioner, as the law requires.
+If a security incident affects your Personal Data and is likely to put you at risk, we will tell the Data Commissioner within 72 hours of becoming aware of it, and we will tell you in writing without undue delay.
 
 ## Exclusions
 
