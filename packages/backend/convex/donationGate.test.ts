@@ -314,6 +314,7 @@ describe("starting checkout for a closed fundraiser", () => {
         isAnonymous: false,
         donorEmail: "donor@example.test",
         origin: "http://localhost:3000",
+        acceptedLegal: true,
       }),
     ).rejects.toThrow(DONATIONS_CLOSED_MESSAGE);
 
@@ -341,6 +342,7 @@ describe("starting checkout for a closed fundraiser", () => {
         isAnonymous: false,
         donorEmail: "donor@example.test",
         origin: "http://localhost:3000",
+        acceptedLegal: true,
       }),
     ).rejects.toThrow(DONATIONS_CLOSED_MESSAGE);
 
@@ -361,6 +363,7 @@ describe("starting checkout for a closed fundraiser", () => {
         isAnonymous: false,
         donorEmail: "donor@example.test",
         origin: "http://localhost:3000",
+        acceptedLegal: true,
       }),
     ).rejects.toThrow(DONATIONS_CLOSED_MESSAGE);
   });

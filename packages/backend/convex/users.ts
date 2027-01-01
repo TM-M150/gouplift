@@ -3,6 +3,7 @@ import { mutation, query, type MutationCtx } from "./_generated/server";
 import { authComponent } from "./auth";
 import { claimRegisteredImage, deleteStoredImage } from "./lib/profileImages";
 import { getCurrentUserDoc } from "./lib/staff";
+import { LEGAL_VERSION } from "@gouplift/shared/legal";
 import { profileSchema } from "@gouplift/shared/validations/profile";
 
 export const getCurrentUser = query({
@@ -204,6 +205,39 @@ export const setDonationEmails = mutation({
   args: { enabled: v.boolean() },
   returns: v.null(),
   handler: (ctx, args) => saveEmailChoice(ctx, "donationEmails", args.enabled),
+});
+
+/**
+ * Records that the person ticked the box agreeing to the Terms of Use and
+ * Privacy Policy when they signed up. The page calls this once they are signed
+ * in. Accepting the version already on record again changes nothing, so the
+ * first time stays the first time.
+ */
+export const acceptLegal = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const authUser = await authComponent.safeGetAuthUser(ctx);
+    if (!authUser) {
+      throw new ConvexError("You must be signed in.");
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_authUserId", (q) => q.eq("authUserId", authUser._id))
+      .unique();
+    if (!user) throw new ConvexError("Profile not found");
+
+    if (user.legalAcceptedVersion === LEGAL_VERSION) return null;
+
+    const now = Date.now();
+    await ctx.db.patch(user._id, {
+      legalAcceptedAt: now,
+      legalAcceptedVersion: LEGAL_VERSION,
+      updatedAt: now,
+    });
+    return null;
+  },
 });
 
 export const getUserById = query({

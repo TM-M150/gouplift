@@ -140,6 +140,7 @@ const donate = (
     donorEmail: "donor@example.test",
     donorPhone: "+254712345678",
     origin: ORIGIN,
+    acceptedLegal: true,
     ...overrides,
   });
 
@@ -268,6 +269,7 @@ describe("starting a Paystack payment", () => {
         isAnonymous: false,
         donorEmail: "other@example.test",
         origin: ORIGIN,
+        acceptedLegal: true,
       });
 
     const rows = await donationRows(t);

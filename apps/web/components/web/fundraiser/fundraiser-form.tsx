@@ -73,6 +73,9 @@ import {
 import { signInHref, signUpHref } from "@gouplift/shared/safe-redirect";
 import { verifyPhoneHref } from "@gouplift/shared/verify-phone";
 import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "@gouplift/shared/phone";
+import { LEGAL_ACCEPT_REQUIRED_MESSAGE } from "@gouplift/shared/legal";
+import { LegalAgreementBox } from "@/components/web/legal/legal-agreement-box";
+import { focusFieldElement } from "@/components/web/focus-field";
 
 const OTHER_ORGANIZATION = "OTHER";
 
@@ -263,6 +266,14 @@ function FundraiserFormBody({
   const coverChoice = React.useRef(0);
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
+  // The Terms and Privacy box on the last question. It starts empty each time
+  // the form opens, and is asked for again for every fundraiser.
+  const [acceptedLegal, setAcceptedLegal] = React.useState(false);
+  const [legalError, setLegalError] = React.useState<string | null>(null);
+  // Which question is showing, so the box appears with the last one.
+  const [currentItem, setCurrentItem] = React.useState<string>(
+    draft ? resumeItem(draft, signedIn) : "location",
+  );
   // Read once, so the suggested date and the allowed range don't shift while
   // the form is open.
   const [openedAt] = React.useState(() => Date.now());
@@ -490,6 +501,12 @@ function FundraiserFormBody({
       return;
     }
 
+    if (!acceptedLegal) {
+      setLegalError(LEGAL_ACCEPT_REQUIRED_MESSAGE);
+      focusFieldElement("fundraiser-legal");
+      return;
+    }
+
     setSubmitting(true);
     try {
       let coverImageStorageId: Id<"_storage"> | undefined;
@@ -515,6 +532,7 @@ function FundraiserFormBody({
         location: parsed.data.location,
         country: parsed.data.country,
         coverImageStorageId,
+        acceptedLegal: true,
       });
 
       // Published: the answers kept for it aren't needed any more.
@@ -572,7 +590,10 @@ function FundraiserFormBody({
         onSubmit={handleSubmit}
         onChange={readAnswers}
         defaultItem={draft ? resumeItem(draft, signedIn) : undefined}
-        onItemChange={showFormTop}
+        onItemChange={(item) => {
+          setCurrentItem(item);
+          showFormTop();
+        }}
         className="flex scroll-mt-24 flex-col gap-0 py-2 sm:p-8 lg:p-10"
       >
         <QuestionnaireProgress
@@ -988,6 +1009,21 @@ function FundraiserFormBody({
             <QuestionnaireError />
           </QuestionnaireItem>
         </div>
+
+        {/* Only once signed in: a visitor agrees on the sign-up page, and then
+            comes back here. */}
+        {signedIn && currentItem === "story" && (
+          <LegalAgreementBox
+            id="fundraiser-legal"
+            className="mb-4"
+            checked={acceptedLegal}
+            onCheckedChange={(checked) => {
+              setAcceptedLegal(checked);
+              if (checked) setLegalError(null);
+            }}
+            error={legalError}
+          />
+        )}
 
         {formError && (
           <div className="mb-4">

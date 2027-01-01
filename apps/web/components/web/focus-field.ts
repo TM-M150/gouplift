@@ -9,10 +9,11 @@ export function focusFieldElement(id: string) {
   if (!element) return;
   let target: HTMLElement | null | undefined;
   if (element.matches("input[aria-hidden=true]")) {
-    // A checkbox's id sits on a hidden input. The box itself is beside it.
-    target = element
-      .closest("label")
-      ?.querySelector<HTMLElement>("[role=checkbox]");
+    // A checkbox's id sits on a hidden input. The box itself is beside it:
+    // inside the same label, or next to it when the label is a separate one.
+    target =
+      element.closest("label")?.querySelector<HTMLElement>("[role=checkbox]") ??
+      element.parentElement?.querySelector<HTMLElement>("[role=checkbox]");
   } else if (element.matches("input, textarea, button, select")) {
     target = element;
   } else {

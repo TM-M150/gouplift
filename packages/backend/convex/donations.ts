@@ -13,6 +13,7 @@ import { authComponent } from "./auth";
 import { PLATFORM_FEE_RATE } from "@gouplift/shared/constants/platform-fee";
 import { resolveReturnOrigin } from "./lib/constants";
 import { assertAcceptsDonations } from "./lib/donationGate";
+import { legalAcceptance, requireLegalAcceptance } from "./lib/legal";
 import {
   clientDonationSourceValidator,
   donationSourceValidator,
@@ -179,11 +180,17 @@ export const startDonationCheckout = action({
     origin: v.string(),
     // Attribution only. Omit for a normal GoUplift checkout.
     source: v.optional(clientDonationSourceValidator),
+    // The donor ticked the box agreeing to the Terms of Use and Privacy Policy.
+    // Optional only so a page open before this existed gets a clear message,
+    // not a validation error; the checkout refuses anything but true.
+    acceptedLegal: v.optional(v.boolean()),
   },
   handler: async (
     ctx,
     args,
   ): Promise<{ donationId: Id<"donations">; checkoutUrl: string }> => {
+    requireLegalAcceptance(args.acceptedLegal);
+
     if (args.grossAmount <= 0) {
       throw new Error("Donation amount must be greater than 0.");
     }
@@ -229,6 +236,7 @@ export const startDonationCheckout = action({
         donorEmail: args.donorEmail,
         donorPhone: args.donorPhone,
         source: args.source,
+        acceptedLegal: true,
       },
     );
 
@@ -357,6 +365,9 @@ export const createPendingDonation = internalMutation({
     // before the checkout call returns can still find it. It also marks the
     // donation as a Paystack one.
     paystackReference: v.optional(v.string()),
+    // Set by the checkouts once they have checked the donor's tick; this only
+    // writes down when. It is never taken from the donor's own request.
+    acceptedLegal: v.optional(v.boolean()),
     // paymentMethod is NOT collected here — with the hosted Checkout API,
     // the donor picks their method on SasaPay's page, so it's only known
     // once the callback reports it. See markDonationCompleted below.
@@ -390,6 +401,7 @@ export const createPendingDonation = internalMutation({
       currency: args.currency,
       message: args.message,
       source: args.source,
+      ...(args.acceptedLegal === true ? legalAcceptance(now) : {}),
       ...(args.paystackReference !== undefined
         ? {
             provider: "PAYSTACK" as const,

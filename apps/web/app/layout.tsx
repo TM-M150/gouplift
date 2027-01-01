@@ -14,6 +14,7 @@ import {
 import { ConvexClientProvider } from "@/components/providers/convex-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthNoticeToast } from "@/components/web/auth-notice-toast";
+import { LegalAgreementRecorder } from "@/components/web/legal/legal-agreement-recorder";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -80,6 +81,7 @@ export default function RootLayout({
             mobileOffset={{ bottom: 88, left: 16, right: 16 }}
           />
           <AuthNoticeToast />
+          <LegalAgreementRecorder />
           <Analytics />
           <SpeedInsights />
         </ConvexClientProvider>

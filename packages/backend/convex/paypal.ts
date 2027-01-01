@@ -14,6 +14,7 @@ import { getUsdToKesRate } from "./lib/fx";
 import { PLATFORM_FEE_RATE } from "@gouplift/shared/constants/platform-fee";
 import { resolveReturnOrigin } from "./lib/constants";
 import { assertAcceptsDonations } from "./lib/donationGate";
+import { legalAcceptance, requireLegalAcceptance } from "./lib/legal";
 import {
   clientDonationSourceValidator,
   donationSourceValidator,
@@ -77,6 +78,9 @@ export const createPendingPayPalDonation = internalMutation({
     platformFeeRate: v.number(),
     message: v.optional(v.string()),
     source: v.optional(donationSourceValidator),
+    // Set by the checkout once it has checked the donor's tick; see
+    // createPendingDonation.
+    acceptedLegal: v.optional(v.boolean()),
   },
   returns: v.id("donations"),
   handler: async (ctx, args) => {
@@ -98,6 +102,7 @@ export const createPendingPayPalDonation = internalMutation({
       netAmount: args.netAmountKes,
       message: args.message,
       source: args.source,
+      ...(args.acceptedLegal === true ? legalAcceptance(Date.now()) : {}),
       currency: "KES",
       provider: "PAYPAL",
       paymentMethod: "PAYPAL",
@@ -125,6 +130,8 @@ export const startPayPalCheckout = action({
     origin: v.string(), // window.location.origin from the client
     // Attribution only. Omit for a normal GoUplift checkout.
     source: v.optional(clientDonationSourceValidator),
+    // Ticked by the donor; see startDonationCheckout.
+    acceptedLegal: v.optional(v.boolean()),
   },
   returns: v.object({
     checkoutUrl: v.string(),
@@ -134,6 +141,8 @@ export const startPayPalCheckout = action({
     ctx,
     args,
   ): Promise<{ checkoutUrl: string; donationId: Id<"donations"> }> => {
+    requireLegalAcceptance(args.acceptedLegal);
+
     if (args.amountUsd <= 0) {
       throw new Error("Donation amount must be greater than 0.");
     }
@@ -188,6 +197,7 @@ export const startPayPalCheckout = action({
         platformFeeRate: PLATFORM_FEE_RATE,
         message: args.message,
         source: args.source,
+        acceptedLegal: true,
       },
     );
 

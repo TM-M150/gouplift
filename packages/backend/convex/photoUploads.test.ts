@@ -114,6 +114,7 @@ const newFundraiser = (overrides: Record<string, unknown> = {}) => ({
   goalAmount: 100000,
   currency: "KES",
   endDate: Date.now() + 30 * DAY,
+  acceptedLegal: true,
   ...overrides,
 });
 

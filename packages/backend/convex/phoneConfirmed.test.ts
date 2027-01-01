@@ -51,6 +51,7 @@ const newFundraiser = () => ({
   goalAmount: 100000,
   currency: "KES",
   endDate: Date.now() + 30 * DAY,
+  acceptedLegal: true,
 });
 
 describe("the rule", () => {

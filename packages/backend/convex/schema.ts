@@ -68,6 +68,12 @@ export default defineSchema({
     // The same for an email each time someone donates to their fundraisers (or
     // to one of the organizations they own). Unset means yes.
     donationEmails: v.optional(v.boolean()),
+    // When the person last ticked the box agreeing to the Terms of Use and
+    // Privacy Policy, and which version of them it was (LEGAL_VERSION in
+    // packages/shared/src/legal.ts). Unset for accounts made before the box
+    // existed and for Google sign-ins that never went through it.
+    legalAcceptedAt: v.optional(v.number()),
+    legalAcceptedVersion: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -158,6 +164,11 @@ export default defineSchema({
     updatesCount: v.optional(v.number()),
     // How many of its comments are PUBLISHED.
     commentsCount: v.optional(v.number()),
+    // The organizer ticked the box agreeing to the Terms of Use and Privacy
+    // Policy when starting this fundraiser: when, and which version. Missing on
+    // fundraisers made before the box existed.
+    legalAcceptedAt: v.optional(v.number()),
+    legalVersion: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -207,6 +218,12 @@ export default defineSchema({
     // Where the donation was started. Missing on every donation made before
     // this field existed, and treated as "WEB".
     source: v.optional(donationSourceValidator),
+
+    // The donor ticked the box agreeing to the Terms of Use and Privacy Policy
+    // before paying: when, and which version. Missing on donations made before
+    // the box existed.
+    legalAcceptedAt: v.optional(v.number()),
+    legalVersion: v.optional(v.string()),
 
     platformFeeRate: v.number(),
     platformFeeAmount: v.number(),
