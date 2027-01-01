@@ -4,10 +4,10 @@
 // should agree to again; the pages read LEGAL_UPDATED, so they follow.
 
 /** Saved with every acceptance, so we can show which text was agreed to. */
-export const LEGAL_VERSION = "2026-12-27";
+export const LEGAL_VERSION = "2027-01-01";
 
 /** The same date as the pages show it. */
-export const LEGAL_UPDATED = "27 December 2026";
+export const LEGAL_UPDATED = "1 January 2027";
 
 /** What the Convex functions say when the box wasn't ticked. */
 export const LEGAL_ACCEPT_REQUIRED_MESSAGE =
