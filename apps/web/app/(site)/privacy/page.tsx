@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LEGAL_UPDATED } from "@gouplift/shared/legal";
 import { LegalDocument } from "@/components/web/info/legal-document";
 
 export const metadata: Metadata = {
@@ -45,7 +46,7 @@ export default function PrivacyPolicyPage() {
     <LegalDocument
       file="privacy.md"
       title="Privacy Policy"
-      updated="27 December 2026"
+      updated={LEGAL_UPDATED}
     />
   );
 }

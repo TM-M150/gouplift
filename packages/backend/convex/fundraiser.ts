@@ -3,7 +3,9 @@ import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { authComponent } from "./auth";
+import { legalAcceptance, requireLegalAcceptance } from "./lib/legal";
 import { requireConfirmedPhone } from "./lib/phoneConfirmed";
+import { LEGAL_VERSION } from "@gouplift/shared/legal";
 import {
   fundraiserSchema,
   fundraiserUpdateSchema,
@@ -58,6 +60,10 @@ export const createFundraiser = mutation({
     country: v.optional(v.string()),
     location: v.optional(v.string()),
     commentsEnabled: v.optional(v.boolean()),
+    // The organizer ticked the box agreeing to the Terms of Use and Privacy
+    // Policy, which includes promising they may share the story and photos.
+    // Ticked again for each fundraiser, so each one has its own record.
+    acceptedLegal: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const authUser = await authComponent.safeGetAuthUser(ctx);
@@ -66,6 +72,7 @@ export const createFundraiser = mutation({
     }
     // Starting a fundraiser needs a phone number the person has confirmed.
     requireConfirmedPhone(authUser);
+    requireLegalAcceptance(args.acceptedLegal);
 
     const user = await ctx.db
       .query("users")
@@ -169,7 +176,17 @@ export const createFundraiser = mutation({
       commentsEnabled: args.commentsEnabled ?? true,
       startDate: args.startDate,
       endDate: args.endDate,
+      ...legalAcceptance(now),
       createdAt: now,
+      updatedAt: now,
+    });
+
+    // Also on the person, so the account shows they agreed, even if they came
+    // in by a path that skipped the sign-up box (an older account, or Google
+    // from the sign-in page).
+    await ctx.db.patch(user._id, {
+      legalAcceptedAt: now,
+      legalAcceptedVersion: LEGAL_VERSION,
       updatedAt: now,
     });
 

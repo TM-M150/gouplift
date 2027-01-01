@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LEGAL_ACCEPT_SIGN_UP_MESSAGE } from "../legal";
 import { SIGN_IN_IDENTIFIER_MESSAGE, parseSignInIdentifier } from "../phone";
 
 export const signUpSchema = z
@@ -30,6 +31,10 @@ export const signUpSchema = z
       .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
       .regex(/[0-9]/, "Password must contain at least one number"),
     confirmPassword: z.string().min(1, "Please confirm your password"),
+    // Ticked by the person, never by default.
+    acceptedLegal: z
+      .boolean()
+      .refine((accepted) => accepted, LEGAL_ACCEPT_SIGN_UP_MESSAGE),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",

@@ -20,6 +20,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
+import { LegalAgreementBox } from "@/components/web/legal/legal-agreement-box";
+import { focusFieldElement } from "@/components/web/focus-field";
+import { LEGAL_ACCEPT_REQUIRED_MESSAGE } from "@gouplift/shared/legal";
 import {
   MAX_DONOR_NAME_LENGTH,
   publicDonorName,
@@ -81,6 +84,9 @@ export function DonateDialog({
   const [email, setEmail] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [isAnonymous, setIsAnonymous] = React.useState(false);
+  // Starts empty and is never filled in for the donor: the tick is theirs.
+  const [acceptedLegal, setAcceptedLegal] = React.useState(false);
+  const [legalError, setLegalError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -113,6 +119,11 @@ export function DonateDialog({
       setError("Enter an email address for your receipt.");
       return;
     }
+    if (!acceptedLegal) {
+      setLegalError(LEGAL_ACCEPT_REQUIRED_MESSAGE);
+      focusFieldElement("donate-legal");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -132,6 +143,7 @@ export function DonateDialog({
           isAnonymous,
           origin: window.location.origin,
           source,
+          acceptedLegal: true,
         });
         checkoutUrl = result.checkoutUrl;
       } else {
@@ -144,6 +156,7 @@ export function DonateDialog({
           isAnonymous,
           origin: window.location.origin,
           source,
+          acceptedLegal: true,
         });
         checkoutUrl = result.checkoutUrl;
       }
@@ -349,6 +362,16 @@ export function DonateDialog({
               </div>
             </div>
           </details>
+
+          <LegalAgreementBox
+            id="donate-legal"
+            checked={acceptedLegal}
+            onCheckedChange={(checked) => {
+              setAcceptedLegal(checked);
+              if (checked) setLegalError(null);
+            }}
+            error={legalError}
+          />
 
           {error && (
             <p role="alert" className="text-sm text-destructive">

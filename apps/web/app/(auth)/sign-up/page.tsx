@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -25,6 +25,12 @@ import {
   safeNextPath,
   signInHref,
 } from "@gouplift/shared/safe-redirect";
+import { LegalAgreementBox } from "@/components/web/legal/legal-agreement-box";
+import { LEGAL_ACCEPT_SIGN_UP_MESSAGE } from "@gouplift/shared/legal";
+import {
+  forgetLegalAgreement,
+  rememberLegalAgreement,
+} from "@/lib/legal-agreement";
 import { FORM_PATH } from "@/lib/fundraiser-draft";
 import { useKeptFundraiserDraft } from "@/components/web/fundraiser/use-kept-fundraiser-draft";
 
@@ -49,7 +55,12 @@ function SignupForm() {
 
   const {
     register,
+    control,
     handleSubmit,
+    getValues,
+    setError,
+    clearErrors,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
@@ -60,6 +71,7 @@ function SignupForm() {
       email: "",
       password: "",
       confirmPassword: "",
+      acceptedLegal: false,
     },
   });
 
@@ -78,6 +90,9 @@ function SignupForm() {
       .filter(Boolean)
       .join(" ");
 
+    // Noted before the call, because the account is signed in the moment it
+    // exists; the recorder tells the server once that is so.
+    rememberLegalAgreement();
     const { error } = await authClient.signUp.email({
       email: data.email,
       password: data.password,
@@ -87,6 +102,7 @@ function SignupForm() {
     });
 
     if (error) {
+      forgetLegalAgreement();
       const errorMsg = error.message || "Failed to create account.";
       setServerError(errorMsg);
       toast.error("Sign up failed", { description: errorMsg });
@@ -169,6 +185,24 @@ function SignupForm() {
           error={errors.confirmPassword?.message}
         />
 
+        <Controller
+          control={control}
+          name="acceptedLegal"
+          render={({ field, fieldState }) => (
+            <LegalAgreementBox
+              id="acceptedLegal"
+              ref={field.ref}
+              checked={field.value}
+              onCheckedChange={(checked) => {
+                field.onChange(checked);
+                // An error set by the Google button isn't cleared by a change.
+                if (checked) clearErrors("acceptedLegal");
+              }}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+
         <Turnstile
           siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
           onSuccess={setTurnstileToken}
@@ -183,14 +217,24 @@ function SignupForm() {
       <OrDivider />
 
       <GoogleButton
-        onClick={() =>
-          authClient.signIn.social({
+        onClick={() => {
+          // Google makes the account too, so it needs the same agreement.
+          if (!getValues("acceptedLegal")) {
+            setError("acceptedLegal", {
+              type: "manual",
+              message: LEGAL_ACCEPT_SIGN_UP_MESSAGE,
+            });
+            setFocus("acceptedLegal");
+            return;
+          }
+          rememberLegalAgreement();
+          void authClient.signIn.social({
             provider: "google",
             callbackURL: next,
             // Google errors are explained on the sign-in page.
             errorCallbackURL: signInHref(requestedNext),
-          })
-        }
+          });
+        }}
       />
 
       <div className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
@@ -202,17 +246,6 @@ function SignupForm() {
           >
             Sign in
           </Link>
-        </p>
-        <p className="text-[0.8125rem] leading-relaxed">
-          By continuing, you agree to our{" "}
-          <Link href="/terms" className="underline underline-offset-4">
-            Terms of Use
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="underline underline-offset-4">
-            Privacy Policy
-          </Link>
-          .
         </p>
       </div>
     </div>

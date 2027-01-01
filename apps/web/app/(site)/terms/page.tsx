@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LEGAL_UPDATED } from "@gouplift/shared/legal";
 import { LegalDocument } from "@/components/web/info/legal-document";
 
 export const metadata: Metadata = {
@@ -44,7 +45,7 @@ export default function TermsOfServicePage() {
     <LegalDocument
       file="terms.md"
       title="Terms of Use"
-      updated="27 December 2026"
+      updated={LEGAL_UPDATED}
     />
   );
 }

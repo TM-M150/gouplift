@@ -330,6 +330,7 @@ describe("starting fundraisers under a suspended organization", () => {
     goalAmount: 50000,
     currency: "KES",
     endDate: NOW + 30 * DAY,
+    acceptedLegal: true,
   });
 
   it("is refused, with a reason it can act on", async () => {

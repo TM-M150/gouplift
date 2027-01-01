@@ -11,6 +11,7 @@ import { authComponent } from "./auth";
 import { roundMoney } from "@gouplift/shared/payouts";
 import { resolveReturnOrigin } from "./lib/constants";
 import { clientDonationSourceValidator } from "./lib/donationSource";
+import { requireLegalAcceptance } from "./lib/legal";
 import {
   PaystackNotConfiguredError,
   getPaystackConfig,
@@ -57,6 +58,8 @@ export const startPaystackCheckout = action({
     origin: v.string(),
     // Attribution only. Omit for a normal GoUplift checkout.
     source: v.optional(clientDonationSourceValidator),
+    // Ticked by the donor; see startDonationCheckout.
+    acceptedLegal: v.optional(v.boolean()),
   },
   returns: v.object({
     donationId: v.id("donations"),
@@ -66,6 +69,8 @@ export const startPaystackCheckout = action({
     ctx,
     args,
   ): Promise<{ donationId: Id<"donations">; checkoutUrl: string }> => {
+    requireLegalAcceptance(args.acceptedLegal);
+
     // Paystack counts whole cents, so the donation is for exactly what it will
     // be asked to charge.
     const grossAmount = roundMoney(args.grossAmount);
@@ -141,6 +146,7 @@ export const startPaystackCheckout = action({
         donorEmail,
         donorPhone: args.donorPhone,
         source: args.source,
+        acceptedLegal: true,
         paystackReference: reference,
       },
     );

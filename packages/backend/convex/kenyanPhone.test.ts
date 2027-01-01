@@ -103,6 +103,7 @@ describe("the sign-up and sign-in forms", () => {
     email: "wanjiru@example.test",
     password: "Sup3rsecret",
     confirmPassword: "Sup3rsecret",
+    acceptedLegal: true,
   };
 
   it("sign-up asks for no phone number: it is confirmed later, with a code", () => {
