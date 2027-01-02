@@ -82,7 +82,6 @@ import type * as lib_slug from "../lib/slug.js";
 import type * as lib_sms from "../lib/sms.js";
 import type * as lib_staff from "../lib/staff.js";
 import type * as lib_systemAlerts from "../lib/systemAlerts.js";
-import type * as lib_turnstile from "../lib/turnstile.js";
 import type * as lib_updateEmail from "../lib/updateEmail.js";
 import type * as lib_updateOptOuts from "../lib/updateOptOuts.js";
 import type * as lib_verificationEmail from "../lib/verificationEmail.js";
@@ -204,7 +203,6 @@ declare const fullApi: ApiFromModules<{
   "lib/sms": typeof lib_sms;
   "lib/staff": typeof lib_staff;
   "lib/systemAlerts": typeof lib_systemAlerts;
-  "lib/turnstile": typeof lib_turnstile;
   "lib/updateEmail": typeof lib_updateEmail;
   "lib/updateOptOuts": typeof lib_updateOptOuts;
   "lib/verificationEmail": typeof lib_verificationEmail;

@@ -26,6 +26,7 @@ import {
   signInHref,
 } from "@gouplift/shared/safe-redirect";
 import { LegalAgreementBox } from "@/components/web/legal/legal-agreement-box";
+import { CAPTCHA_RESPONSE_HEADER } from "@gouplift/shared/captcha";
 import { LEGAL_ACCEPT_SIGN_UP_MESSAGE } from "@gouplift/shared/legal";
 import {
   forgetLegalAgreement,
@@ -46,6 +47,8 @@ function toProperCase(str: string): string {
 function SignupForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  // Bumped to put a new check on the page (see below).
+  const [turnstileRound, setTurnstileRound] = useState(0);
   const router = useRouter();
   // Where to go afterwards: the page that sent them here, if it was one of ours.
   const requestedNext = useSearchParams().get("next");
@@ -99,7 +102,14 @@ function SignupForm() {
       name: fullName,
       // Where the link in the confirmation email lands.
       callbackURL: confirmationCallbackURL(requestedNext),
+      // The server checks this with Cloudflare before it makes the account.
+      fetchOptions: { headers: { [CAPTCHA_RESPONSE_HEADER]: turnstileToken } },
     });
+
+    // A token works once, whatever happened to the sign-up, so the next try
+    // needs a fresh one: a new key makes a new check.
+    setTurnstileToken(null);
+    setTurnstileRound((round) => round + 1);
 
     if (error) {
       forgetLegalAgreement();
@@ -204,6 +214,7 @@ function SignupForm() {
         />
 
         <Turnstile
+          key={turnstileRound}
           siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
           onSuccess={setTurnstileToken}
           onExpire={() => setTurnstileToken(null)}

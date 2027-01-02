@@ -11,6 +11,7 @@ import authConfig from "./auth.config";
 import { EMAIL_FROM, replyToField, sendEmail } from "./lib/email";
 import { emailConfirmationOptions } from "./lib/emailConfirmation";
 import { createSignInRules } from "./lib/signInRules";
+import { signUpCaptcha } from "./lib/signUpCaptcha";
 import { sendSms } from "./lib/sms";
 import {
   PASSWORD_RESET_LINK_LIFETIME,
@@ -255,6 +256,6 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
       },
     },
 
-    plugins: [rules.phonePlugin, convex({ authConfig })],
+    plugins: [rules.phonePlugin, signUpCaptcha(), convex({ authConfig })],
   });
 };
