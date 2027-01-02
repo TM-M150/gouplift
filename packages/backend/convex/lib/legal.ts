@@ -2,6 +2,8 @@ import { ConvexError } from "convex/values";
 import {
   LEGAL_ACCEPT_REQUIRED_MESSAGE,
   LEGAL_VERSION,
+  OTHERS_CONSENT_REQUIRED_MESSAGE,
+  needsOthersConsent,
 } from "@gouplift/shared/legal";
 
 /**
@@ -25,4 +27,19 @@ export function legalAcceptance(now: number): {
   legalVersion: string;
 } {
   return { legalAcceptedAt: now, legalVersion: LEGAL_VERSION };
+}
+
+/**
+ * For a fundraiser for someone else, turns the organizer away unless they
+ * confirmed they have that person's consent. Any other kind of fundraiser needs
+ * no confirmation. Like the Terms box, the page asks but this is the check that
+ * counts.
+ */
+export function requireOthersConsent(
+  beneficiaryType: string,
+  confirmed: boolean | undefined,
+): void {
+  if (needsOthersConsent(beneficiaryType) && confirmed !== true) {
+    throw new ConvexError(OTHERS_CONSENT_REQUIRED_MESSAGE);
+  }
 }

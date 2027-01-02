@@ -73,8 +73,13 @@ import {
 import { signInHref, signUpHref } from "@gouplift/shared/safe-redirect";
 import { verifyPhoneHref } from "@gouplift/shared/verify-phone";
 import { FUNDRAISER_NEEDS_PHONE_MESSAGE } from "@gouplift/shared/phone";
-import { LEGAL_ACCEPT_REQUIRED_MESSAGE } from "@gouplift/shared/legal";
+import {
+  LEGAL_ACCEPT_REQUIRED_MESSAGE,
+  OTHERS_CONSENT_REQUIRED_MESSAGE,
+  needsOthersConsent,
+} from "@gouplift/shared/legal";
 import { LegalAgreementBox } from "@/components/web/legal/legal-agreement-box";
+import { OthersConsentBox } from "@/components/web/legal/others-consent-box";
 import { focusFieldElement } from "@/components/web/focus-field";
 
 const OTHER_ORGANIZATION = "OTHER";
@@ -270,6 +275,11 @@ function FundraiserFormBody({
   // the form opens, and is asked for again for every fundraiser.
   const [acceptedLegal, setAcceptedLegal] = React.useState(false);
   const [legalError, setLegalError] = React.useState<string | null>(null);
+  // The same for raising money for another person: their consent. Empty each
+  // time, and not kept with the draft.
+  const [confirmedOthersConsent, setConfirmedOthersConsent] =
+    React.useState(false);
+  const [consentError, setConsentError] = React.useState<string | null>(null);
   // Which question is showing, so the box appears with the last one.
   const [currentItem, setCurrentItem] = React.useState<string>(
     draft ? resumeItem(draft, signedIn) : "location",
@@ -501,9 +511,15 @@ function FundraiserFormBody({
       return;
     }
 
-    if (!acceptedLegal) {
-      setLegalError(LEGAL_ACCEPT_REQUIRED_MESSAGE);
-      focusFieldElement("fundraiser-legal");
+    const needsConsent = needsOthersConsent(parsed.data.beneficiaryType);
+    const consentMissing = needsConsent && !confirmedOthersConsent;
+    if (!acceptedLegal || consentMissing) {
+      if (!acceptedLegal) setLegalError(LEGAL_ACCEPT_REQUIRED_MESSAGE);
+      if (consentMissing) setConsentError(OTHERS_CONSENT_REQUIRED_MESSAGE);
+      // The consent box is the higher of the two.
+      focusFieldElement(
+        consentMissing ? "fundraiser-consent" : "fundraiser-legal",
+      );
       return;
     }
 
@@ -533,6 +549,7 @@ function FundraiserFormBody({
         country: parsed.data.country,
         coverImageStorageId,
         acceptedLegal: true,
+        confirmedOthersConsent: needsConsent ? true : undefined,
       });
 
       // Published: the answers kept for it aren't needed any more.
@@ -1012,6 +1029,21 @@ function FundraiserFormBody({
 
         {/* Only once signed in: a visitor agrees on the sign-up page, and then
             comes back here. */}
+        {signedIn &&
+          currentItem === "story" &&
+          needsOthersConsent(beneficiaryType) && (
+            <OthersConsentBox
+              id="fundraiser-consent"
+              className="mb-4"
+              checked={confirmedOthersConsent}
+              onCheckedChange={(checked) => {
+                setConfirmedOthersConsent(checked);
+                if (checked) setConsentError(null);
+              }}
+              error={consentError}
+            />
+          )}
+
         {signedIn && currentItem === "story" && (
           <LegalAgreementBox
             id="fundraiser-legal"

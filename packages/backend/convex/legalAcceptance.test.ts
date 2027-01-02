@@ -7,6 +7,7 @@ import type { Id } from "./_generated/dataModel";
 import {
   LEGAL_ACCEPT_REQUIRED_MESSAGE,
   LEGAL_VERSION,
+  OTHERS_CONSENT_REQUIRED_MESSAGE,
 } from "@gouplift/shared/legal";
 
 // The real auth component needs a running Better Auth deployment, so these
@@ -211,6 +212,118 @@ describe("starting a fundraiser", () => {
     await expect(
       asOrganizer.mutation(api.fundraiser.createFundraiser, newFundraiser()),
     ).rejects.toThrow(LEGAL_ACCEPT_REQUIRED_MESSAGE);
+  });
+});
+
+describe("raising money for someone else", () => {
+  const forSomeoneElse = (overrides: Record<string, unknown> = {}) => ({
+    title: "Treatment for Amani",
+    type: "MEDICAL",
+    story: "A story that is long enough to be a story, with plenty of detail.",
+    beneficiaryType: "SOMEONE_ELSE",
+    beneficiaryName: "Amani Otieno",
+    goalAmount: 100000,
+    currency: "KES",
+    endDate: NOW + 30 * DAY,
+    acceptedLegal: true,
+    ...overrides,
+  });
+  const fundraiserRows = (t: T) =>
+    t.run((ctx) => ctx.db.query("fundraisers").collect());
+
+  it.each([undefined, false])(
+    "is refused, and creates nothing, when consent is %s",
+    async (confirmed) => {
+      const { t, asOrganizer } = await setup();
+      const before = (await fundraiserRows(t)).length;
+
+      await expect(
+        asOrganizer.mutation(
+          api.fundraiser.createFundraiser,
+          forSomeoneElse({ confirmedOthersConsent: confirmed }),
+        ),
+      ).rejects.toThrow(OTHERS_CONSENT_REQUIRED_MESSAGE);
+
+      expect(await fundraiserRows(t)).toHaveLength(before);
+    },
+  );
+
+  it("saves when the organizer confirmed, once they do", async () => {
+    const { t, asOrganizer } = await setup();
+
+    const id = await asOrganizer.mutation(
+      api.fundraiser.createFundraiser,
+      forSomeoneElse({ confirmedOthersConsent: true }),
+    );
+
+    const fundraiser = await t.run((ctx) => ctx.db.get(id));
+    expectStampedNow(fundraiser?.othersConsentAt);
+    // Still recorded alongside the Terms agreement, not instead of it.
+    expect(fundraiser?.legalVersion).toBe(LEGAL_VERSION);
+  });
+
+  it("still needs the Terms box, whatever the consent says", async () => {
+    const { t, asOrganizer } = await setup();
+    const before = (await fundraiserRows(t)).length;
+
+    await expect(
+      asOrganizer.mutation(
+        api.fundraiser.createFundraiser,
+        forSomeoneElse({
+          acceptedLegal: false,
+          confirmedOthersConsent: true,
+        }),
+      ),
+    ).rejects.toThrow(LEGAL_ACCEPT_REQUIRED_MESSAGE);
+    expect(await fundraiserRows(t)).toHaveLength(before);
+  });
+
+  it("asks again for the next one: an earlier confirmation doesn't carry over", async () => {
+    const { asOrganizer } = await setup();
+    await asOrganizer.mutation(
+      api.fundraiser.createFundraiser,
+      forSomeoneElse({ confirmedOthersConsent: true }),
+    );
+
+    await expect(
+      asOrganizer.mutation(api.fundraiser.createFundraiser, forSomeoneElse()),
+    ).rejects.toThrow(OTHERS_CONSENT_REQUIRED_MESSAGE);
+  });
+
+  it.each([
+    ["SELF", {}],
+    ["ORGANIZATION", { organizationName: "Kajiado Water Trust" }],
+  ])(
+    "asks for nothing on a fundraiser that is for %s, and saves no confirmation",
+    async (beneficiaryType, extra) => {
+      const { t, asOrganizer } = await setup();
+
+      const id = await asOrganizer.mutation(
+        api.fundraiser.createFundraiser,
+        forSomeoneElse({
+          beneficiaryType,
+          beneficiaryName: undefined,
+          // Sent even though it isn't needed: it must not be recorded.
+          confirmedOthersConsent: true,
+          ...extra,
+        }),
+      );
+
+      const fundraiser = await t.run((ctx) => ctx.db.get(id));
+      expect(fundraiser).not.toBeNull();
+      expect(fundraiser?.othersConsentAt).toBeUndefined();
+    },
+  );
+
+  it("doesn't need the confirmation on a fundraiser for yourself", async () => {
+    const { asOrganizer } = await setup();
+
+    await expect(
+      asOrganizer.mutation(
+        api.fundraiser.createFundraiser,
+        forSomeoneElse({ beneficiaryType: "SELF", beneficiaryName: undefined }),
+      ),
+    ).resolves.toBeTruthy();
   });
 });
 

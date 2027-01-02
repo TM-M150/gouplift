@@ -3,9 +3,13 @@ import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { authComponent } from "./auth";
-import { legalAcceptance, requireLegalAcceptance } from "./lib/legal";
+import {
+  legalAcceptance,
+  requireLegalAcceptance,
+  requireOthersConsent,
+} from "./lib/legal";
 import { requireConfirmedPhone } from "./lib/phoneConfirmed";
-import { LEGAL_VERSION } from "@gouplift/shared/legal";
+import { LEGAL_VERSION, needsOthersConsent } from "@gouplift/shared/legal";
 import {
   fundraiserSchema,
   fundraiserUpdateSchema,
@@ -64,6 +68,10 @@ export const createFundraiser = mutation({
     // Policy, which includes promising they may share the story and photos.
     // Ticked again for each fundraiser, so each one has its own record.
     acceptedLegal: v.optional(v.boolean()),
+    // For a fundraiser for someone else: the organizer confirmed they have that
+    // person's consent (or their guardian's) to share their details, photos and
+    // story. Not needed for any other kind.
+    confirmedOthersConsent: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const authUser = await authComponent.safeGetAuthUser(ctx);
@@ -130,6 +138,12 @@ export const createFundraiser = mutation({
       );
     }
 
+    // Checked on the parsed type, so a made-up one can't slip past the rule.
+    requireOthersConsent(
+      parsed.data.beneficiaryType,
+      args.confirmedOthersConsent,
+    );
+
     // Every fundraiser needs an end date, so none stays open forever.
     const now = Date.now();
     if (args.endDate === undefined) {
@@ -177,6 +191,10 @@ export const createFundraiser = mutation({
       startDate: args.startDate,
       endDate: args.endDate,
       ...legalAcceptance(now),
+      // Ours, never the caller's, like the agreement time.
+      ...(needsOthersConsent(parsed.data.beneficiaryType)
+        ? { othersConsentAt: now }
+        : {}),
       createdAt: now,
       updatedAt: now,
     });
