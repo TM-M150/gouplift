@@ -55,11 +55,18 @@ We collect only what we need for the purposes set out in this policy. What we co
 - To verify you before you are paid out (see “Verification and Compliance” below): your legal name, your national ID or passport number and a photograph of the document, a Kenyan mobile number, the country you live in, how much you expect to raise and over what period, whether you or someone close to you holds a public position, your KRA PIN and certificate, evidence supporting your fundraiser (such as invoices or letters), and proof of your payout account.
 - Payout details: the M-Pesa number, or the bank name and account number, where you want to be paid, the name on that account, and, if the account belongs to someone else, why.
 - Your withdrawal requests and what happened to them.
+- If your fundraiser is for someone else, we ask you to confirm that you have their consent (or their parent’s or guardian’s) to share their details, and we keep a note that you did and when.
 - When donors comment on your fundraiser, we may email the address on your account to say how many new comments there are, with a link to the page. The email does not include the comments or who wrote them. We send at most one of these emails per fundraiser per day, and none about comments you make yourself. You can turn them off using the link in the email or in the settings on your profile.
 - For each of these emails we keep a record of whether it was sent and a random code that is part of the unsubscribe link, so that the link in an old email keeps working. We also keep a note of when each fundraiser was last emailed about, so that we send no more than one a day.
 - When we decide something about your account, we email the address on it. This covers the verification of your identity, the verification of an organisation you act for, a payout account you add, and each withdrawal request (whether it was approved, not approved, sent, or not sent). These emails say what was decided and link to your account. They never include the reason for a rejection, and a payout account is shown only in part. You cannot turn these emails off while you have an account.
 - When someone donates to your fundraiser, we email the address on your account with the amount, the date, and how much has been raised so far. It shows the name the donor typed, or says that they chose not to show their name. It does not show their email address, phone number, or message. You can turn these emails off under “Email notifications” in the settings on your profile.
 - For each of the emails in the two points above we keep a record of the kind of email, when it was sent, whether it was delivered, and the address it went to.
+
+### If You Appear in Someone Else’s Fundraiser
+
+- A fundraiser can include details about someone other than the person who started it, such as their name, their photo, their health, or their story. We get these from the organiser, not from you. Our Terms of Use require the organiser to have your consent first (or your parent’s or guardian’s, if you are under 18 or cannot decide for yourself), and to be able to prove it.
+- If you appear in a fundraiser and did not agree, or you change your mind, write to privacy@gouplift.africa. We will look into it, and we will remove your details if the organiser cannot show your consent. You do not need an account to do this.
+- The organiser decides what to write about you, and is responsible for it. We may hide a fundraiser, or remove details from it, while we check.
 
 ### If You Act for an Organisation
 
@@ -143,7 +150,7 @@ We keep Personal Data only for as long as we need it for the purposes in this po
 
 - Account and fundraiser information: while your account is open. If you ask us to delete your account, we delete or anonymise what we do not have to keep within 30 days.
 - Verification, risk, payout, and donation records (identity documents, checks, withdrawals, receipts, and payment references): seven years after your last activity on the Services, in line with Kenya’s anti-money laundering record-keeping rules. After that we delete them or make them anonymous.
-- Records of your agreement to our Terms of Use and Privacy Policy: for as long as we keep the account, donation, or fundraiser they belong to.
+- Records of your agreement to our Terms of Use and Privacy Policy, and of your confirmation that you have someone’s consent to share their details: for as long as we keep the account, donation, or fundraiser they belong to.
 - Newsletter sign-ups: until you ask us to remove you.
 - Comments on fundraisers, and reports about them: for as long as we need them to show the comment and to deal with reports and complaints.
 - The private comment link in a receipt: for as long as we keep the record of that receipt.

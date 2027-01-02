@@ -169,6 +169,11 @@ export default defineSchema({
     // fundraisers made before the box existed.
     legalAcceptedAt: v.optional(v.number()),
     legalVersion: v.optional(v.string()),
+    // For a fundraiser for someone else: when the organizer confirmed they have
+    // that person's consent (or their guardian's) to share their details.
+    // Missing on fundraisers made before the box existed, and on ones that
+    // aren't for another person.
+    othersConsentAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

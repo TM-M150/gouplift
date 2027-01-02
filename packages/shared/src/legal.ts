@@ -4,10 +4,10 @@
 // should agree to again; the pages read LEGAL_UPDATED, so they follow.
 
 /** Saved with every acceptance, so we can show which text was agreed to. */
-export const LEGAL_VERSION = "2027-01-01";
+export const LEGAL_VERSION = "2027-01-02";
 
 /** The same date as the pages show it. */
-export const LEGAL_UPDATED = "1 January 2027";
+export const LEGAL_UPDATED = "2 January 2027";
 
 /** What the Convex functions say when the box wasn't ticked. */
 export const LEGAL_ACCEPT_REQUIRED_MESSAGE =
@@ -22,4 +22,22 @@ export function acceptedCurrentLegal(
   record: { legalAcceptedVersion?: string } | null | undefined,
 ): boolean {
   return record?.legalAcceptedVersion === LEGAL_VERSION;
+}
+
+/**
+ * What the Convex functions say when someone raising money for another person
+ * hasn't confirmed they have that person's consent.
+ */
+export const OTHERS_CONSENT_REQUIRED_MESSAGE =
+  "Please confirm you have the consent of the person you are raising money for.";
+
+/**
+ * Does a fundraiser with this kind of beneficiary need the organiser to
+ * confirm they have someone else's consent? Only one for another person does:
+ * "myself" is their own information, and an organisation's isn't a person's
+ * (the Terms still cover anyone named in the story). The page and the server
+ * both ask this, so they can't disagree.
+ */
+export function needsOthersConsent(beneficiaryType: string): boolean {
+  return beneficiaryType === "SOMEONE_ELSE";
 }

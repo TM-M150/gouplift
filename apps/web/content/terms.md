@@ -273,6 +273,22 @@ The Company reserves the right to review, suspend, remove, or refuse any Campaig
 
 You acknowledge that the Company does not guarantee that any Campaign will reach its fundraising target or that any particular amount will be raised.
 
+#### Other People in Your Campaign
+
+A Campaign often shows or describes someone other than you: their name, their photo, their health, or the story of their illness, accident, schooling or death. This is personal data. Information about a person’s health is sensitive personal data under the Data Protection Act, 2019.
+
+If your Campaign includes personal data about anyone else, you confirm and promise that:
+
+- **You have their consent.** Before you put it on the Service, the person clearly agreed, of their own free will, to their details, photos and story being shown publicly on the Campaign, and to you raising money for them. If the person is under 18, or cannot decide for themselves, you have the agreement of their parent or legal guardian instead.
+- **You can prove it.** The consent is documented: a signed note, or a message from the person or their guardian (by email, SMS or WhatsApp) that says what they agreed to. You will keep it for as long as the Campaign is on the Service, and send us a copy within 3 working days if we ask.
+- **You share only what the Campaign needs.** You will not post anyone’s ID number, bank details or home address on the Campaign page.
+- **You will take it down if they ask.** If the person, or their parent or guardian, withdraws their consent or asks for their details to be removed, you will remove them from the Campaign straight away.
+- **If the Campaign is in memory of someone who has died,** you have the agreement of their close family.
+
+We may ask for proof of consent at any time. Until we are satisfied, we may hide the Campaign, remove the details, and hold withdrawals on it (see “Limits and Holds” in section 3.5). If the person or their guardian contacts us and asks us to remove their details, we may do so at once without asking you first. If you cannot show consent, you are responsible to that person and to us for any claim or loss that follows (see section 3.16).
+
+When you start a Campaign for someone else, we ask you to confirm that you have their consent, and we keep a note of that confirmation and when you gave it.
+
 ### 3.8 Donors and Contributions
 
 Contributions made through the Service are voluntary. Unless expressly stated otherwise, contributions are gifts and not payments for goods or services.

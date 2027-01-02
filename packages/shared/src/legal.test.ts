@@ -4,6 +4,7 @@ import {
   LEGAL_UPDATED,
   LEGAL_VERSION,
   acceptedCurrentLegal,
+  needsOthersConsent,
 } from "./legal";
 import { signUpSchema } from "./validations/auth";
 
@@ -53,6 +54,19 @@ describe("the sign-up form and the agreement box", () => {
         );
         expect(parsed.error.issues[0].path).toEqual(["acceptedLegal"]);
       }
+    },
+  );
+});
+
+describe("who has to confirm they have someone's consent", () => {
+  it("is a person raising money for someone else", () => {
+    expect(needsOthersConsent("SOMEONE_ELSE")).toBe(true);
+  });
+
+  it.each(["SELF", "ORGANIZATION", "", "someone_else", "SOMEONE_ELSE "])(
+    "is not %j",
+    (beneficiaryType) => {
+      expect(needsOthersConsent(beneficiaryType)).toBe(false);
     },
   );
 });
